@@ -1,94 +1,96 @@
 # Changelog
 
-Todas as mudanças relevantes do Fiscal. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versão semântica](https://semver.org/lang/pt-BR/): o `MARKETING_VERSION` do app (igual em todos os alvos) é a versão deste arquivo, e cada versão enviada à loja ganha a tag `vX.Y.Z`.
+All notable changes to Fiscal. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/): the app's `MARKETING_VERSION` (the same in every target) is the version in this file, and each version sent to the App Store gets the tag `vX.Y.Z`.
+
+Screen and label names stay as the app shows them, in Brazilian Portuguese, with an English gloss the first time they appear.
 
 ## [Unreleased]
 
-Primeira versão, a 1.0.0.
+First version, 1.0.0.
 
 ### Added
 
-- Site público e arquivo dos links universais prontos para a Cloudflare Pages, no projeto `fiscal-site`: página 404, montagem com teste (`scripts/site-build.mjs`) e publicação com plano e `--apply` (`scripts/site-publish.sh`). A publicação e a troca do DNS de `fiscal.byescaleira.com` vêm depois do deploy da FSC-020, com o ok do usuário ([ADR 0030](docs/adr/0030-site-on-cloudflare-pages.md)).
-- Feed, Votações, Dinheiro, Região e Fiscalizar com dados oficiais da Câmara, do Senado, do TSE, do Portal da Transparência e dos municípios.
-- Apuração ao vivo das eleições, com os números do TSE.
-- Meu apoio: uma página privada com as pessoas e as causas que você escolhe, numa linha do tempo por data, só com fatos, guardada só no aparelho e que pode ser apagada. O resto do app é igual para todo mundo.
-- Cartões de compartilhar com arte brasileira de licença livre e o que circulou sobre cada político segundo o Projeto Comprova.
-- Widgets, atalhos da Siri e busca no Spotlight.
-- Ícone da Amazônia ao amanhecer vista de cima, com ícones alternativos de temas, fauna e partidos. Os ícones principais e os temas mostram lugares do Brasil vistos de cima, cada tema com o nome do lugar: Cataratas do Iguaçu, Jalapão, Pantanal, Ipês em flor, Chapada dos Veadeiros, Fernando de Noronha, Pão de Açúcar e Lençóis Maranhenses ([FSC-022](spdd/prompt/FSC-022-202611051909-[Feat]-icons-aerial-brazil-landscapes.md)).
-- Roda a partir do iOS, iPadOS, macOS e visionOS 26, com o que é do 27 quando o aparelho tem.
-- Cores com contraste de texto conferido, botões e superfícies opacos com Reduzir transparência e barras de progresso lidas pelo VoiceOver.
-- Fundo branco no claro e preto no escuro em todas as telas, com os cartões em cinza do sistema.
-- Ajustes com o interruptor de sincronização com o iCloud, Notificações e Privacidade em páginas próprias, e a seção Desenvolvedor completa nas builds de desenvolvimento.
-- Filtros de recibos e da lista de representantes de Região na barra de ferramentas, com o escopo escrito sob o título.
-- Gráfico mensal de gastos do perfil com a média e o valor de cada mês ao tocar.
-- Site só em português, com o que o app faz de verdade, a fonte Bricolage e a lista real do que sai do aparelho.
-- No iPhone dobrável meio aberto, toda aba fica com a lista de um lado da dobra e o que se abre nela do outro (em pé, lado a lado; deitado, o detalhe em cima), com um estado vazio por aba ([FSC-008](spdd/prompt/FSC-008-202610311530-[Feat]-shell-fold-mac-vision-developer.md)).
-- No Mac, lista de origem com Acompanhar, Congresso e Explorar, menu Ir com ⌘1 a ⌘5, recibos, votos e representantes em tabelas ordenáveis e cartões em `GroupBox`.
-- No visionOS, a rota aberta ao lado vira uma janela vizinha.
-- Página Desenvolvedor com flags em três estados, registro de eventos sem dado pessoal, diagnóstico e a medida da tela.
-- Envio das capturas da loja pela API do App Store Connect (`scripts/store-media.py`).
-- O Feed é a primeira aba e o app abre nele: o que fizeram as pessoas que você segue e o que é relevante, só por data, com os filtros Tudo, Seguindo e Relevante e o motivo de cada linha. No topo, a apuração ao vivo e o destaque do momento. A lista cresce conforme você desce, até os dados de 2023, e diz onde acaba ([FSC-013](spdd/prompt/FSC-013-202611012300-[Feat]-feed-first-tab-and-region.md)).
-- A página do político virou uma rolagem em capítulos que dependem do cargo e do que existe (Como vota, O que propõe, Quanto gasta, De onde vem, O que circulou, Quem é), com um resumo no topo, sem traços, e uma frase dizendo o que a fonte não publica. Ao rolar, um cabeçalho fixo mostra o bonequinho, que faz um gesto neutro por capítulo, e os atalhos ([FSC-014](spdd/prompt/FSC-014-202611020300-[Feat]-politician-page-and-share-an-item.md)).
-- Quanto gasta abre no ano mais recente com gasto, troca de ano e leva a todas as notas. O que circulou mostra as checagens do Projeto Comprova na página, só por data.
-- Compartilhar uma nota, um mês, o voto de uma pessoa ou uma proposta. A nota diz de quantas faz parte e o total do ano, e nota de pessoa física não vira cartão.
-- Cartões e linhas que abrem outra tela mostram a setinha à direita, e o toque principal abre o conteúdo. No Feed, a pessoa abre o próprio perfil.
-- A aba Região guarda quem você segue, até oito sugestões entre quem representa o seu lugar, quem governa e as bancadas ([FSC-009](spdd/prompt/FSC-009-202610312200-[Feat]-following-tab-and-follow-everywhere.md)).
-- Seguir e deixar de seguir em qualquer linha de pessoa (botão ao lado do nome e menu de contexto), no perfil e nas tabelas do Mac.
-- Siri e Atalhos seguem e deixam de seguir um político sem abrir o app, com o aparelho desbloqueado, e "Quem eu sigo" abre a aba Região.
-- Tela própria para propostas e destaques: o toque em "Destaque do momento", "Na sua região agora" e nas propostas do perfil abre o conteúdo, com o texto simples, a ementa, o estágio, a data e a fonte, e o autor vira um botão à parte.
-- Todo link externo abre dentro do app no iPhone, no iPad e no visionOS, e mostra a seta que avisa que sai para a web.
-- Widget "Quem eu sigo", com as últimas novidades de até seis pessoas seguidas, e o número de novidades na aba Feed.
-- Compartilhar virou um estúdio: o cartão fica grande no topo, com os estilos Folha, Dados e Pôster num carrossel, e os controles num painel separado: arte, rede e lugar (Instagram, TikTok, Facebook, WhatsApp e outros) e fatos a mostrar ou esconder, com legenda editável e o botão de postar na barra de cima.
-- Vídeo animado de 5 s para Stories, Reels, TikTok e Status: fundos e blocos aparecem em sequência e os números rolam até o valor real, com progresso e cancelamento.
-- Envio direto aos Stories do Instagram e do Facebook com o App ID da Meta; TikTok pelo Fotos, abrindo o app.
-- Links do site abrem o app no conteúdo, pelos links universais, assim que a nova AASA for publicada.
-- Convite dispensável na aba Região para compartilhar quem você acompanha, com o novo cartão "Quem eu sigo".
+- Public site and the universal links file ready for Cloudflare Pages, in the `fiscal-site` project: a 404 page, a build with a test (`scripts/site-build.mjs`) and publishing with a plan and `--apply` (`scripts/site-publish.sh`). Publishing and the DNS switch of `fiscal.byescaleira.com` come after the FSC-020 deploy, with the user's ok ([ADR 0030](docs/adr/0030-site-on-cloudflare-pages.md)).
+- Feed, Votações (Votes), Dinheiro (Money), Região (Region) and Fiscalizar (Search) with official data from the Chamber of Deputies, the Senate, the TSE (Superior Electoral Court), the Portal da Transparência and the municipalities.
+- Live election count, with the TSE numbers.
+- Meu apoio (My support): a private page with the people and the causes you choose, in a timeline by date, facts only, stored only on the device and erasable. The rest of the app is the same for everyone.
+- Share cards with freely licensed Brazilian art, and what circulated about each politician according to Projeto Comprova.
+- Widgets, Siri shortcuts and Spotlight search.
+- An icon of the Amazon at dawn seen from above, with alternate icons for themes, fauna and parties. The main icons and the themes show places in Brazil seen from above, each theme named after its place: Cataratas do Iguaçu, Jalapão, Pantanal, Ipês em flor, Chapada dos Veadeiros, Fernando de Noronha, Pão de Açúcar and Lençóis Maranhenses ([FSC-022](spdd/prompt/FSC-022-202611051909-[Feat]-icons-aerial-brazil-landscapes.md)).
+- Runs on iOS, iPadOS, macOS and visionOS 26 and later, with what belongs to 27 when the device has it.
+- Colors with checked text contrast, opaque buttons and surfaces with Reduce Transparency, and progress bars read by VoiceOver.
+- White background in light mode and black in dark mode on every screen, with the cards in system gray.
+- Ajustes (Settings) with the iCloud sync switch, Notificações (Notifications) and Privacidade (Privacy) on their own pages, and the full Desenvolvedor (Developer) section in development builds.
+- Filters for receipts and for the Região list of representatives in the toolbar, with the scope written under the title.
+- Monthly spending chart on the profile with the average and each month's value on tap.
+- Site in Portuguese only, with what the app really does, the Bricolage typeface and the real list of what leaves the device.
+- On a foldable iPhone half open, every tab keeps the list on one side of the fold and what opens from it on the other (upright, side by side; lying flat, the detail on top), with an empty state per tab ([FSC-008](spdd/prompt/FSC-008-202610311530-[Feat]-shell-fold-mac-vision-developer.md)).
+- On the Mac, a source list with Acompanhar (Follow), Congresso (Congress) and Explorar (Explore), a Go menu with ⌘1 to ⌘5, receipts, votes and representatives in sortable tables, and cards in `GroupBox`.
+- On visionOS, the route opened beside becomes a neighboring window.
+- Desenvolvedor page with three-state flags, an event log without personal data, diagnostics and the screen measurement.
+- Upload of the App Store screenshots through the App Store Connect API (`scripts/store-media.py`).
+- Feed is the first tab and the app opens on it: what the people you follow did and what is relevant, by date only, with the filters Tudo (All), Seguindo (Following) and Relevante (Relevant) and the reason for each row. At the top, the live count and the Destaque do momento (Highlight of the moment). The list grows as you scroll, back to the 2023 data, and says where it ends ([FSC-013](spdd/prompt/FSC-013-202611012300-[Feat]-feed-first-tab-and-region.md)).
+- The politician page became a scroll in chapters that depend on the office and on what exists (Como vota, O que propõe, Quanto gasta, De onde vem, O que circulou, Quem é: how they vote, what they propose, how much they spend, where they come from, what circulated, who they are), with a summary at the top, without dashes, and a sentence saying what the source does not publish. On scroll, a sticky header shows the little figure, which makes a neutral gesture per chapter, and the shortcuts ([FSC-014](spdd/prompt/FSC-014-202611020300-[Feat]-politician-page-and-share-an-item.md)).
+- Quanto gasta opens on the most recent year with spending, switches years and leads to all the receipts. O que circulou shows the Projeto Comprova fact checks on the page, by date only.
+- Share a receipt, a month, a person's vote or a bill. The receipt says how many it belongs to and the year's total, and a receipt from an individual (not a company) never becomes a card.
+- Cards and rows that open another screen show the chevron on the right, and the main tap opens the content. In the Feed, the person opens their own profile.
+- The Região tab keeps who you follow and up to eight suggestions among who represents your place, who governs and the party delegations ([FSC-009](spdd/prompt/FSC-009-202610312200-[Feat]-following-tab-and-follow-everywhere.md)).
+- Follow and unfollow on any person row (a button next to the name and a context menu), on the profile and in the Mac tables.
+- Siri and Shortcuts follow and unfollow a politician without opening the app, with the device unlocked, and "Quem eu sigo" (Who I follow) opens the Região tab.
+- A screen of its own for bills and highlights: tapping "Destaque do momento", "Na sua região agora" (In your region now) and the bills on the profile opens the content, with the plain text, the official summary, the stage, the date and the source, and the author becomes a separate button.
+- Every external link opens inside the app on iPhone, iPad and visionOS, and shows the arrow that warns it goes to the web.
+- "Quem eu sigo" widget, with the latest news from up to six followed people, and the number of new items on the Feed tab.
+- Share became a studio: the card is large at the top, with the styles Folha, Dados and Pôster in a carousel, and the controls in a separate panel: art, network and placement (Instagram, TikTok, Facebook, WhatsApp and others) and facts to show or hide, with an editable caption and the post button in the top bar.
+- A 5 s animated video for Stories, Reels, TikTok and Status: backgrounds and blocks appear in sequence and the numbers roll up to the real value, with progress and cancel.
+- Direct sharing to Instagram and Facebook Stories with the Meta App ID; TikTok through Photos, opening the app.
+- Site links open the app on the content, through universal links, as soon as the new AASA is published.
+- A dismissible invitation on the Região tab to share who you follow, with the new "Quem eu sigo" card.
 
-- Plenário no detalhe da votação: um ponto por cadeira (513 na Câmara, 81 no Senado), com sim à esquerda, não à direita, quem não votou no meio e a linha de quórum da PEC. A contagem anima uma vez e fica parada com Reduzir movimento ([FSC-023](spdd/prompt/FSC-023-202611052151-[Feat]-plenary-and-holographic-card.md)).
-- O cartão do político virou uma carta colecionável, igual para todos: moldura metalizada, o retrato numa janela holográfica com brilhos e a carta girando com a inclinação do iPhone.
-- Curtir no Feed: um coração no cabeçalho de cada item, ao lado da data, e no destaque do topo, que explode em confete de corações nas cores do partido, ou em vermelho, com um toque háptico. As curtidas são privadas, sem contagem, ficam só no aparelho, fora do iCloud e do backup, e aparecem em "Curtidas", no menu do coração da barra do Feed ([FSC-024](spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md)).
-- Notificação de destaque, em Ajustes › Notificações: desligada por padrão, leva o destaque seguinte em peso, sem som. A pergunta do iOS só aparece quando você liga o interruptor ([FSC-020](spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)).
-- A Atividade ao Vivo do destaque mostra o bonequinho do político na tela de bloqueio e na Ilha Dinâmica expandida.
+- Plenary in the vote detail: one dot per seat (513 in the Chamber, 81 in the Senate), with yes on the left, no on the right, who did not vote in the middle, and the quorum line for constitutional amendments (PEC). The count animates once and stays still with Reduce Motion ([FSC-023](spdd/prompt/FSC-023-202611052151-[Feat]-plenary-and-holographic-card.md)).
+- The politician card became a collectible card, the same for everyone: a metallic frame, the portrait in a holographic window with sparkles, and the card turning with the iPhone's tilt.
+- Like in the Feed: a heart in the header of each item, next to the date, and in the highlight at the top, which bursts into heart confetti in the party colors, or in red, with a haptic tap. Likes are private, without a count, stay only on the device, out of iCloud and the backup, and appear in "Curtidas" (Likes), in the heart menu of the Feed bar ([FSC-024](spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md)).
+- Highlight notification, in Ajustes › Notificações: off by default, it brings the next highlight by weight, without sound. The iOS prompt only appears when you turn the switch on ([FSC-020](spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)).
+- The highlight Live Activity shows the politician's little figure on the Lock Screen and in the expanded Dynamic Island.
 
 ### Changed
 
-- O app lê os dados públicos e a apuração só da Cloudflare e não chama mais o servidor do Fiscal. Sem a Cloudflare, usa a cópia guardada e o pacote offline.
-- A Atividade ao Vivo do destaque é agendada no próprio aparelho, uma vez por dia, num horário que o aparelho aprende pelo seu uso do app. Abrir o app não a inicia mais na hora. O histórico de aberturas fica só no aparelho, fora do iCloud, e nunca sai dele.
-- Nada sai do aparelho para o servidor do Fiscal: saíram o código de push, o App Attest e o registro. O servidor só carrega as fontes, lê o TSE e publica na Cloudflare.
-- A pauta, as votações recentes e o resumo de hoje passam a vir só da Cloudflare, para a VPS não ser o caminho de cada abertura do app. Esses dados podem atrasar até uns 10 minutos.
-- A Atividade ao Vivo do destaque passa a aceitar peso 70, no servidor e no app. Com o limite de 85, nenhum destaque entrou nos 30 dias medidos.
-- O Feed virou uma lista contínua, com divisórias entre os itens no lugar dos cartões. O destaque e a apuração no topo continuam como cartões.
-- As checagens do Projeto Comprova no Feed mostram a imagem da própria publicação, inteira e com crédito, buscada no aparelho.
-- Quem tem traços aparece sempre desenhado, mesmo quando o partido no dado muda; antes, Eduardo Riedel e outros caíam no rosto genérico ([FSC-016](spdd/prompt/FSC-016-202611021923-[Feat]-light-cards-and-portraits.md)).
-- O placar da votação, "Na sua região agora", a conclusão da investigação e o comparar não têm mais fundo preto no modo claro. No escuro e nos cartões coloridos, nada muda.
-- A barra que aparece ao rolar passou a valer também no detalhe da votação (proposta, placar e atalhos), no detalhe da corrida (corrida e apurado) e nas notas (nome, ano e total) ([FSC-015](spdd/prompt/FSC-015-202611021500-[Feat]-sticky-bar-votes-region-tabs.md)).
-- O detalhe da votação ficou mais curto: placar em círculos, o que muda antes da explicação e a lista de votos em tela própria, com busca e filtros. Votação simbólica diz o que a casa registrou, sem traços.
-- Votações começa pelo que foi votado, com linhas mais curtas. A próxima sessão fica numa linha que abre a pauta, e pauta de data passada não aparece.
-- Região começa pelo lugar. Quem você segue, as sugestões e o convite de compartilhar foram para uma tela própria, aberta pelo filtro Seguindo do Feed, por `fiscal://following`, pelo widget "Quem eu sigo" e pela Siri.
-- Novos símbolos nas abas: duas pessoas no Feed, o pin com um círculo em Região e o binóculo em Fiscalizar.
+- The app reads the public data and the election count only from Cloudflare and no longer calls the Fiscal server. Without Cloudflare, it uses the stored copy and the offline pack.
+- The highlight Live Activity is scheduled on the device itself, once a day, at a time the device learns from your use of the app. Opening the app no longer starts it right away. The history of app opens stays only on the device, out of iCloud, and never leaves it.
+- Nothing leaves the device for the Fiscal server: the push token, App Attest and the registration are gone. The server only loads the sources, reads the TSE and publishes to Cloudflare.
+- The agenda, the recent votes and today's summary now come only from Cloudflare, so the VPS is not on the path of every app open. This data can be up to about 10 minutes late.
+- The highlight Live Activity now accepts weight 70, on the server and in the app. With the limit at 85, no highlight got in during the 30 days measured.
+- The Feed became a continuous list, with dividers between items instead of cards. The highlight and the count at the top stay as cards.
+- Projeto Comprova fact checks in the Feed show the publication's own image, whole and credited, fetched on the device.
+- Everyone with drawn features always appears drawn, even when the party in the data changes; before, Eduardo Riedel and others fell back to the generic face ([FSC-016](spdd/prompt/FSC-016-202611021923-[Feat]-light-cards-and-portraits.md)).
+- The vote scoreboard, "Na sua região agora", the investigation conclusion and the comparison no longer have a black background in light mode. In dark mode and on colored cards, nothing changes.
+- The bar that appears on scroll now also applies to the vote detail (bill, scoreboard and shortcuts), the race detail (race and counted) and the receipts (name, year and total) ([FSC-015](spdd/prompt/FSC-015-202611021500-[Feat]-sticky-bar-votes-region-tabs.md)).
+- The vote detail got shorter: the scoreboard in circles, what changes before the explanation, and the list of votes on a screen of its own, with search and filters. A symbolic vote says what the house recorded, without dashes.
+- Votações starts with what was voted, with shorter rows. The next session sits in one row that opens the agenda, and an agenda from a past date does not appear.
+- Região starts with the place. Who you follow, the suggestions and the share invitation moved to a screen of their own, opened by the Feed's Seguindo filter, by `fiscal://following`, by the "Quem eu sigo" widget and by Siri.
+- New symbols on the tabs: two people on Feed, the pin with a circle on Região and the binoculars on Fiscalizar.
 
-- Placar das telas acompanha o tamanho de texto do aparelho; o tamanho fixo fica nos widgets, na Live Activity e nos cartões.
-- "Como medimos" e a confirmação de apagar os dados offline viram guias curtos.
-- Toda animação para com Reduzir movimento ou com o Modo econômico (pouca energia ou aparelho quente).
-- Mudanças vindas do iCloud chegam à tela sem reabrir o app, e cada carga de dados ignora resposta atrasada.
-- Todos os cartões de compartilhar têm o mesmo sistema de blocos de ponta a ponta, sem retrato, com as cores do partido na zona que as redes cobrem. Os cartões de vitória e de investigação passam a usar esse sistema.
-- O cartão não mostra dado ausente: ele some também da legenda e das opções, um zero nunca é o número principal, e sem dado ou sem fonte não há cartão.
-- O cartão traz a mediana dos colegas no lugar de "Melhor" ou "Pior que a média", que fica só no perfil.
-- byescaleira-kit 0.7.2; a verificação completa roda o servidor com `-race` e o `govulncheck`.
+- On-screen scoreboards follow the device's text size; the fixed size stays in the widgets, the Live Activity and the cards.
+- "Como medimos" (How we measure) and the confirmation to erase the offline data became short sheets.
+- Every animation stops with Reduce Motion or with Low Power Mode (low battery or a hot device).
+- Changes coming from iCloud reach the screen without reopening the app, and each data load ignores a late response.
+- All share cards use the same block system end to end, without a portrait, with the party colors in the area the networks cover. The victory and investigation cards now use this system.
+- The card does not show missing data: it also disappears from the caption and the options, a zero is never the main number, and without data or without a source there is no card.
+- The card shows the colleagues' median instead of "Melhor" or "Pior que a média" (Better or Worse than average), which stays only on the profile.
+- byescaleira-kit 0.7.2; the full verification runs the server with `-race` and `govulncheck`.
 
 ### Removed
 
-- A Atividade ao Vivo da apuração e o botão de acompanhar uma disputa, até a próxima eleição. A apuração continua nas telas.
+- The Live Activity for the election count and the button to follow a race, until the next election. The count stays on the screens.
 
 ### Fixed
 
-- Os gastos dos deputados não perdem mais linhas quando a Câmara repete o número do documento, como numa passagem e no reembolso dela.
-- A conferência semanal dos dados roda numa cópia, avisa no celular quando diverge e só publica o que divergiu com um comando explícito.
-- A mesma pessoa como prefeita e vereadora na mesma cidade não perde mais um dos cargos.
-- A mesma pessoa não aparece mais com dois partidos: governador, vice e deputado estadual em exercício usam o partido da candidatura mais recente, e o histórico de cada eleição continua como foi.
-- Eliane Leal, Gustavo Rocha, Jessica Sales e Larissa ganharam retrato próprio.
-- A carga de dados avisa no celular quando falha ou quando os dados ficam velhos, e a limpeza do Docker não apaga mais as imagens da carga.
-- O app do Mac carrega os dados: o sandbox ganhou a rede de saída.
-- Com a atualização obrigatória, atalhos, alertas de destaque e a atualização em segundo plano também param.
-- Contagens no plural certo, inclusive no zero.
-- O desenvolvimento passa a seguir o SPDD (open-spdd): análises e canvases em `spdd/`, um canvas `[Codify]` por capacidade e as specs e mudanças antigas congeladas como histórico ([ADR 0019](docs/adr/0019-spdd-process.md)).
+- Deputies' expenses no longer lose rows when the Chamber repeats the document number, as with a ticket and its refund.
+- The weekly data check runs on a copy, alerts on the phone when it diverges, and only publishes what diverged with an explicit command.
+- The same person as mayor and councillor in the same city no longer loses one of the offices.
+- The same person no longer appears with two parties: governor, vice governor and sitting state deputy use the party of the most recent candidacy, and the history of each election stays as it was.
+- Eliane Leal, Gustavo Rocha, Jessica Sales and Larissa got their own portrait.
+- The data load alerts on the phone when it fails or when the data gets old, and the Docker cleanup no longer deletes the load images.
+- The Mac app loads the data: the sandbox got outgoing network access.
+- With the mandatory update, shortcuts, highlight alerts and background refresh also stop.
+- Counts with the right plural, zero included.
+- Development now follows SPDD (open-spdd): analyses and canvases in `spdd/`, one `[Codify]` canvas per capability, and the old specs and changes frozen as history ([ADR 0019](docs/adr/0019-spdd-process.md)).
