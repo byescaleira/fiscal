@@ -1,85 +1,86 @@
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.png">
-    <img src=".github/readme/header-light.png" width="600" alt="Fiscal: política transparente, com dado oficial">
-  </picture>
-</h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/header-dark.svg">
+  <img src="docs/readme/header-light.svg" alt="Fiscal. Brazilian politics in official data" width="100%">
+</picture>
 
 <p align="center">
-  Votos, gastos e eleições de quem governa e legisla, do vereador ao presidente.
+<img alt="Status" src="https://img.shields.io/badge/status-under%20construction-6941D9?labelColor=232227">
+<img alt="Platforms" src="https://img.shields.io/badge/platforms-iOS%20%7C%20iPadOS%20%7C%20macOS%20%7C%20visionOS-6941D9?labelColor=232227">
+<img alt="Swift" src="https://img.shields.io/badge/swift-6-F05138?labelColor=232227&logo=swift&logoColor=white">
+<img alt="Go" src="https://img.shields.io/badge/go-1.26-00ADD8?labelColor=232227&logo=go&logoColor=white">
+<img alt="License" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-62626a?labelColor=232227">
 </p>
 
 <p align="center">
-  <a href="https://dados.fiscal.byescaleira.com/v2/release.json">Dados publicados</a> ·
-  App Store e site em breve
+Fiscal shows Brazilian politics in official data: votes, spending and elections, from city councillor to president.<br>
+Each number comes with its source and date. The app is free, with no account and no ads.
 </p>
 
 <p align="center">
-  <img src=".github/readme/01-hoje.png" width="210" alt="Aba Hoje com o resultado final da apuração para presidente">
-  <img src=".github/readme/02-regiao.png" width="210" alt="Aba Região com quem governa Campo Grande">
-  <img src=".github/readme/07-perfil.png" width="210" alt="Perfil de uma deputada federal com presença e propostas">
-</p>
-<p align="center">
-  <img src=".github/readme/03-votacoes.png" width="210" alt="Aba Votações com as últimas votações do Congresso">
-  <img src=".github/readme/04-dinheiro.png" width="210" alt="Aba Dinheiro com quanto custa o Congresso de um estado">
-  <img src=".github/readme/05-fiscalizar.png" width="210" alt="Aba Fiscalizar com a busca e as investigações sugeridas">
+<a href="#-status">Status</a> · <a href="#-features">Features</a> · <a href="#-getting-started">Getting started</a> · <a href="#-documentation">Documentation</a> · <a href="#-license">License</a>
 </p>
 
-O Fiscal mostra o que os seus representantes fazem com o seu voto: presença, votações, projetos, gastos e campanhas, em linguagem simples e com a fonte oficial ao lado de cada número. É gratuito, sem cadastro e sem anúncio.
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> Status
 
-## O que tem no app
+Under construction. Not on the App Store yet.
 
 | | |
 | --- | --- |
-| **Hoje** | O destaque do momento, o resumo do dia no Congresso, as votações que acabaram de acontecer e a apuração ao vivo nas eleições, com Atividade ao Vivo e widget. |
-| **Região** | Quem governa a sua cidade, o seu estado e o país, as bancadas partido por partido e como os seus deputados e senadores votaram. Os 5.570 municípios. |
-| **Cada político** | Presença, propostas, discursos e cota comparados com os colegas do mesmo cargo; patrimônio e indicadores de antes e de depois da posse; as checagens do Projeto Comprova. |
-| **Votações** | O que foi decidido e o que muda na prática, com o placar por partido. Votações do mesmo projeto no mesmo dia aparecem juntas. |
-| **Dinheiro** | Quanto custa um mandato, estado por estado, contra o salário mínimo, para onde vai a cota parlamentar e quem financia as campanhas. |
-| **Fiscalizar** | Busca por pessoa, votação, tema ou cidade, investigações que cruzam dados e ficam salvas no iCloud, e a Memória: eleições desde 1989, fases da política brasileira e guias de estudo. |
-| **Compartilhar** | Cartazes prontos para Stories, feed ou mensagem, com obras de arte brasileiras em domínio público. |
+| Platforms | iOS, iPadOS, macOS and visionOS 26, with iOS 27 features where the device has them. The first release is planned for iPhone and iPad |
+| Built with | SwiftUI, SwiftData with CloudKit sync, Swift Charts, WidgetKit, ActivityKit, Foundation Models; a Go server with SQLite that publishes static JSON to Cloudflare Pages |
+| Data | Chamber of Deputies, Federal Senate, Superior Electoral Court (TSE), IBGE, Federal Revenue Service, ANP, Ipeadata, Planalto, the state assemblies of AC, AM, PB, PI and RO, Projeto Comprova, Wikipedia and GDELT |
+| Language | The app and its site are in Brazilian Portuguese only |
 
-## Princípios
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> Features
 
-- **Fato, não opinião.** O Fiscal não toma partido e não dá nota a ninguém. Todo número tem fonte e data.
-- **A mesma régua para todos.** Comparações sempre com colegas do mesmo cargo e da mesma casa, com o método publicado no app ("Como medimos").
-- **Incerteza explicada.** Quando algo é estimado, o app diz por quê e o que falta para ter certeza.
-- **Privacidade.** Sem conta. A Lente (os temas e as pessoas que você apoia) fica só no aparelho. A Apple Intelligence escreve as explicações no próprio aparelho, só a partir dos fatos oficiais.
+- **Feed.** What the people you follow did and what is relevant, by date: votes, bills, speeches, spending and fact checks, each row with the reason it is there.
+- **Região (Region).** Who governs your city, your state and the country, the seats of each party, and how your deputies and senators voted.
+- **A page for each politician.** Chapters that depend on the office and on the data: how they vote, what they propose, how much they spend, where they come from, and fact checks from Projeto Comprova. A receipt, a vote or a bill can be shared as a card with Brazilian artwork in the public domain or under CC BY-SA 4.0, always credited.
+- **Votações and Dinheiro (Votes and Money).** What was decided and the scoreboard by party; what a mandate costs in each state, where the parliamentary allowance goes, and who funds the campaigns.
+- **Fiscalizar (Search).** Search by person, vote, theme or city, investigations saved in your iCloud, and Memória (Memory), with past elections since 1989 and guides to Brazilian political history.
+- **Private by default.** No account. Likes and Meu apoio (My support) stay on the device. Apple Intelligence writes plain explanations on the device, from the official facts only.
 
-## De onde vêm os dados
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> Getting started
 
-Câmara dos Deputados, Senado Federal, Tribunal Superior Eleitoral, IBGE (municípios e SIDRA), Receita Federal, ANP, Ipeadata, Planalto (legislação), as assembleias com SAPL (AC, AM, PB, PI e RO), Projeto Comprova, Wikipédia e GDELT. Cada fonte é lida no seu ritmo, de 5 em 5 minutos (pauta e votações do dia) até uma vez por mês (eleições passadas), e só quando muda.
+The server builds on its own. The app needs access to the private `byescaleira-kit` package.
 
-## Como funciona
+1. Server: with Go 1.26, run the checks and the live count with synthetic data.
 
-```mermaid
-flowchart LR
-  F[Fontes oficiais] --> I[fiscal-ingest<br>sincronização por cadência]
-  I --> J[JSON estático<br>por release]
-  J --> P[Cloudflare Pages<br>dados.fiscal.byescaleira.com]
-  J --> O[VPS<br>arquivos do dia, cache de 30 s]
-  P --> A[App iOS]
-  O --> A
-  T[TSE ao vivo] --> L[fiscal-api<br>apuração e alertas]
-  L -- push --> A
-```
+   ```sh
+   cd server
+   go vet ./... && go test ./...
+   SIMULATE=1 POLL_INTERVAL=5s go run ./cmd/server
+   ```
 
-- **Nenhum processamento por requisição.** O servidor prepara tudo antes e publica arquivos estáticos; o app lê direto da CDN. Os dados são públicos; só a escrita no servidor (alertas e Atividades ao Vivo) exige App Attest.
-- **Sempre no ar.** Cada release é validada, comparada com a anterior e publicada de uma vez; uma conferência semanal refaz tudo do zero e compara com o incremental. Sem rede, o app usa um pacote offline com o mínimo para consultas recentes.
-- Detalhes no [ADR 0008](docs/adr/0008-smart-sync.md) e no [runbook do servidor](docs/server-runbook.md).
+2. App: open `Fiscal.xcworkspace` in Xcode 27. The `Production` scheme runs the app, `FiscalKitTests` runs the package tests and `FiscalUITests` runs the interface tests.
+3. Before a commit, run the quick check: a build, the affected tests and the web checks.
 
-## Desenvolvimento
+   ```sh
+   scripts/verify.sh --quick
+   ```
 
-App em SwiftUI para iOS 27 (com iPadOS, macOS e visionOS no mesmo projeto), SwiftData com sincronização CloudKit, Swift Charts, Lottie e Foundation Models; servidor em Go só com a biblioteca padrão e SQLite. Abra `Fiscal.xcworkspace` no Xcode 27: o scheme `Production` roda o app, `FiscalKitTests` a suíte do pacote e `FiscalUITests` a interface.
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> Documentation
 
-```sh
-scripts/verify.sh --quick
-```
+| Document | What it holds |
+| --- | --- |
+| [Documents](docs/README.md) | The index of everything in `docs/` |
+| [Brief](docs/brief.md) | The problem, the audience and the promise |
+| [Roadmap](docs/roadmap.md) | The phases up to 1.0 |
+| [Architecture](docs/architecture.md) | The thin Xcode project, the `FiscalKit` package and its targets |
+| [Server](server/README.md) | The data load, the live count and the publishing to Cloudflare Pages; operations in the [runbook](docs/server-runbook.md) |
+| [Decisions](docs/adr/README.md) | Architecture decision records |
+| [Changes](spdd/README.md) | Analyses, canvases and reviews |
+| [Agents](AGENTS.md) | Rules and commands for coding agents |
 
-O fluxo é spec-driven: a [constituição](docs/constitution.md) traz as regras inegociáveis, as [specs](docs/specs/README.md) a verdade atual de cada capacidade, as [mudanças](docs/changes/README.md) o que está em andamento e os [ADRs](docs/adr/README.md) as decisões. Para agentes de código, o ponto de partida é o [AGENTS.md](AGENTS.md).
+The documents in `docs/`, `spdd/`, `server/` and `AGENTS.md` are in Portuguese.
 
-Mais: [arquitetura](docs/architecture.md) · [design system](docs/design-system.md) · [roadmap](docs/roadmap.md) · [site e Fiscal na Web](docs/web.md) · [App Store](docs/app-store/README.md) · [validação antes de distribuir](docs/validation.md).
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> License
 
-## Licença
+The code is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You can read, study, change and use it for personal, educational and research purposes, and nonprofit organizations can use it too. Commercial use is not permitted. The data shown is public and comes from the official sources named on each screen. The artwork on the share cards is in the public domain or under CC BY-SA 4.0 ([credits](FiscalKit/Sources/FiscalResource/art-credits.json)).
 
-O código está sob a [PolyForm Noncommercial 1.0.0](LICENSE.md): pode ler, estudar, modificar e usar para fins pessoais, educativos e de pesquisa, e por organizações sem fins lucrativos. Qualquer uso comercial é proibido. Os dados exibidos são públicos e vêm das fontes oficiais citadas em cada tela; as obras de arte dos cartazes estão em domínio público ([créditos](FiscalKit/Sources/FiscalResource/art-credits.json)).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/footer-dark.svg">
+  <img src="docs/readme/footer-light.svg" alt="byescaleira" width="100%">
+</picture>
+
+<p align="center"><sub>Part of <a href="https://byescaleira.com">byescaleira</a></sub></p>

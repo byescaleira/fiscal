@@ -1,73 +1,98 @@
-# Xcode
-#
-# gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore
+# byescaleira repository standard: common rules for every repository.
 
-## User settings
-xcuserdata/
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
 
-## Obj-C/Swift specific
-*.hmap
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
 
-## App packaging
-*.ipa
-*.dSYM.zip
-*.dSYM
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.jks
+*.keystore
+.netrc
+id_rsa*
+id_ed25519*
+secrets/
 
-## Playgrounds
-timeline.xctimeline
-playground.xcworkspace
-
-# Swift Package Manager
-#
-# Add this line if you want to avoid checking in source code from Swift Package Manager dependencies.
-# Packages/
-# Package.pins
-# Package.resolved
-# *.xcodeproj
-#
-# Xcode automatically generates this directory with a .xcworkspacedata file and xcuserdata
-# hence it is not needed unless you have added a package configuration file to your project
-# .swiftpm
-
-.build/
-.tools/
-.swiftlint_cache/
-
-# CocoaPods
-#
-# We recommend against adding the Pods directory to your .gitignore. However
-# you should judge for yourself, the pros and cons are mentioned at:
-# https://guides.cocoapods.org/using/using-cocoapods.html#should-i-check-the-pods-directory-into-source-control
-#
-# Pods/
-#
-# Add this line if you want to avoid checking in source code from the Xcode workspace
-# *.xcworkspace
-
-# Carthage
-#
-# Add this line if you want to avoid checking in source code from Carthage dependencies.
-# Carthage/Checkouts
-
-Carthage/Build/
-
-# fastlane
-#
-# It is recommended to not store the screenshots in the git repo.
-# Instead, use fastlane to re-generate the screenshots whenever they are needed.
-# For more information about the recommended setup visit:
-# https://docs.fastlane.tools/best-practices/source-control/#source-control
-
-fastlane/report.xml
-fastlane/Preview.html
-fastlane/screenshots/**/*.png
-fastlane/test_output
+# Logs and temporary files
+*.log
+tmp/
+.tmp/
 
 # Claude Code: agent worktrees and personal settings
 .claude/worktrees/
 .claude/settings.local.json
 CLAUDE.local.md
 
+# Apple platforms (Xcode, Swift Package Manager)
+
+# Xcode user settings
+xcuserdata/
+*.xcuserstate
+
+# Build output
+DerivedData/
+build/
+.build/
+.swiftpm/
+*.hmap
+
+# App packaging
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Tools
+.tools/
+.swiftlint_cache/
+
+# Carthage
+Carthage/Build/
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Go (server/)
+
+# Binaries
+bin/
+*.exe
+*.test
+
+# Coverage and profiles
+*.out
+coverage.html
+*.prof
+
+# Workspace file kept local
+go.work
+go.work.sum
+
+# Fiscal: lines this repository already had
+
+# Launch video output and raw App Store captures
 brag-output*/
 docs/app-store/media/source/raw/
 
