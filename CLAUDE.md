@@ -24,11 +24,10 @@
 - **Histórico congelado:** `docs/specs/`, `docs/changes/` e `docs/decisions.md` não recebem entrada nova ([ADR 0019](docs/adr/0019-spdd-process.md)).
 - **Revisores:** no fim de cada fase rodam juntos, numa rodada só:
   - `byescaleira-workspace:spec-reviewer`, pelo `spdd-code-review`, contra o canvas;
-  - `byescaleira-workspace:design-reviewer`, que registra a aprovação que libera o commit de interface;
-  - `byescaleira-workspace:accessibility-reviewer`;
+  - `byescaleira-workspace:ui-reviewer`, que revisa design e acessibilidade juntos e registra a aprovação que libera o commit de interface;
   - `byescaleira-workspace:code-reviewer`;
   - `byescaleira-workspace:security-reviewer`, quando o diff mexe em rede, cripto, servidor, ponte, admin, entitlements ou dependências.
-- **Hooks do plugin:** ao encerrar (`Stop` e `SubagentStop`) roda a auditoria com `.byescaleira-sdd.json` e bloqueia com violações; antes de `git commit` ou `git merge` com interface, exige a aprovação do revisor de design.
+- **Hooks do plugin:** ao encerrar (`Stop` e `SubagentStop`) roda a auditoria com `.byescaleira-sdd.json` e bloqueia com violações; antes de `git commit` ou `git merge` com interface, exige a aprovação do revisor de interface.
 - **Permissões:** `.claude/settings.json` libera os scripts do projeto, `node --test` e `git status`/`diff`/`log`, pergunta antes de `git push` e `ssh`, e bloqueia a leitura de `.env`, `secrets/`, `*.pem` e `*.p8`. Ajustes pessoais vão em `.claude/settings.local.json` e `CLAUDE.local.md`, os dois fora do git.
 - **Sandbox:** desligado por padrão, porque `xcodebuild`, simuladores e o sim-monitor precisam de acesso amplo ao sistema. Quem quiser isolar o shell em trabalho só de docs, site ou ponte liga com `/sandbox` ou com `"sandbox": { "enabled": true }` no `.claude/settings.local.json`; o sandbox cobre só os comandos de shell, não as ferramentas de leitura e edição.
 - **Preview:** a configuração `site` do `.claude/launch.json` sobe `node scripts/site-server.mjs` na porta 4173.
