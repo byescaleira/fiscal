@@ -1,26 +1,26 @@
-# 0016. Fiscal na Web só depois da 1.0
+# 0016. Fiscal Web only after 1.0
 
-- **Estado:** Aceito
-- **Data:** 2026-10-29
-- **Mudança:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
+- **Status:** Accepted
+- **Date:** 2026-10-29
+- **Change:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
 
-## Contexto
+## Context
 
-O template traz o Fiscal na Web em `/app` (`site/app.html`, `site/web*.js`): uma versão só de leitura num computador, pareada com o iPhone por QR, com o resumo cifrado passando por uma ponte na VPS (`bridge/`). No Fiscal, a ponte não está publicada (`FiscalWebBridgeURL` vazio no `Info.plist`, sem serviço no [runbook](../server-runbook.md); desde a [FSC-020](../../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md), a chave nem existe no app), o app não monta o resumo para a web e o contrato do recurso não existe. O [roadmap](../roadmap.md) põe o Fiscal na Web em "Depois da 1.0", e a regra do site é nunca anunciar recurso que não existe.
+The template brings Fiscal Web at `/app` (`site/app.html`, `site/web*.js`): a read-only version on a computer, paired with the iPhone by QR, with the encrypted summary passing through a bridge on the VPS (`bridge/`). In Fiscal, the bridge is not published (`FiscalWebBridgeURL` empty in `Info.plist`, no service in the [runbook](../server-runbook.md); since [FSC-020](../../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md), the key does not even exist in the app), the app does not build the summary for the web and the feature's contract does not exist. The [roadmap](../roadmap.md) puts Fiscal Web in "After 1.0", and the site's rule is never to announce a feature that does not exist.
 
-## Decisão
+## Decision
 
-- O Fiscal na Web fica para depois da 1.0. Até lá, o site não tem link para `/app`, nem seção `#web`, nem item da política sobre a ponte, e a página da loja e o README não citam o recurso.
-- A ponte (`bridge/`) não é publicada na VPS e o app não tem `FiscalWebBridgeURL` (saiu com a FSC-020); o código do template fica no repositório, testado pelo `verify.sh`, para servir de base.
-- O recurso volta por uma mudança própria em `docs/changes/<id>/`, com o contrato do resumo, a revisão de segurança da cifra e da ponte e o deploy pedido ao usuário.
+- Fiscal Web is left for after 1.0. Until then, the site has no link to `/app`, no `#web` section, no policy item about the bridge, and the store page and the README do not mention the feature.
+- The bridge (`bridge/`) is not published on the VPS and the app has no `FiscalWebBridgeURL` (it left with FSC-020); the template's code stays in the repository, tested by `verify.sh`, to serve as a base.
+- The feature comes back through a change of its own in `docs/changes/<id>/`, with the summary contract, the security review of the cipher and the bridge, and the deploy asked of the user.
 
-## Consequências
+## Consequences
 
-- O app não oferece "Abrir no computador" nem pareamento por QR; os testes da ponte e da cifra continuam no `verify.sh`.
-- A política de privacidade não precisa da ponte enquanto ela não existe; quando o recurso entrar, a política e o rótulo da loja mudam junto.
-- O item "Contrato do Fiscal na Web" fica no [backlog](../backlog.md).
+- The app does not offer "Abrir no computador" or QR pairing; the bridge and cipher tests stay in `verify.sh`.
+- The privacy policy does not need the bridge while it does not exist; when the feature comes in, the policy and the store label change along with it.
+- The item "Fiscal Web contract" stays in the [backlog](../backlog.md).
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Lançar a web junto com a 1.0:** acrescenta servidor, cifra e revisão de segurança a uma versão que já tem apuração, carga de dados e loja; o usuário pôs a web depois.
-- **Apagar o código do template:** perderia a base testada da cifra v2 e da ponte que o recurso vai usar.
+- **Launch the web together with 1.0:** adds a server, a cipher and a security review to a version that already has the vote count, data load and store; the user put the web after.
+- **Delete the template's code:** would lose the tested base of cipher v2 and of the bridge that the feature will use.

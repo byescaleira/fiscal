@@ -1,38 +1,38 @@
-# 0027. Curtir é privado e fica só no aparelho
+# 0027. Liking is private and stays only on the device
 
-- **Estado:** Aceito (2026-11-06)
-- **Data:** 2026-11-06
-- **Mudança:** [FSC-024](../../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md)
+- **Status:** Accepted (2026-11-06)
+- **Date:** 2026-11-06
+- **Change:** [FSC-024](../../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md)
 
-## Contexto
+## Context
 
-O usuário pediu o curtir com a onda escolhida na FSC-023. Curtir uma votação, uma proposta ou um gasto pode ser lido como opinião política, que é dado sensível pela LGPD (art. 5º, II, e art. 11). O "Meu apoio" já fica só no aparelho pelo mesmo motivo ([ADR 0021](0021-end-of-lens-support-on-device.md)). O Fiscal mostra fatos, e um número de curtidas numa votação seria lido como aprovação pública. Em 06/11/2026, o usuário escolheu o curtir privado, sem contagem, só no aparelho e com a lista "Curtidas" no Feed.
+The user asked for the like with the ripple chosen in FSC-023. Liking a vote, a proposal or an expense can be read as political opinion, which is sensitive data under the LGPD (Art. 5, II, and Art. 11). "My support" already stays only on the device for the same reason ([ADR 0021](0021-end-of-lens-support-on-device.md)). Fiscal shows facts, and a like count on a vote would be read as public approval. On 2026-11-06, the user chose the private like, with no count, only on the device and with the "Likes" list in the Feed.
 
-## Decisão
+## Decision
 
-1. **O curtir é uma marca privada.** O app nunca mostra quantas pessoas curtiram, e nenhum número de curtidas existe fora do aparelho.
-2. **As curtidas ficam em `Device.store`,** sem CloudKit e fora do backup, como o apoio. A `FiscalSchemaV5` acrescenta a entidade numa migração leve.
-3. **As curtidas nunca saem do aparelho para:**
-   - servidor;
-   - telemetria;
-   - notificação;
+1. **The like is a private mark.** The app never shows how many people liked, and no like count exists outside the device.
+2. **Likes stay in `Device.store`,** without CloudKit and outside the backup, like support. `FiscalSchemaV5` adds the entity in a lightweight migration.
+3. **Likes never leave the device for:**
+   - a server;
+   - telemetry;
+   - a notification;
    - Spotlight;
-   - widget;
+   - a widget;
    - Siri;
-   - cartaz de compartilhar.
+   - a share poster.
 
-   Só saem na exportação de dados pedida pela pessoa.
-4. **Curtir não muda nada no app.** Não muda a ordem, o filtro, o destaque, as sugestões nem o que o Fiscal mostra a outra pessoa.
-5. **Confete no lugar da onda.** Depois de ver no iPhone, em 06/11/2026, o usuário trocou a faixa com a onda por um coração que explode em confete de corações, nas cores do partido do card ou em vermelho, pela `View.likeBurst(trigger:colors:)` do kit 0.12.0 ([FSC-024](../../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md), Approach 17; [ADR 0026](0026-shader-effects-never-carry-data.md), regra 7).
+   They only leave in the data export the person asks for.
+4. **Liking changes nothing in the app.** It does not change the order, the filter, the highlight, the suggestions or what Fiscal shows another person.
+5. **Confetti in place of the ripple.** After seeing it on the iPhone, on 2026-11-06, the user swapped the strip with the ripple for a heart that bursts into heart confetti, in the card's party colors or in red, through the kit 0.12.0 `View.likeBurst(trigger:colors:)` ([FSC-024](../../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md), Approach 17; [ADR 0026](0026-shader-effects-never-carry-data.md), rule 7).
 
-## Consequências
+## Consequences
 
-- O curtir não aparece nos outros aparelhos da pessoa e some ao trocar de iPhone sem exportar.
-- O rótulo de privacidade da App Store não muda.
-- Uma contagem pública no futuro pede um ADR novo, servidor e revisão de segurança.
+- The like does not appear on the person's other devices and disappears when changing iPhone without exporting.
+- The App Store privacy label does not change.
+- A public count in the future needs a new ADR, a server and a security review.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Contagem pública:** pede servidor, identificador, proteção contra fraude e moderação, e guarda opinião política fora do aparelho.
-- **iCloud privado, como o seguir:** daria o curtir em todos os aparelhos, mas leva a opinião política para fora do aparelho.
-- **"Salvar" no lugar de "Curtir":** tira o tom de aprovação, mas não é o que o usuário pediu.
+- **Public count:** needs a server, an identifier, fraud protection and moderation, and keeps political opinion off the device.
+- **Private iCloud, like following:** would give the like on all devices, but takes political opinion off the device.
+- **"Save" in place of "Like":** removes the tone of approval, but is not what the user asked for.

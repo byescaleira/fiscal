@@ -1,30 +1,30 @@
-# 0025. O retrato vem do identificador, e os cartões pretos seguem o modo
+# 0025. The portrait comes from the identifier, and the black cards follow the mode
 
-- **Estado:** Aceito
-- **Data:** 2026-11-02
-- **Mudança:** [FSC-016](../../spdd/prompt/FSC-016-202611021923-[Feat]-light-cards-and-portraits.md)
+- **Status:** Accepted
+- **Date:** 2026-11-02
+- **Change:** [FSC-016](../../spdd/prompt/FSC-016-202611021923-[Feat]-light-cards-and-portraits.md)
 
-## Contexto
+## Context
 
-O usuário viu políticos que assumem em 2027 com o rosto genérico, como Eduardo Riedel, e cartões escuros no modo claro, como o placar da votação. Todas as 2.356 pessoas publicadas têm traços, mas o app exigia o mesmo partido nos traços e no dado, e a mesma pessoa aparece com partidos diferentes em 264 casos. E 4 cartões têm fundo preto no modo claro.
+The user saw politicians taking office in 2027 with the generic face, such as Eduardo Riedel, and dark cards in light mode, such as the vote scoreboard. All 2,356 published people have features, but the app required the same party in the features and in the data, and the same person appears with different parties in 264 cases. And 4 cards have a black background in light mode.
 
-## Decisão
+## Decision
 
-1. Os traços de uma pessoa são achados só pelo identificador. A roupa e o fundo do retrato usam o partido que o dado traz. Quem não tem traços continua com o rosto neutro.
-2. Um script confere se cada identificador aponta para o mesmo nome nos traços: nos dados de teste, em toda verificação completa, e nos dados publicados, no fechamento e depois de uma carga.
-3. Os 4 cartões com fundo preto (placar, "Na sua região agora", conclusão da investigação e comparar) seguem o modo do aparelho. No claro, superfície clara com a cor suave nas laterais, centro neutro, texto escuro e a cor forte só nos sinais. No escuro, como hoje. Os cartões com a cor do partido ou do tema não mudam, por decisão do usuário.
-4. Os cartazes de compartilhar, os widgets e a Atividade ao Vivo não mudam.
+1. A person's features are found only by the identifier. The portrait's clothes and background use the party that the data carries. Whoever has no features keeps the neutral face.
+2. A script checks that each identifier points to the same name in the features: in the test data, on every full verification, and in the published data, at closing and after a load.
+3. The 4 cards with a black background (scoreboard, "In your region now", investigation conclusion and compare) follow the device mode. In light, a light surface with the soft color on the sides, a neutral center, dark text and the strong color only on the signals. In dark, as today. The cards with the party or theme color do not change, by the user's decision.
+4. The share posters, the widgets and the Live Activity do not change.
 
-## Consequências
+## Consequences
 
-- Uma troca de partido não apaga mais o rosto de ninguém.
-- Um identificador reaproveitado para outra pessoa mostraria o rosto errado se ninguém conferisse. O script substitui a exigência de partido igual, e o modo `--published` é manual: roda antes de cada versão e depois de cada carga.
-- Um contraste por superfície entra nos testes, com todas as cores de partido.
-- O partido divergente entre os arquivos continua visível até uma mudança separada no servidor.
+- A party switch no longer erases anyone's face.
+- An identifier reused for another person would show the wrong face if nobody checked. The script replaces the same-party requirement, and the `--published` mode is manual: it runs before each release and after each load.
+- A contrast check per surface enters the tests, with all party colors.
+- The party that differs between files stays visible until a separate server change.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Atualizar o partido nos traços:** resolve hoje, mas volta a cada troca de partido, e o mesmo dado traz dois partidos para a mesma pessoa.
-- **Conferir pelo nome no app:** os traços do app não guardam o nome, e o arquivo cresceria para 8.055 pessoas.
-- **Todos os cartões seguirem o modo:** foi a primeira versão. O usuário a viu e pediu para não mexer no cartão do político e só tirar o preto.
-- **Cor viva com texto escuro:** mais marcante, mas o contraste fica difícil com as cores de partido, e o usuário escolheu a superfície clara.
+- **Update the party in the features:** solves it today, but comes back at each party switch, and the same data carries two parties for the same person.
+- **Check by name in the app:** the app's features do not keep the name, and the file would grow to 8,055 people.
+- **All cards follow the mode:** it was the first version. The user saw it and asked not to touch the politician's card and only remove the black.
+- **Vivid color with dark text:** more striking, but contrast gets hard with the party colors, and the user chose the light surface.

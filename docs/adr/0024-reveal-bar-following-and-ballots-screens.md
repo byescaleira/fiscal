@@ -1,34 +1,34 @@
-# 0024. A barra ao rolar, quem você segue no Feed e os votos em tela própria
+# 0024. The bar on scroll, who you follow in the Feed and the ballots on their own screen
 
-- **Estado:** Aceito
-- **Data:** 2026-11-02
-- **Mudança:** [FSC-015](../../spdd/prompt/FSC-015-202611021500-[Feat]-sticky-bar-votes-region-tabs.md)
-- **Emenda:** decisão 6 do [ADR 0022](0022-feed-first-tab-and-region.md)
+- **Status:** Accepted
+- **Date:** 2026-11-02
+- **Change:** [FSC-015](../../spdd/prompt/FSC-015-202611021500-[Feat]-sticky-bar-votes-region-tabs.md)
+- **Amendment:** decision 6 of [ADR 0022](0022-feed-first-tab-and-region.md)
 
-## Contexto
+## Context
 
-O usuário aprovou a barra que aparece no topo da página do político e pediu mais uso dela, só onde algo precisa continuar visível. Ele se perdia no detalhe da votação, de nove seções, com centenas de votos no fim. E achou estranho Região abrir com quem a pessoa segue.
+The user approved the bar that appears at the top of the politician page and asked for more use of it, only where something needs to stay visible. He got lost in the vote detail, with nine sections and hundreds of votes at the end. And he found it odd that Region opened with who the person follows.
 
-## Decisão
+## Decision
 
-1. A barra ao rolar é um padrão: uma camada sobre a rolagem, que só muda de opacidade. Entra onde algo precisa continuar visível: votação, corrida, notas e político. Não entra em listas de abas, como Votações e Feed.
-2. A barra e os atalhos ficam no `byescaleira-kit`, e o conteúdo de cada barra fica no app.
-3. A lista de votos de uma votação vai para uma tela própria, com busca e filtros. No Mac, a tabela continua ao lado do detalhe.
-4. Votação simbólica mostra o resultado e explica que a casa não registrou o voto de cada pessoa, sem traço nem zero.
-5. Quem você segue, as sugestões e o convite de compartilhar vão para uma tela própria, aberta pelo filtro Seguindo do Feed. Região fica só com o lugar. Isso muda a decisão 6 do ADR 0022.
-6. A pauta vira uma linha em Votações, com a próxima sessão, e abre em tela própria. Pauta vencida não aparece.
+1. The bar on scroll is a pattern: a layer over the scroll that only changes opacity. It goes where something needs to stay visible: vote, race, receipts and politician. It does not go in tab lists, such as Votes and Feed.
+2. The bar and the shortcuts live in `byescaleira-kit`, and the content of each bar lives in the app.
+3. The list of ballots of a vote goes to its own screen, with search and filters. On the Mac, the table stays next to the detail.
+4. A symbolic vote shows the result and explains that the house did not record each person's vote, with no dash and no zero.
+5. Who you follow, the suggestions and the share invitation go to their own screen, opened by the Following filter of the Feed. Region keeps only the place. This changes decision 6 of ADR 0022.
+6. The agenda becomes a row in Votes, with the next session, and opens on its own screen. An expired agenda does not appear.
 
-## Consequências
+## Consequences
 
-- O kit ganha uma peça e uma versão, e o app depende dela.
-- Ver um voto específico pede um toque a mais, em troca de uma página que dá para ler.
-- `fiscal://following`, o widget "Quem eu sigo" e a Siri passam a abrir a tela nova.
-- Quem procurava a lista em Região precisa aprender o caminho novo; o convite do Feed ajuda.
+- The kit gains a piece and a version, and the app depends on it.
+- Seeing a specific vote takes one more tap, in exchange for a page that can be read.
+- `fiscal://following`, the "Who I follow" widget and Siri now open the new screen.
+- Whoever looked for the list in Region has to learn the new path; the Feed invitation helps.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Barra em toda tela:** mais uniforme, mas o usuário pediu que não fosse em todas, e ocuparia espaço onde nada precisa ficar visível.
-- **Inserir a barra no layout:** é o caminho mais simples, mas fez o conteúdo pular na `FSC-014`.
-- **Votos no fim da página:** tudo num lugar só, mas a página continua longa e o salto entre partes fica incerto numa lista preguiçosa.
-- **Botão de quem você segue na barra do Feed:** mais fácil de achar, mas a barra ficaria mais cheia. **Dentro de Ajustes:** fica longe de quem quer seguir alguém.
-- **Pauta com os primeiros itens no topo:** mais à vista, mas ainda empurra as votações para baixo.
+- **Bar on every screen:** more uniform, but the user asked that it not be on all of them, and it would take space where nothing needs to stay visible.
+- **Insert the bar in the layout:** it is the simplest path, but it made the content jump in `FSC-014`.
+- **Ballots at the end of the page:** everything in one place, but the page stays long and the jump between parts is uncertain in a lazy list.
+- **Who-you-follow button in the Feed bar:** easier to find, but the bar would get fuller. **Inside Settings:** it is far from whoever wants to follow someone.
+- **Agenda with the first items at the top:** more in view, but it still pushes the votes down.

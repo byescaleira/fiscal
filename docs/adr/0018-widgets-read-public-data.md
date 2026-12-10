@@ -1,37 +1,37 @@
-# 0018. Os widgets leem os dados públicos direto, sem retrato escrito pelo app
+# 0018. Widgets read the public data directly, with no snapshot written by the app
 
-- **Estado:** Proposto
-- **Data:** 2026-10-29
-- **Mudança:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
+- **Status:** Proposed
+- **Date:** 2026-10-29
+- **Change:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
 
-## Contexto
+## Context
 
-O padrão da skill `byescaleira-sdd` (`platform-integrations.md`) manda o widget ler só um retrato (`WidgetSnapshot`) que o app grava no App Group; sem retrato, o widget pede para abrir o app. Isso existe porque nos outros apps o widget mostra dado da pessoa, guardado no banco do app.
+The `byescaleira-sdd` skill pattern (`platform-integrations.md`) tells the widget to read only a snapshot (`WidgetSnapshot`) that the app writes to the App Group; without a snapshot, the widget asks to open the app. This exists because in the other apps the widget shows the person's data, kept in the app's database.
 
-No Fiscal, os widgets de Votações, Destaque do momento e Seus representantes mostram só dados públicos: os mesmos arquivos estáticos do CDN que o app baixa ([ADR 0002](0002-static-first-server.md), [ADR 0007](0007-pages-cdn-phased-ingest.md)). Hoje cada provedor de linha do tempo monta um `WidgetFeed` sobre o `PublicDataClient.fromBundle()` e busca os arquivos na hora, com a agenda do `WidgetSchedule` (de hora em hora nas sessões, a cada 30 minutos no destaque, a cada 12 horas nos representantes). Do App Group o widget lê só a UF escolhida (`HomePlace`) e os retratos já baixados (`PortraitShelf`). Nenhum widget abre o SwiftData.
+In Fiscal, the Votes, Highlight of the moment and Your representatives widgets show only public data: the same static CDN files that the app downloads ([ADR 0002](0002-static-first-server.md), [ADR 0007](0007-pages-cdn-phased-ingest.md)). Today each timeline provider builds a `WidgetFeed` on top of `PublicDataClient.fromBundle()` and fetches the files on the spot, on the `WidgetSchedule` schedule (hourly for sessions, every 30 minutes for the highlight, every 12 hours for representatives). From the App Group the widget reads only the chosen state (`HomePlace`) and the portraits already downloaded (`PortraitShelf`). No widget opens SwiftData.
 
-## Decisão
+## Decision
 
-1. Os widgets do Fiscal buscam os dados públicos direto do CDN pelo `WidgetFeed`, sem retrato gravado pelo app.
-2. O que vem do App Group é só o que a pessoa escolheu ou o que já foi baixado: a UF (`HomePlace`, `UserDefaults` da suíte `group.com.byescaleira`) e os retratos (`PortraitShelf`). Nada do banco do app.
-3. Os widgets nunca abrem o SwiftData nem o CloudKit, e nunca leem dado da pessoa além da UF.
-4. A resposta fica no cache HTTP do `PublicDataClient` (`URLCache`, com `ETag`) dentro do processo do widget; sem rede, o estado vira `WidgetState.unavailable(offline: true)` e o widget diz isso e tenta de novo no próximo horário do `WidgetSchedule`.
-5. A Live Activity da apuração continua recebendo os números por push, sem buscar nada.
-6. Exceção do widget "Quem eu sigo" ([FSC-009](../../spdd/prompt/FSC-009-202610312200-[Feat]-following-tab-and-follow-everywhere.md)): ele lê `fiscal/following.json`, um retrato que o app grava no App Group `group.com.byescaleira` com até 6 pessoas seguidas (nome, cargo, partido, UF e a última novidade pública de cada uma). O App Group é compartilhado por todos os apps byescaleira, mas só o widget do Fiscal lê esse arquivo; o app o regrava a cada carga da aba Seguindo e tira a pessoa na hora em que ela deixa de ser seguida (pelo app, pela Siri ou pelos Atalhos).
-7. A aba Seguindo busca no CDN os arquivos públicos de cada pessoa seguida (votos, gastos e checagens). O CDN vê o IP do aparelho e o conjunto de pessoas pedidas, como em qualquer perfil aberto no app; o Fiscal não guarda nada disso em servidor próprio.
+1. The Fiscal widgets fetch the public data directly from the CDN through `WidgetFeed`, with no snapshot written by the app.
+2. What comes from the App Group is only what the person chose or what was already downloaded: the state (`HomePlace`, `UserDefaults` of the `group.com.byescaleira` suite) and the portraits (`PortraitShelf`). Nothing from the app's database.
+3. The widgets never open SwiftData or CloudKit, and never read the person's data beyond the state.
+4. The response stays in the HTTP cache of `PublicDataClient` (`URLCache`, with `ETag`) inside the widget process; without a network, the state becomes `WidgetState.unavailable(offline: true)` and the widget says so and tries again at the next `WidgetSchedule` time.
+5. The vote-count Live Activity keeps receiving the numbers by push, fetching nothing.
+6. Exception for the "Who I follow" widget ([FSC-009](../../spdd/prompt/FSC-009-202610312200-[Feat]-following-tab-and-follow-everywhere.md)): it reads `fiscal/following.json`, a snapshot that the app writes to the `group.com.byescaleira` App Group with up to 6 followed people (name, office, party, state and the latest public news item of each). The App Group is shared by all byescaleira apps, but only the Fiscal widget reads this file; the app rewrites it on every load of the Following tab and removes the person the moment they are no longer followed (through the app, Siri or Shortcuts).
+7. The Following tab fetches from the CDN the public files of each followed person (votes, expenses and fact-checks). The CDN sees the device IP and the set of people requested, as with any profile opened in the app; Fiscal keeps none of this on its own server.
 
-## Consequências
+## Consequences
 
-- O widget fica certo mesmo se o app não for aberto há dias: a votação de ontem à noite aparece de manhã sem depender do app em segundo plano.
-- O app não precisa gravar retrato a cada carga nem manter um formato de retrato em versão.
-- Cada widget faz a própria requisição: mais acessos ao CDN (absorvidos pelo cache estático, sem custo por acesso no servidor) e o orçamento de atualização do WidgetKit vira o limite.
-- Os dois processos podem mostrar números de horários diferentes por alguns minutos; a linha de fonte com o horário do arquivo ("arquivo do TSE das …", "atualizado …") deixa isso claro.
-- Sem rede e sem cache, o widget mostra o estado sem conexão em vez do último retrato do app.
-- Quem segue alguém deixa no App Group compartilhado a lista de até 6 pessoas seguidas; qualquer app byescaleira com o mesmo App Group conseguiria ler o arquivo, embora só o widget do Fiscal o leia.
-- A auditoria do plugin e o `.byescaleira-sdd.json` precisam aceitar essa exceção ao padrão `WidgetSnapshot`, citando este ADR.
+- The widget stays correct even if the app has not been opened for days: last night's vote shows up in the morning without depending on the app in the background.
+- The app does not need to write a snapshot on every load or keep a versioned snapshot format.
+- Each widget makes its own request: more CDN hits (absorbed by the static cache, with no per-hit cost on the server) and the WidgetKit refresh budget becomes the limit.
+- The two processes may show numbers from different times for a few minutes; the source line with the file time ("TSE file from …", "updated …") makes this clear.
+- With no network and no cache, the widget shows the offline state instead of the app's last snapshot.
+- Anyone who follows someone leaves in the shared App Group the list of up to 6 followed people; any byescaleira app with the same App Group could read the file, although only the Fiscal widget reads it.
+- The plugin audit and `.byescaleira-sdd.json` need to accept this exception to the `WidgetSnapshot` pattern, citing this ADR.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Retrato `WidgetSnapshot` gravado pelo app no App Group (padrão da skill):** o widget ficaria parado até a próxima abertura do app ou tarefa em segundo plano, o que não serve para votações e destaques que mudam durante o dia, e duplicaria num formato próprio dados que já são públicos e versionados no CDN.
-- **Retrato do app com atualização pelo widget:** dois caminhos de escrita para o mesmo dado e conflito de versão entre app e extensão, sem ganho para quem usa.
-- **Cache compartilhado no App Group:** guardar as respostas do CDN num diretório do App Group deixaria app e widget lendo o mesmo arquivo, mas exige coordenação de escrita entre processos; fica para depois, se o orçamento de atualização do WidgetKit ou o consumo de dados mostrarem necessidade.
+- **`WidgetSnapshot` written by the app to the App Group (the skill pattern):** the widget would stay frozen until the next app launch or background task, which does not work for votes and highlights that change during the day, and would duplicate, in its own format, data that is already public and versioned on the CDN.
+- **App snapshot refreshed by the widget:** two write paths for the same data and version conflicts between app and extension, with no gain for users.
+- **Shared cache in the App Group:** keeping the CDN responses in an App Group directory would have app and widget read the same file, but it needs write coordination between processes; it stays for later, if the WidgetKit refresh budget or data usage show a need.

@@ -1,32 +1,32 @@
-# 0005. Carga de dados num processo próprio, com ligações e slugs guardados no servidor
+# 0005. Data load in its own process, with links and slugs kept on the server
 
-- **Estado:** Aceito (2026-10-29)
-- **Data:** 2026-10-25
-- **Mudança:** [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md)
+- **Status:** Accepted (2026-10-29)
+- **Date:** 2026-10-25
+- **Change:** [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md)
 
-## Contexto
+## Context
 
-A 1.0 publica perfis, votações, gastos, pauta e o resumo do dia como arquivos estáticos ([ADR 0002](0002-static-first-server.md), [contrato](../changes/archive/2026-10-29-app-1.0/contract.md)). Os dados vêm de seis fontes oficiais com formatos, limites e horários diferentes, e o mesmo político aparece em várias delas sem uma chave comum publicada. A apuração ao vivo já roda no container `fiscal-api` e não pode parar por causa da carga.
+1.0 publishes profiles, votes, spending, the agenda and the day's summary as static files ([ADR 0002](0002-static-first-server.md), [contract](../changes/archive/2026-10-29-app-1.0/contract.md)). The data comes from six official sources with different formats, limits and schedules, and the same politician appears in several of them without a published common key. The live vote count already runs in the `fiscal-api` container and cannot stop because of the load.
 
-## Decisão
+## Decision
 
-1. **Um binário próprio, `fiscal-ingest`, na mesma imagem**, num segundo serviço do `compose.yaml` (`fiscal-ingest`): sem porta, `read_only`, sem capacidades, escrevendo só em `/data` (volume `ingest-data`) e em `/public`. Carga completa diária e atualização ao vivo a cada 10 minutos.
-2. **Um pacote por fonte** (`internal/sources/{camara,senado,tse,ibge,receita,assembleias}`) que só lê e converte, e um pacote `internal/publicdata` que liga as bases e monta os arquivos do contrato. A escrita atômica com `.gz` saiu da apuração para `internal/publish`, usada pelos dois processos.
-3. **Ligações:** CPF entre Câmara e TSE; nome + UF + cargo + ano entre Senado e TSE, só com resultado único. O CPF não é publicado: internamente vira um hash com prefixo fixo.
-4. **Quem está no cargo** segue a casa (Câmara, Senado e, onde existe, o SAPL da assembleia); o que só o TSE informa (presidente, governadores, deputados estaduais) segue o resultado de 2022, com a regra de desincompatibilização (art. 14, § 6º): o chefe do Executivo que disputou outro cargo em 2026 renunciou, e o vice assume.
-5. **Slugs estáveis por registro** (`DATA_DIR/slugs.json`): um slug dado a uma pessoa não muda nem passa para outra quando surge um homônimo.
-6. **Datas de fonte estáveis** (`DATA_DIR/sources.json`): o `updatedAt` de uma fonte só muda quando os dados dela mudam, para os arquivos não serem regravados (e o `ETag` não mudar) sem novidade.
-7. **Falha fechada:** fonte obrigatória que falha, ou lista menor que o esperado, interrompe a carga sem publicar; fonte opcional vira `null` com `coverage` explicando.
+1. **A binary of its own, `fiscal-ingest`, in the same image**, in a second `compose.yaml` service (`fiscal-ingest`): no port, `read_only`, no capabilities, writing only to `/data` (volume `ingest-data`) and to `/public`. A full load daily and a live update every 10 minutes.
+2. **One package per source** (`internal/sources/{camara,senado,tse,ibge,receita,assembleias}`) that only reads and converts, and an `internal/publicdata` package that links the bases and builds the contract files. The atomic write with `.gz` moved out of the vote count into `internal/publish`, used by both processes.
+3. **Links:** CPF between the Chamber and the TSE; name + state + office + year between the Senate and the TSE, only with a single result. The CPF is not published: internally it becomes a hash with a fixed prefix.
+4. **Who holds the office** follows the house (Chamber, Senate and, where it exists, the assembly's SAPL); what only the TSE reports (president, governors, state deputies) follows the 2022 result, with the rule of stepping down from office (art. 14, § 6): the head of the Executive who ran for another office in 2026 resigned, and the vice takes over.
+5. **Stable slugs per record** (`DATA_DIR/slugs.json`): a slug given to a person does not change or pass to someone else when a namesake appears.
+6. **Stable source dates** (`DATA_DIR/sources.json`): a source's `updatedAt` only changes when its data changes, so the files are not rewritten (and the `ETag` does not change) without news.
+7. **Fail closed:** a required source that fails, or a list smaller than expected, stops the load without publishing; an optional source becomes `null` with `coverage` explaining.
 
-## Consequências
+## Consequences
 
-- A apuração e a carga sobem e caem separadas; a reinicialização da apuração não apaga mais os arquivos da carga (só `races*`).
-- O servidor guarda estado que precisa de backup: `slugs.json` (perder o arquivo pode trocar slugs de homônimos) e o cache de downloads (perder só custa tempo e banda).
-- A cobertura dos governadores e deputados estaduais depende da regra de 2022 + 2026: vacâncias por morte, cassação ou licença sem registro no SAPL não aparecem.
-- O `mem_limit` de 1536m é uma estimativa com folga: a carga limitada (AC, 2026, com os arquivos nacionais da Câmara) teve pico de 108 MiB; a nacional ainda não foi medida. O cache em disco fica na casa de centenas de MiB a 1 GiB.
+- The vote count and the load come up and go down separately; restarting the vote count no longer deletes the load's files (only `races*`).
+- The server keeps state that needs a backup: `slugs.json` (losing the file may swap slugs of namesakes) and the download cache (losing it only costs time and bandwidth).
+- Coverage of governors and state deputies depends on the 2022 + 2026 rule: vacancies by death, removal or leave without a record in the SAPL do not show up.
+- The `mem_limit` of 1536m is an estimate with slack: the limited load (AC, 2026, with the Chamber's national files) peaked at 108 MiB; the national one has not been measured yet. The disk cache is in the hundreds of MiB to 1 GiB range.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Modo `ingest` dentro do `liveresults-server`:** um processo só, mas uma falha ou pico de memória da carga derrubaria a apuração em dia de eleição.
-- **Banco de dados (SQLite ou Postgres):** facilitaria consultas, mas o contrato é de arquivos prontos e a biblioteca padrão basta para gerá-los; fica para quando houver histórico de várias legislaturas.
-- **Slug calculado a cada carga:** mais simples, mas um homônimo novo trocaria o slug de quem já está salvo nos aparelhos.
+- **An `ingest` mode inside `liveresults-server`:** a single process, but a failure or memory spike in the load would take down the vote count on election day.
+- **Database (SQLite or Postgres):** would make queries easier, but the contract is ready-made files and the standard library is enough to generate them; it is left for when there is history of several legislatures.
+- **Slug computed on every load:** simpler, but a new namesake would change the slug of someone already saved on devices.

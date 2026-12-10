@@ -1,112 +1,112 @@
 # Backlog
 
-O que falta, por prioridade. Itens concluídos saem daqui; o motivo das decisões fica em [adr/](adr/README.md) e o plano por fase no [roadmap](roadmap.md).
+What is missing, by priority. Finished items leave here; the reason for the decisions lives in [adr/](adr/README.md) and the per-phase plan in the [roadmap](roadmap.md).
 
-## Antes de distribuir
+## Before distributing
 
-- **[P1] Deploy do servidor só para a CDN.** O servidor de `ba5e576` ([FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)) ainda não está na VPS. Vai junto com a correção dos gastos, com o ok do usuário, pelo [runbook](server-runbook.md) (seções 3 e 8), com a conferência do cenário 33 depois.
-- **[P1] Apagar na VPS o que o push guardava.** Com o ok do usuário, depois do deploy: `highlight-registrations.json`, `highlight-alerts.json`, os registros (`registrations.json`) e as chaves do App Attest (`attest-keys.json`); e decidir sobre a chave do APNs, que o servidor novo não lê ([runbook](server-runbook.md), seção 8).
-- **[P1] Rótulo de privacidade e política.** Declarar "Dados não coletados" no App Store Connect, como propõe o [ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md) (o preenchimento é do usuário), e publicar a política nova do site, com o ok.
-- **[P1] Retratos do app.** A marca "Ilustração do Fiscal" entrou no retrato grande do perfil na [FSC-014](../spdd/prompt/FSC-014-202611020300-[Feat]-politician-page-and-share-an-item.md). Faltam a marca nos outros retratos grandes e a regra de não gerar cartaz de candidato com retrato nas 72 h antes e nas 24 h depois de uma votação ([brief](brief.md), "Retratos e marcas animados").
-- **[P1] Publicar a AASA dos links do site.** Com o ok do usuário. Em 07/11/2026, `https://fiscal.byescaleira.com/` e o arquivo de associação da Apple (`/.well-known/apple-app-site-association` e `/apple-app-site-association`) responderam 404 na VPS, e o log mostra 404 nesse arquivo desde 01/11 ([QA da FSC-020](evidence/FSC-020/qa.md)). Sem ele, os links universais não abrem o app, e os links impressos nos cartões abrem o site ([docs/web.md](web.md)).
-- **[P1] Apagar a escolha da Lente.** A confirmação "Apagar minha escolha" existe no `LensScreen`, mas nenhum botão a abre; o brief pede o botão.
-- **[P1] Capabilities no portal da Apple.** Conferir no App ID `com.byescaleira.fiscal`: iCloud (`iCloud.fiscal`), App Group `group.com.byescaleira`, Associated Domains e Background Modes (`fetch`), e o App Group na extensão dos widgets. O app deixou de usar App Attest e push na [FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md); conferir se essas capabilities ainda precisam ficar ligadas no App ID.
-- **[P1] Capturas da loja pelo pipeline.** Gerar as capturas de [app-store/media/](app-store/media/README.md) com `launch.sh` e `compose.py` depois do texto final do site, trocando a SF Pro Rounded do `style.css` pela Bricolage nos títulos ([ADR 0009](adr/0009-bricolage-emphasis-font.md)), conferidas no iPhone físico.
+- **[P1] Server deploy for the CDN only.** The server from `ba5e576` ([FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)) is not on the VPS yet. It goes with the expenses fix, with the user's ok, through the [runbook](server-runbook.md) (sections 3 and 8), with the scenario 33 check afterwards.
+- **[P1] Delete on the VPS what the push kept.** With the user's ok, after the deploy: `highlight-registrations.json`, `highlight-alerts.json`, the registrations (`registrations.json`) and the App Attest keys (`attest-keys.json`); and decide about the APNs key, which the new server does not read ([runbook](server-runbook.md), section 8).
+- **[P1] Privacy label and policy.** Declare "Data Not Collected" in App Store Connect, as [ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md) proposes (filling it in is the user's job), and publish the new site policy, with the ok.
+- **[P1] App portraits.** The "Fiscal Illustration" mark entered the large profile portrait in [FSC-014](../spdd/prompt/FSC-014-202611020300-[Feat]-politician-page-and-share-an-item.md). Still missing: the mark on the other large portraits and the rule of not generating a candidate poster with a portrait in the 72 h before and the 24 h after a vote ([brief](brief.md), "Animated portraits and marks").
+- **[P1] Publish the AASA for the site links.** With the user's ok. On 2026-11-07, `https://fiscal.byescaleira.com/` and the Apple association file (`/.well-known/apple-app-site-association` and `/apple-app-site-association`) answered 404 on the VPS, and the log shows 404 on that file since 11-01 ([FSC-020 QA](evidence/FSC-020/qa.md)). Without it, universal links do not open the app, and the links printed on the cards open the site ([docs/web.md](web.md)).
+- **[P1] Delete the Lens choice.** The "Delete my choice" confirmation exists in `LensScreen`, but no button opens it; the brief asks for the button.
+- **[P1] Capabilities in the Apple portal.** Check on the App ID `com.byescaleira.fiscal`: iCloud (`iCloud.fiscal`), App Group `group.com.byescaleira`, Associated Domains and Background Modes (`fetch`), and the App Group on the widgets extension. The app stopped using App Attest and push in [FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md); check whether those capabilities still need to stay on in the App ID.
+- **[P1] Store screenshots through the pipeline.** Generate the screenshots in [app-store/media/](app-store/media/README.md) with `launch.sh` and `compose.py` after the final site text, swapping the SF Pro Rounded in `style.css` for Bricolage in the titles ([ADR 0009](adr/0009-bricolage-emphasis-font.md)), checked on the physical iPhone.
 
-- **[P2] "Como medimos" no cartão "Na sua região agora".** O botão aparece só com o ícone, sem o texto, sobre o fundo escuro. Visto no simulador na `FSC-011`, fora do canvas dela.
-- **[P2] Selo "Pior que a média" cortado em "Pior que a mé...".** No cartão de "Quem Gasta Mais e em Quê", em largura estreita. Rever também se a palavra "pior" cabe na regra de só fatos.
-- **[P2] Cloudflare em volume alto.** Conferir se o plano Free cobre cerca de 18 TB por mês (estimativa para 50 milhões de usuários). Se o Pages cair, o app não tem reserva: usa o cache, depois o pacote offline e depois mostra o erro ([ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md)).
-- **[P2] Maior tamanho de texto em telas antigas.** Na corrida, o nome do candidato corta em "L..." e o percentual quebra no meio ("50,0 / 4%"). No gráfico mensal das notas, as iniciais dos meses se sobrepõem e o valor do eixo some. Visto na [FSC-015](../spdd/prompt/FSC-015-202611021500-[Feat]-sticky-bar-votes-region-tabs.md), fora do canvas dela.
-- **[P2] Repensar o antes e durante o mandato.** Saiu da página do político na [FSC-014](../spdd/prompt/FSC-014-202611020300-[Feat]-politician-page-and-share-an-item.md), porque o usuário achou que o componente não se encaixa no app, embora os dados importem. Os arquivos seguem publicados e a Investigação segue lendo. Falta uma forma nova.
-- **[P3] Duo dobrado: espaço acima dos filtros do Feed.** Ao rolar para cima, o sistema devolve a área da barra de navegação e os filtros fixos descem 58 pt, com um espaço branco acima ([QA da `FSC-013`](evidence/FSC-013/qa.md)).
-- **[P2] Capturas do README e da loja.** `01-hoje.png` e as outras ainda mostram as abas antigas; refazer antes da publicação.
-- **[P3] Cartão "Na sua região agora" com o texto oficial.** O do Feed já usa o texto simples, e a tela de conteúdo também.
+- **[P2] "How we measure" on the "In your region now" card.** The button appears with only the icon, without the text, on the dark background. Seen in the simulator in `FSC-011`, outside its canvas.
+- **[P2] "Worse than average" badge cut to "Worse than the av...".** On the "Who Spends the Most and on What" card, at narrow width. Also check whether the word "worse" fits the facts-only rule.
+- **[P2] Cloudflare at high volume.** Check whether the Free plan covers about 18 TB per month (estimate for 50 million users). If Pages goes down, the app has no fallback: it uses the cache, then the offline pack and then shows the error ([ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md)).
+- **[P2] Largest text size on older screens.** In the race, the candidate name is cut to "L..." and the percentage breaks in the middle ("50,0 / 4%"). In the monthly receipts chart, the month initials overlap and the axis value disappears. Seen in [FSC-015](../spdd/prompt/FSC-015-202611021500-[Feat]-sticky-bar-votes-region-tabs.md), outside its canvas.
+- **[P2] Rethink the before and during the term.** It left the politician page in [FSC-014](../spdd/prompt/FSC-014-202611020300-[Feat]-politician-page-and-share-an-item.md), because the user felt the component does not fit the app, although the data matters. The files are still published and the Investigation still reads them. A new form is missing.
+- **[P3] Folded Duo: space above the Feed filters.** When scrolling up, the system gives back the navigation bar area and the pinned filters drop 58 pt, with a blank space above ([`FSC-013` QA](evidence/FSC-013/qa.md)).
+- **[P2] README and store screenshots.** `01-hoje.png` and the others still show the old tabs; redo before publication.
+- **[P3] "In your region now" card with the official text.** The one in the Feed already uses the plain text, and so does the content screen.
 
-- **[P2] Validar o esquema das URLs na publicação.** O servidor repassa o que as fontes mandam. A tela de conteúdo já recusa o que não é `http` ou `https`; os outros pontos do app e `server/internal/publicdata` ainda não. Precisa de deploy, com o ok do usuário.
+- **[P2] Validate the URL scheme at publication.** The server passes along what the sources send. The content screen already refuses what is not `http` or `https`; the other points in the app and `server/internal/publicdata` do not yet. Needs a deploy, with the user's ok.
 
-- **[P2] Arquivos auxiliares do banco do aparelho.** A exclusão do backup marca `-wal` e `-shm` só se já existirem na abertura, e o `groupContainer` do `Device.store` não foi conferido. Vale conferir com o app rodando, porque o apoio mora nesse banco.
+- **[P2] Auxiliary files of the device database.** The backup exclusion marks `-wal` and `-shm` only if they already exist at open, and the `groupContainer` of `Device.store` was not checked. Worth checking with the app running, because support lives in this database.
 
-- **[P2] Validar a carta colecionável no iPhone.** A variante "Carta" foi escolhida sem teste no aparelho ("Não consigo validar agora, vamos seguindo", 06/11/2026). Faltam a inclinação, o giro com os botões e a medição de quadros ao abrir a página; um ajuste muda só os tokens do kit ([FSC-023](../spdd/prompt/FSC-023-202611052151-[Feat]-plenary-and-holographic-card.md)). No curtir ([FSC-024](../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md)): o confete com Reduzir movimento (deve só encher o coração), o confete clareado no destaque do topo e o vermelho num item sem partido.
-- **[P2] Texto secundário no fundo do PSB.** O cargo, o mandato e a situação ficam perto de 2,9:1 sobre o `PartyBackdrop` do PSB (medido na [FSC-023](evidence/FSC-023/qa.md)), abaixo de 4,5:1. Vem de antes da carta; rever o fundo dos partidos claros.
-- **[P2] Limpar o `server/.env.example`.** Tirar as chaves `APNS_*`, `ADMIN_TOKEN` e `APNS_DISABLED`, que o servidor de `ba5e576` não lê mais ([FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)).
-- **[P2] Custo dos efeitos medido.** Instruments (SwiftUI e Metal System Trace) e o Power Profiler num iPhone antigo, com o plenário e a carta, antes de levar shader para outra tela ([ADR 0026](adr/0026-shader-effects-never-carry-data.md)).
+- **[P2] Validate the collectible card on the iPhone.** The "Card" variant was chosen without testing on the device ("I can't validate it now, let's keep going", 2026-11-06). Still missing: the tilt, the spin with the buttons and the frame measurement when opening the page; an adjustment changes only the kit tokens ([FSC-023](../spdd/prompt/FSC-023-202611052151-[Feat]-plenary-and-holographic-card.md)). On the like ([FSC-024](../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md)): the confetti with Reduce Motion (should only fill the heart), the lightened confetti on the top highlight and the red on an item with no party.
+- **[P2] Secondary text on the PSB background.** The office, the term and the status sit near 2.9:1 on the PSB `PartyBackdrop` (measured in [FSC-023](evidence/FSC-023/qa.md)), below 4.5:1. It predates the card; review the background of light parties.
+- **[P2] Clean up `server/.env.example`.** Remove the `APNS_*`, `ADMIN_TOKEN` and `APNS_DISABLED` keys, which the server from `ba5e576` no longer reads ([FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)).
+- **[P2] Measured cost of the effects.** Instruments (SwiftUI and Metal System Trace) and the Power Profiler on an older iPhone, with the plenary and the card, before taking a shader to another screen ([ADR 0026](adr/0026-shader-effects-never-carry-data.md)).
 
-## Depois da 1.0 ou sem data
+## After 1.0 or undated
 
-- **[P2] Host do admin e da ponte.** Com o site na Cloudflare Pages ([ADR 0030](adr/0030-site-on-cloudflare-pages.md)), `fiscal.byescaleira.com/admin` e `/bridge/` deixam de chegar à VPS. Quando o admin ou o Fiscal na Web entrarem, eles ganham um host próprio (por exemplo, `admin.fiscal.byescaleira.com`), com o `ORIGIN` do admin e o CORS da ponte ajustados; a passkey continua com o RP ID `fiscal.byescaleira.com`.
-- **[P3] Curtir a apuração.** O cartão da apuração vem pronto do `FeatureLiveResults`, sem canto livre para o coração; ficou fora da [FSC-024](../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md) (Approach 13).
-- **[P2] Linha de quórum da PLP e da maioria simples.** Lei complementar pede maioria absoluta (art. 69 da Constituição: 257 na Câmara, 41 no Senado), mas a mesma proposição também tem votações de requerimento e de destaque, em que a regra é outra. A linha só entra quando o dado disser o tipo de cada votação.
-- **[P2] Mac: grade do painel.** Dinheiro em `CardGrid` com cartões de tamanhos diferentes (herói em duas colunas, métricas pequenas); a lista de origem, as tabelas, o `GroupBox` e o menu Ir entraram na `FSC-008`.
-- **[P2] Capturas do iPhone Duo.** Aberto, meio aberto em pé e deitado e AX no simulador, com a postura trocada à mão no Device Hub (puladas na `FSC-008` a pedido do usuário; a lógica está coberta pelo `FoldNavigationTests`).
-- **[P3] Workspace: `asc.py` mais estrito.** Aceitar só URLs da API da Apple no `call` e no `links.next`, e trocar os `assert` do DER por saída com erro (no template do workspace, revisão de segurança da `FSC-008`).
-- **[P2] Alvos `FiscalMock`, `FiscalPreview` e `FiscalAudit`.** Dados falsos compartilhados, prévias por tela e a auditoria do pacote (migração, prévia e volume), para o `scripts/audit.sh` deixar de pular.
-- **[P2] Contrato do Fiscal na Web.** Resumo cifrado, ponte e pareamento por QR numa mudança própria ([ADR 0016](adr/0016-web-companion-after-1-0.md)).
-- **[P2] Branch `feature/news-webngrams`.** Quatro commits fora da `development` que trocam a repercussão da API DOC do GDELT pelos arquivos Web NGrams; decidir entre integrar numa mudança própria ou descartar. Recomendado: manter a branch até a decisão.
-- **[P2] Bonequinho nos widgets.** A Atividade do destaque já mostra o bonequinho ([FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)); os widgets ficaram como estavam. Mostrar variantes ao usuário antes de ampliar.
-- **[P2] Alertas por tema nas votações e emendas no Dinheiro.** O que ficou da fase 5 e da fase 6 do roadmap.
-- **[P2] Atividade da apuração de volta.** Saiu na [FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md) até a próxima eleição; volta pelo git, numa mudança própria, quando a eleição se aproximar ([ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md)).
-- **[P2] `scripts/ui-test.sh`.** O destino padrão (`iPad Pro 13-inch (M5)`, `OS=27.0`) não existe mais nesta máquina; escolher um iPad disponível como o `scripts/test.sh` faz com o iPhone.
+- **[P2] Host for the admin and the bridge.** With the site on Cloudflare Pages ([ADR 0030](adr/0030-site-on-cloudflare-pages.md)), `fiscal.byescaleira.com/admin` and `/bridge/` no longer reach the VPS. When the admin or Fiscal on the Web come in, they get a host of their own (for example, `admin.fiscal.byescaleira.com`), with the admin `ORIGIN` and the bridge CORS adjusted; the passkey keeps the RP ID `fiscal.byescaleira.com`.
+- **[P3] Like the vote count.** The vote count card comes ready-made from `FeatureLiveResults`, with no free corner for the heart; it stayed out of [FSC-024](../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md) (Approach 13).
+- **[P2] Quorum line for the PLP and the simple majority.** A complementary law needs an absolute majority (Art. 69 of the Constitution: 257 in the Chamber, 41 in the Senate), but the same bill also has request and highlight votes, where the rule is different. The line only enters when the data says the type of each vote.
+- **[P2] Mac: dashboard grid.** Money in `CardGrid` with cards of different sizes (hero in two columns, small metrics); the source list, the tables, the `GroupBox` and the Go menu came in with `FSC-008`.
+- **[P2] iPhone Duo screenshots.** Open, half open upright and flat, and AX in the simulator, with the posture changed by hand in the Device Hub (skipped in `FSC-008` at the user's request; the logic is covered by `FoldNavigationTests`).
+- **[P3] Workspace: stricter `asc.py`.** Accept only Apple API URLs in `call` and in `links.next`, and replace the DER `assert`s with an exit with error (in the workspace template, security review of `FSC-008`).
+- **[P2] Targets `FiscalMock`, `FiscalPreview` and `FiscalAudit`.** Shared fake data, previews per screen and the package audit (migration, preview and volume), so `scripts/audit.sh` stops skipping.
+- **[P2] Fiscal on the Web contract.** Encrypted summary, bridge and QR pairing in a change of their own ([ADR 0016](adr/0016-web-companion-after-1-0.md)).
+- **[P2] Branch `feature/news-webngrams`.** Four commits outside `development` that swap the GDELT DOC API repercussion for the Web NGrams files; decide between integrating in a change of its own or discarding. Recommended: keep the branch until the decision.
+- **[P2] Little figure in the widgets.** The highlight Activity already shows the little figure ([FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)); the widgets stayed as they were. Show variants to the user before widening it.
+- **[P2] Alerts by theme on votes and amendments in Money.** What was left of phase 5 and phase 6 of the roadmap.
+- **[P2] Vote count Activity back.** It left in [FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md) until the next election; it comes back through git, in a change of its own, when the election gets close ([ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md)).
+- **[P2] `scripts/ui-test.sh`.** The default destination (`iPad Pro 13-inch (M5)`, `OS=27.0`) no longer exists on this machine; choose an available iPad as `scripts/test.sh` does with the iPhone.
 
-## Divergências dos canvases `[Codify]`
+## Divergences of the `[Codify]` canvases
 
-Registradas na migração para o SPDD ([ADR 0019](adr/0019-spdd-process.md)), sem correção. Cada uma vira uma mudança com canvas ou um S; o detalhe, com arquivo e linha, está em "Known divergences" do canvas. Quem muda o comportamento atualiza o canvas antes pelo `spdd-prompt-update`.
+Recorded in the migration to SPDD ([ADR 0019](adr/0019-spdd-process.md)), with no fix. Each becomes a change with a canvas or an S; the detail, with file and line, is in "Known divergences" of the canvas. Whoever changes the behavior updates the canvas first through `spdd-prompt-update`.
 
-### Decisões do usuário
+### User decisions
 
-- **[P1] Lista de quem gasta mais em Dinheiro.** `placeQuota` publica só quem ficou "Pior que a média" na cota, do maior gasto para o menor, contra a regra 14 (sem ranking de pessoas). Decidir entre tirar a ordem, mostrar todos ou registrar a exceção num ADR ([FSC-004](../spdd/prompt/FSC-004-202610291700-[Codify]-credibility.md)).
-- **[P1] Apoiados da Lente no iCloud.** Os apoiados viram seguidos e sincronizam pelo CloudKit, e entram no pacote offline, enquanto o cartão de cadeado diz que a escolha não entra no iCloud. Decidir entre separar apoio de seguir ou mudar o texto ([FSC-003](../spdd/prompt/FSC-003-202610291700-[Codify]-lens.md)).
-- **[P2] Dependência do Projeto Comprova sem ADR.** Registrar a fonte externa (CC BY-ND 4.0) e a exigência de autorização das outras agências ([FSC-006](../spdd/prompt/FSC-006-202610291700-[Codify]-fact-checks.md)).
-- **[P2] ADR desatualizado.** O ADR 0004 cita `FiscalSchemaV1` (o banco usa a V3).
+- **[P1] List of who spends the most in Money.** `placeQuota` publishes only those who were "Worse than average" on the quota, from the highest spend to the lowest, against rule 14 (no ranking of people). Decide between removing the order, showing everyone or recording the exception in an ADR ([FSC-004](../spdd/prompt/FSC-004-202610291700-[Codify]-credibility.md)).
+- **[P1] Lens supported people in iCloud.** Supported people become followed people and sync through CloudKit, and enter the offline pack, while the padlock card says the choice does not go to iCloud. Decide between separating support from following or changing the text ([FSC-003](../spdd/prompt/FSC-003-202610291700-[Codify]-lens.md)).
+- **[P2] Dependency on Projeto Comprova without an ADR.** Record the external source (CC BY-ND 4.0) and the requirement for authorization from the other agencies ([FSC-006](../spdd/prompt/FSC-006-202610291700-[Codify]-fact-checks.md)).
+- **[P2] Outdated ADR.** ADR 0004 cites `FiscalSchemaV1` (the database uses V3).
 
-### Apuração ao vivo ([FSC-001](../spdd/prompt/FSC-001-202610291700-[Codify]-live-results.md))
+### Live vote count ([FSC-001](../spdd/prompt/FSC-001-202610291700-[Codify]-live-results.md))
 
-- **[P2] Filtro "decididas" usa só `final`**, e uma disputa a 100% sem `tf` mostra "Resultado final" no cartão e fica em "Em apuração".
-- **[P2] Aviso sem rede.** Com o pacote offline respondendo aparece a barra global, não "Sem conexão. Mostrando os últimos números recebidos.".
-- **[P2] Job `apuracao`** é só um registro na cadência; quem lê o TSE é o `fiscal-api`.
-- **[P2] `minimumScaleFactor` com números soltos** em `RaceHeroCard` e `RaceCompactCard`; usar tokens.
-- **[P1] Testes de `Race.isDecided` e `Race.winner`.**
+- **[P2] The "decided" filter uses only `final`**, and a race at 100% with no `tf` shows "Final result" on the card and stays under "Counting".
+- **[P2] Notice with no network.** With the offline pack answering, the global bar appears, not "No connection. Showing the last numbers received.".
+- **[P2] Job `apuracao`** is only a record in the cadence; whoever reads the TSE is `fiscal-api`.
+- **[P2] `minimumScaleFactor` with loose numbers** in `RaceHeroCard` and `RaceCompactCard`; use tokens.
+- **[P1] Tests for `Race.isDecided` and `Race.winner`.**
 
-### Dados públicos ([FSC-002](../spdd/prompt/FSC-002-202610291700-[Codify]-public-data-api.md))
+### Public data ([FSC-002](../spdd/prompt/FSC-002-202610291700-[Codify]-public-data-api.md))
 
-- **[P2] `docs/validation.md` linha 62** diz que os apoiados abrem do pacote offline; o pacote não os leva pela Lente.
-- **[P2] 429 ou 5xx com cópia em cache** devolvem a cópia sem a barra offline.
-- **[P2] Pacote offline passa de 12 MiB** com a última pessoa; o corte não conta os arquivos-base.
-- **[P2] Intervalo de 600 s do pacote só na memória**; todo processo novo atualiza na primeira abertura.
-- **[P3] Validação de queda, tentativas de deploy e `PAGES_DATA_INTERVAL`.** Queda ">20%" estrita e também por pessoas; espera dobrada (30 s e 60 s); intervalo só para as releases quentes. Registrar no canvas se for intencional.
-- **[P2] Testes dos textos de `PublicDataError`, da barra offline, do agendamento da `BGAppRefreshTask` e do corte em 12 MiB.**
+- **[P2] `docs/validation.md` line 62** says supported people open from the offline pack; the pack does not carry them through the Lens.
+- **[P2] 429 or 5xx with a cached copy** return the copy without the offline bar.
+- **[P2] Offline pack goes over 12 MiB** with the last person; the cutoff does not count the base files.
+- **[P2] The pack's 600 s interval is in memory only**; every new process updates on first launch.
+- **[P3] Drop validation, deploy retries and `PAGES_DATA_INTERVAL`.** Strict ">20%" drop and also by people; doubled wait (30 s and 60 s); interval only for the hot releases. Record in the canvas if intentional.
+- **[P2] Tests for the texts of `PublicDataError`, the offline bar, the scheduling of the `BGAppRefreshTask` and the 12 MiB cutoff.**
 
-### Lente ([FSC-003](../spdd/prompt/FSC-003-202610291700-[Codify]-lens.md))
+### Lens ([FSC-003](../spdd/prompt/FSC-003-202610291700-[Codify]-lens.md))
 
-Substituída pela [FSC-012](../spdd/prompt/FSC-012-202611012040-[Feat]-end-of-lens-my-support.md). As divergências daqui deixaram de existir com a retirada da Lente.
+Superseded by [FSC-012](../spdd/prompt/FSC-012-202611012040-[Feat]-end-of-lens-my-support.md). The divergences here ceased to exist with the removal of the Lens.
 
-### Credibilidade ([FSC-004](../spdd/prompt/FSC-004-202610291700-[Codify]-credibility.md))
+### Credibility ([FSC-004](../spdd/prompt/FSC-004-202610291700-[Codify]-credibility.md))
 
-- **[P2] Quatro formatos de rodapé de fonte** (`TodayModel.sourceLine`, `MoneyText.sourceLine` com "Fonte: —", `MemoryText.sources`, `SourceFootnote`) e dois carimbos de data; unificar no `SourceFootnote`.
-- **[P2] Faixa p25 a p75 só no `PeerMethodSheet`**; o perfil e Comparar mostram só a mediana.
-- **[P3] Seis tipos de `Explanation` sem uso** (contagem, preço, presença, propostas, discursos, cota).
-- **[P3] `ProfileModel.numbersExplanation` no arquivo da view**; mover para `ProfileModel+<Assunto>.swift`.
-- **[P1] Testes** de `BandOf` e do mínimo de 5 colegas, da fórmula do peso e `RelevanceOf`, de `PeerClassification`, de `WeightCoverage`, das linhas "Estimado", de `Explainer` e `ExplainerGuard`, e de `IndicatorFormat` com valor ausente.
+- **[P2] Four source footer formats** (`TodayModel.sourceLine`, `MoneyText.sourceLine` with "Source: —", `MemoryText.sources`, `SourceFootnote`) and two date stamps; unify on `SourceFootnote`.
+- **[P2] The p25 to p75 range only in `PeerMethodSheet`**; the profile and Compare show only the median.
+- **[P3] Six unused `Explanation` types** (count, price, attendance, proposals, speeches, quota).
+- **[P3] `ProfileModel.numbersExplanation` in the view file**; move to `ProfileModel+<Assunto>.swift`.
+- **[P1] Tests** for `BandOf` and the minimum of 5 peers, the weight formula and `RelevanceOf`, `PeerClassification`, `WeightCoverage`, the "Estimated" rows, `Explainer` and `ExplainerGuard`, and `IndicatorFormat` with a missing value.
 
-### Cartazes e acervo ([FSC-005](../spdd/prompt/FSC-005-202610291700-[Codify]-share-cards-and-art.md))
+### Posters and collection ([FSC-005](../spdd/prompt/FSC-005-202610291700-[Codify]-share-cards-and-art.md))
 
-- **[P2] Explicação de "Melhor que a média" só no Stories**; os outros formatos levam a faixa sem a linha que a explica (regra 14).
-- **[P2] VoiceOver sem "Ilustração de {nome}"** na prévia dos cartazes com retrato.
-- **[P2] Fatos e nota nos três formatos**, não só no Stories; decidir qual vale.
-- **[P2] Galeria mostra o `holder`**, não o acervo.
-- **[P2] QR da bancada com `place`** e investigação sem pessoa única caindo na raiz do site.
-- **[P2] Pôster de vitória com SF heavy em tamanho fixo**, galeria sem `.monospacedDigit()` e `scaleEffect` 0.94 solto.
-- **[P2] Testes** do pôster de destaque e do portão de licença do `art.py` e do `art-photos.py`. A marca dos retratos já está em "Retratos do app".
+- **[P2] Explanation of "Better than average" only in Stories**; the other formats carry the band without the line that explains it (rule 14).
+- **[P2] VoiceOver without "Illustration of {name}"** in the preview of posters with a portrait.
+- **[P2] Facts and receipt in the three formats**, not only in Stories; decide which one holds.
+- **[P2] Gallery shows the `holder`**, not the collection.
+- **[P2] Caucus QR with `place`** and an investigation without a single person falling on the site root.
+- **[P2] Victory poster with SF heavy at a fixed size**, gallery without `.monospacedDigit()` and a loose `scaleEffect` 0.94.
+- **[P2] Tests** for the highlight poster and the license gate of `art.py` and `art-photos.py`. The portraits mark is already in "App portraits".
 
-### Checagens ([FSC-006](../spdd/prompt/FSC-006-202610291700-[Codify]-fact-checks.md))
+### Fact-checks ([FSC-006](../spdd/prompt/FSC-006-202610291700-[Codify]-fact-checks.md))
 
-- **[P1] Plural das checagens**: "publicou 1 checagens"; usar variação de plural no catálogo (regra 6).
-- **[P2] Selos em conflito publicam com `verdict` nulo** ("Sem selo") em vez de ir só para a revisão.
-- **[P2] Pergunta some quando a leitura de `checks.json` falha**, sem frase de falha.
-- **[P3] `possibleHomonym` pelo conjunto das checagens** e descarte de id ≤ 0 e data ilegível; registrar ou ajustar.
-- **[P3] Contagem `checks` em `index/facts.json` sem uso no app.**
-- **[P2] Testes** da investigação de checagens.
+- **[P1] Plural of fact-checks**: "published 1 fact-checks"; use plural variation in the catalog (rule 6).
+- **[P2] Badges in conflict publish with a null `verdict`** ("No badge") instead of going only to review.
+- **[P2] The question disappears when reading `checks.json` fails**, with no failure sentence.
+- **[P3] `possibleHomonym` by the set of fact-checks** and discarding id ≤ 0 and an unreadable date; record or adjust.
+- **[P3] `checks` count in `index/facts.json` unused in the app.**
+- **[P2] Tests** for the fact-check investigation.
 
-### Alertas ([FSC-007](../spdd/prompt/FSC-007-202610291700-[Codify]-notifications.md))
+### Alerts ([FSC-007](../spdd/prompt/FSC-007-202610291700-[Codify]-notifications.md))
 
-- **[P2] Atividade do destaque fora da Bricolage e com heavy** em tamanho fixo no título, no selo e no kicker (regra 5).
-- **[P3] `HighlightAlertCenter` no `AppShell`** e interruptor em Geral › Notificações; registrar no canvas se for o lugar certo.
+- **[P2] Highlight Activity outside Bricolage and with heavy** at a fixed size in the title, the badge and the kicker (rule 5).
+- **[P3] `HighlightAlertCenter` in `AppShell`** and the switch in General › Notifications; record in the canvas if this is the right place.

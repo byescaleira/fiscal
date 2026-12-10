@@ -1,71 +1,71 @@
 # Design system
 
-Os tokens, as cores retrô, a tipografia, o movimento, os modificadores, o layout adaptativo, os componentes básicos e os gráficos genéricos vêm do **byescaleira-kit** ([ADR 0010](adr/0010-byescaleira-kit.md)): `ByescaleiraDesign`, `ByescaleiraCharts`, `ByescaleiraAccessibility` e `ByescaleiraPlatform`, reexportados pelo `FiscalDesignSystem`, e `ByescaleiraUI` pelo `FeatureCore`. A referência completa está no kit (`docs/components.md`, `docs/platforms.md`) e na skill `byescaleira-sdd`. Número solto de espaçamento, raio, opacidade ou fonte nas features, no `AppShell` e no target do app continua sendo erro de lint (`design_token_*` em `.swiftlint.yml`).
+The tokens, the retro colors, the typography, the motion, the modifiers, the adaptive layout, the basic components and the generic charts come from the **byescaleira-kit** ([ADR 0010](adr/0010-byescaleira-kit.md)): `ByescaleiraDesign`, `ByescaleiraCharts`, `ByescaleiraAccessibility` and `ByescaleiraPlatform`, re-exported by `FiscalDesignSystem`, and `ByescaleiraUI` by `FeatureCore`. The full reference is in the kit (`docs/components.md`, `docs/platforms.md`) and in the `byescaleira-sdd` skill. A loose number for spacing, radius, opacity or font in the features, in `AppShell` and in the app target remains a lint error (`design_token_*` in `.swiftlint.yml`).
 
-O `FiscalDesignSystem` guarda só o que é do Fiscal:
+`FiscalDesignSystem` keeps only what belongs to Fiscal:
 
-| Grupo | Arquivos |
+| Group | Files |
 | --- | --- |
-| Partidos | `PartyPalette`, `PartyMark`, `PartyBackdrop` |
-| Placar e votos | `ScoreboardFigure`, `TallyBar`, `TallyChart`, `Color+Vote`, `Font.scoreboardNumber`, `Color.scoreboard`, `Color.scoreboardAccent` |
-| Retratos | `PersonPortrait`, `PortraitArtwork`, `.portraitAnimated` (72; só retratos a partir daqui animam) |
-| Compartilhar | `Share*Tokens`, `InvestigationTokens`, `ArtSize` |
-| Telas | `MoneyChartTokens`, `MoneyPlaceTokens`, `RegionTokens`, `SettingsTokens`, `ChartSize`, `Size+Columns`, `Typography+Widgets`, `.railTitleMargin` |
-| Comemoração | `CelebrationBurst`, `CelebrationConfetti` |
+| Parties | `PartyPalette`, `PartyMark`, `PartyBackdrop` |
+| Scoreboard and votes | `ScoreboardFigure`, `TallyBar`, `TallyChart`, `Color+Vote`, `Font.scoreboardNumber`, `Color.scoreboard`, `Color.scoreboardAccent` |
+| Portraits | `PersonPortrait`, `PortraitArtwork`, `.portraitAnimated` (72; only portraits from here up animate) |
+| Sharing | `Share*Tokens`, `InvestigationTokens`, `ArtSize` |
+| Screens | `MoneyChartTokens`, `MoneyPlaceTokens`, `RegionTokens`, `SettingsTokens`, `ChartSize`, `Size+Columns`, `Typography+Widgets`, `.railTitleMargin` |
+| Celebration | `CelebrationBurst`, `CelebrationConfetti` |
 
-## Tipografia
+## Typography
 
-Ênfase em **Bricolage Grotesque**, corpo em **SF Pro** ([ADR 0009](adr/0009-bricolage-emphasis-font.md)).
+Emphasis in **Bricolage Grotesque**, body in **SF Pro** ([ADR 0009](adr/0009-bricolage-emphasis-font.md)).
 
-- **Títulos grandes:** `emphasisTitle(_:)` no lugar de `navigationTitle`. Telas com `.searchable` ou de título inline continuam com `navigationTitle`.
-- **Seções e botões:** `sectionTitle()` e `primaryButton()` já usam a fonte de ênfase.
-- **Destaques:** nomes e números em destaque usam os tokens acima ou `.font(.emphasis(.title3, weight: .bold))`. Corpo, linhas e legendas ficam nas fontes do sistema, sem `.fontDesign(.rounded)` na raiz da tela.
-- **Um tipo só nos números:** placar, herói, cartazes, widgets e Live Activities usam a Bricolage; quando o tamanho segue a área, `Font.emphasis(fixed:weight:)` (tokens `scoreboard*`, `poster*`, `candidatePercent*`, `ballotNumber(_:)`). Nada de SF condensada, arredondada ou mono, nem SF heavy/black em tamanho fixo; algarismos alinhados com `.monospacedDigit()`. Os algarismos da Bricolage ExtraBold avançam ~0,57 do tamanho (a SF condensada, ~0,49), e `posterFigureAdvance` (0,6) já conta com isso.
-- **A fonte:** é a `BricolageGrotesque.ttf` variável do kit, com o `OFL.txt` ao lado. É registrada uma vez por `FiscalAppearance.install()` (`EmphasisFont.register()`) e acompanha o Dynamic Type (`relativeTo:`).
+- **Large titles:** `emphasisTitle(_:)` in place of `navigationTitle`. Screens with `.searchable` or an inline title stay with `navigationTitle`.
+- **Sections and buttons:** `sectionTitle()` and `primaryButton()` already use the emphasis font.
+- **Highlights:** names and numbers in highlight use the tokens above or `.font(.emphasis(.title3, weight: .bold))`. Body, rows and captions stay in the system fonts, with no `.fontDesign(.rounded)` at the screen root.
+- **A single type for numbers:** scoreboard, hero, posters, widgets and Live Activities use Bricolage; when the size follows the area, `Font.emphasis(fixed:weight:)` (tokens `scoreboard*`, `poster*`, `candidatePercent*`, `ballotNumber(_:)`). No condensed, rounded or mono SF, and no SF heavy/black at fixed size; aligned digits with `.monospacedDigit()`. The digits of Bricolage ExtraBold advance ~0.57 of the size (condensed SF, ~0.49), and `posterFigureAdvance` (0.6) already accounts for it.
+- **The font:** it is the kit's variable `BricolageGrotesque.ttf`, with `OFL.txt` next to it. It is registered once by `FiscalAppearance.install()` (`EmphasisFont.register()`) and follows Dynamic Type (`relativeTo:`).
 
-## Movimento e energia
+## Motion and energy
 
-`MotionBudget.isConstrained` (do kit, por `LiteMode.systemIsConstrained`) fica verdadeiro com o Modo Pouca Energia ou com o aparelho quente (`thermalState` sério ou crítico). Nesse estado, e com Reduzir movimento:
+`MotionBudget.isConstrained` (from the kit, through `LiteMode.systemIsConstrained`) becomes true with Low Power Mode or with a hot device (serious or critical `thermalState`). In that state, and with Reduce Motion:
 
-- retratos ficam parados;
-- `PartyMark` não anima, e nos outros casos anima uma vez ao aparecer;
-- selo do partido, carrossel de arte e animações em loop ficam parados.
+- portraits stay still;
+- `PartyMark` does not animate, and in other cases animates once on appearing;
+- party seal, art carousel and looping animations stay still.
 
-Retratos menores que `.portraitAnimated` são sempre imagem parada.
+Portraits smaller than `.portraitAnimated` are always a still image.
 
-## Cores
+## Colors
 
-- Paleta retrô do kit (`Color.retroMustard`, `.retroOrange`, `.retroRust`, `.retroOlive`, `.retroTeal`, `.retroDenim`, `.retroPlum`, `.retroBrown`, `.retroCream`), com variante escura; laranja, mostarda e oliva passam 4,5:1 como texto no claro.
-- Semânticas: `.positive`, `.negative`, `.warning`, `.info`, `.companion`, `.disabled`.
-- Cor de destaque escolhida pela pessoa: `RetroColor` (26 cores) do `ByescaleiraUI`, aplicada como `.tint` e `\.appTint`.
+- Retro palette from the kit (`Color.retroMustard`, `.retroOrange`, `.retroRust`, `.retroOlive`, `.retroTeal`, `.retroDenim`, `.retroPlum`, `.retroBrown`, `.retroCream`), with a dark variant; orange, mustard and olive pass 4.5:1 as text on light.
+- Semantic: `.positive`, `.negative`, `.warning`, `.info`, `.companion`, `.disabled`.
+- Accent color chosen by the person: `RetroColor` (26 colors) from `ByescaleiraUI`, applied as `.tint` and `\.appTint`.
 
-## Animações
+## Animations
 
-Lottie gerada por `scripts/animations.py` (sem fundo, camadas nomeadas pela paleta), embutida em `FiscalResourceAnimation.swift` e tocada por `FiscalAnimationView(_:loops:isStill:)`. Prévia em `scripts/animations-preview.html`.
+Lottie generated by `scripts/animations.py` (no background, layers named by the palette), embedded in `FiscalResourceAnimation.swift` and played by `FiscalAnimationView(_:loops:isStill:)`. Preview in `scripts/animations-preview.html`.
 
-## Cartões com fundo preto
+## Cards with a black background
 
-Quatro cartões tinham fundo preto também no modo claro: o placar da votação, "Na sua região agora", a conclusão da investigação e o cartão de cima de comparar. Eles usam `HeroSurface` ([ADR 0025](adr/0025-portrait-by-slug-and-hero-cards-follow-the-mode.md)):
+Four cards had a black background in light mode too: the vote scoreboard, "Na sua região agora", the investigation conclusion and the top card of compare. They use `HeroSurface` ([ADR 0025](adr/0025-portrait-by-slug-and-hero-cards-follow-the-mode.md)):
 
-- **Claro:** o cinza dos cartões, a cor suave nas laterais e o centro neutro, com o texto em `Color.heroInk` ou `HeroInk`.
-- **Escuro:** o fundo de cada cartão, como antes.
-- **Aumentar contraste:** só o cinza e um contorno.
+- **Light:** the cards' gray, the soft color on the sides and the neutral center, with the text in `Color.heroInk` or `HeroInk`.
+- **Dark:** each card's background, as before.
+- **Increase Contrast:** only the gray and an outline.
 
-Os cartões com a cor do partido ou do tema não usam essa peça e continuam iguais nos dois modos, por decisão do usuário.
+Cards with the party or theme color do not use this piece and stay the same in both modes, by the user's decision.
 
-## Efeitos
+## Effects
 
-Os efeitos de shader seguem as seis regras do [ADR 0026](adr/0026-shader-effects-never-carry-data.md): o dado nunca vai em shader, o efeito é igual para todos, fica fora do conteúdo, para com Reduzir movimento e o modo leve, só roda quando precisa e, quando é genérico, vem do `ByescaleiraEffects` do `byescaleira-kit` ([FSC-023](../spdd/prompt/FSC-023-202611052151-[Feat]-plenary-and-holographic-card.md)).
+Shader effects follow the six rules of [ADR 0026](adr/0026-shader-effects-never-carry-data.md): data never goes in a shader, the effect is the same for everyone, stays outside the content, stops with Reduce Motion and the light mode, runs only when needed and, when generic, comes from `ByescaleiraEffects` in `byescaleira-kit` ([FSC-023](../spdd/prompt/FSC-023-202611052151-[Feat]-plenary-and-holographic-card.md)).
 
-- **Plenário:** `PlenaryChart`, no `FiscalDesignSystem`, desenha um ponto por cadeira em `Canvas` (513 na Câmara, 81 no Senado). A cor e a ordem vêm só do voto, e a linha de quórum aparece só onde a regra é conhecida (PEC). A contagem anima uma vez, em 2,2 s.
-- **Carta colecionável:** o cartão do topo da página do político ganha a moldura metalizada (`collectibleFrame`), o retrato numa janela com a folha `.sparkle` e o giro com a inclinação (`cardTurn`). O texto e os botões ficam no fundo do partido, sem efeito. A carta é igual para todo político.
-- **Degradação:** com Reduzir movimento ou o modo leve, a carta fica parada e o sensor não liga; com Aumentar contraste ou Reduzir transparência, a janela fica sem holográfico e a moldura vira prata liso. No Mac e no visionOS, a carta fica parada.
-- **Curtir:** o coração encolhe, salta e enche, e explode em confete de corações pela `View.likeBurst(trigger:colors:)` do kit: anel, brilho, 42 corações que giram, sobem, caem e somem em 1,15 s, e brilhos no fim. As cores vêm de `PartyPalette.confetti(lightened:)`: as do partido da pessoa do card, ou `PartyPalette.hearts` (vermelho) sem partido; no destaque do topo, clareadas. Com Reduzir movimento ou o modo leve, só o coração enche ([FSC-024](../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md), [ADR 0026](adr/0026-shader-effects-never-carry-data.md), regra 7).
+- **Plenary:** `PlenaryChart`, in `FiscalDesignSystem`, draws one dot per seat in `Canvas` (513 in the Câmara, 81 in the Senado). Color and order come only from the vote, and the quorum line appears only where the rule is known (PEC). The count animates once, in 2.2 s.
+- **Collectible card:** the card at the top of the politician's page gets the metallic frame (`collectibleFrame`), the portrait in a window with the `.sparkle` sheet and the turn with the tilt (`cardTurn`). The text and buttons stay on the party background, with no effect. The card is the same for every politician.
+- **Degradation:** with Reduce Motion or the light mode, the card stays still and the sensor does not turn on; with Increase Contrast or Reduce Transparency, the window has no holographic effect and the frame becomes plain silver. On Mac and visionOS, the card stays still.
+- **Like:** the heart shrinks, jumps and fills, and bursts into heart confetti through the kit's `View.likeBurst(trigger:colors:)`: ring, glow, 42 hearts that spin, rise, fall and vanish in 1.15 s, and sparkles at the end. The colors come from `PartyPalette.confetti(lightened:)`: those of the party of the card's person, or `PartyPalette.hearts` (red) with no party; on the top highlight, lightened. With Reduce Motion or the light mode, only the heart fills ([FSC-024](../spdd/prompt/FSC-024-202611061418-[Feat]-feed-like-with-ripple.md), [ADR 0026](adr/0026-shader-effects-never-carry-data.md), rule 7).
 
-## Barra ao rolar
+## Bar on scroll
 
-Quando algo precisa continuar visível, `View.revealBar` e `ShortcutStrip`, do `byescaleira-kit`, põem uma barra sobre a rolagem. No app, `RevealPage` junta a barra, o herói e os capítulos ([ADR 0024](adr/0024-reveal-bar-following-and-ballots-screens.md)).
+When something needs to stay visible, `View.revealBar` and `ShortcutStrip`, from `byescaleira-kit`, put a bar over the scroll. In the app, `RevealPage` joins the bar, the hero and the chapters ([ADR 0024](adr/0024-reveal-bar-following-and-ballots-screens.md)).
 
-- **Onde entra:** página do político, detalhe da votação (proposta e placar), detalhe da corrida (corrida e apurado) e notas (nome, ano com o filtro e total). Essas telas não mostram o título na barra de ferramentas, para não repetir.
-- **Onde não entra:** listas de abas, como Votações e Feed.
-- **Como se comporta:** só muda de opacidade, sem mudar o layout, e os saltos não animam com Reduzir movimento.
+- **Where it applies:** politician page, vote detail (bill and scoreboard), race detail (race and tally) and grades (name, year with the filter and total). These screens do not show the title in the toolbar, to avoid repeating it.
+- **Where it does not apply:** tab lists, such as Votações and Feed.
+- **How it behaves:** it only changes opacity, without changing the layout, and the jumps do not animate with Reduce Motion.

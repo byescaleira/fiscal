@@ -1,39 +1,39 @@
-# 0002. Servidor estático primeiro: tudo pronto, nada calculado por acesso
+# 0002. Static-first server: everything ready, nothing computed per access
 
-- **Estado:** Aceito; os itens 5 (push em escala, por canal) e 6 (registro de token como única escrita pública) foram substituídos por [0028](0028-app-reads-only-from-cdn-and-local-alerts.md): o app não recebe push nem registra token, e a VPS não tem escrita pública
-- **Data:** 2026-10-25
-- **Mudança:** [`live-results`](../changes/archive/2026-10-29-live-results/proposal.md)
+- **Status:** Accepted; items 5 (push at scale, per channel) and 6 (token registration as the only public write) were superseded by [0028](0028-app-reads-only-from-cdn-and-local-alerts.md): the app does not receive push or register a token, and the VPS has no public write
+- **Date:** 2026-10-25
+- **Change:** [`live-results`](../changes/archive/2026-10-29-live-results/proposal.md)
 
-## Contexto
+## Context
 
-A VPS é simples (2 vCPU, ~8 GB, vários serviços dividindo a máquina), e o app pode ter milhões de acessos simultâneos em dia de eleição ou de votação importante. O usuário pediu, em 2026-10-25: tudo cacheado, sem busca no servidor e sem processamento por acesso.
+The VPS is simple (2 vCPU, ~8 GB, several services sharing the machine), and the app can have millions of simultaneous accesses on election day or on an important voting day. The user asked, on 2026-10-25: everything cached, no lookup on the server and no processing per access.
 
-## Decisão
+## Decision
 
-1. **Nenhuma leitura chama código.**
-   - A carga e o poller geram arquivos JSON prontos, e uma versão `.gz` de cada um, numa pasta pública.
-   - Quem entrega esses arquivos é o Caddy (`file_server` com `precompressed gzip`), com `Cache-Control: public` e `ETag`.
-   - O Go nunca está no caminho de leitura.
-2. **Um CDN na frente antes do lançamento.**
-   - A pasta pública é publicada num CDN (Vercel ou Cloudflare), e a VPS vira só a origem.
-   - Até lá, o Caddy serve os arquivos estáticos direto.
-3. **A busca é feita no aparelho.**
-   - O app baixa um índice compacto (nome, cargo, UF, partido, slug) e busca localmente.
-   - O servidor não tem rota de busca.
-4. **Perfis, listas e votações são arquivos por chave.** Exemplos: `v1/politicians/{slug}.json`, `v1/votes/{id}.json`, `v1/lists/{area}-{uf}.json`. Eles são regerados só quando a fonte muda.
-5. **Push em escala, por canal.**
-   - A Live Activity vai migrar para os canais de broadcast do APNs (iOS 18+): uma mensagem por disputa ou votação, qualquer que seja o número de pessoas.
-   - O registro por token fica só enquanto o app estiver no TestFlight.
-6. **A única escrita pública** é o registro de token (pequeno, com limite de taxa e teto), e ela some com o broadcast.
+1. **No read calls code.**
+   - The load and the poller generate ready JSON files, and a `.gz` version of each, in a public folder.
+   - Caddy serves those files (`file_server` with `precompressed gzip`), with `Cache-Control: public` and `ETag`.
+   - Go is never on the read path.
+2. **A CDN in front before launch.**
+   - The public folder is published to a CDN (Vercel or Cloudflare), and the VPS becomes only the origin.
+   - Until then, Caddy serves the static files directly.
+3. **Search is done on the device.**
+   - The app downloads a compact index (name, office, state, party, slug) and searches locally.
+   - The server has no search route.
+4. **Profiles, lists and votes are files by key.** Examples: `v1/politicians/{slug}.json`, `v1/votes/{id}.json`, `v1/lists/{area}-{uf}.json`. They are regenerated only when the source changes.
+5. **Push at scale, per channel.**
+   - The Live Activity will move to APNs broadcast channels (iOS 18+): one message per race or vote, whatever the number of people.
+   - Registration by token stays only while the app is on TestFlight.
+6. **The only public write** is token registration (small, with a rate limit and a cap), and it goes away with broadcast.
 
-## Consequências
+## Consequences
 
-- A VPS aguenta pico porque só entrega arquivos pequenos e já comprimidos; com o CDN, quase nada chega nela.
-- A carga fica mais pesada: precisa gerar e apagar arquivos, e o tamanho total da pasta pública precisa ser vigiado.
-- O índice de busca vai junto com o app e é atualizado por arquivo versionado. A busca em texto livre do conteúdo (por exemplo, o resumo das propostas) também vira um índice baixado por tema ou fica para depois.
-- A regra do backend "`Cache-Control: no-store` em resposta com dado" continua valendo para dado de pessoa, que este serviço não tem. Para dado público, vale `public` com validade curta.
+- The VPS handles the peak because it only serves small, already compressed files; with the CDN, almost nothing reaches it.
+- The load gets heavier: it has to generate and delete files, and the total size of the public folder has to be watched.
+- The search index ships with the app and is updated by a versioned file. Free-text search of the content (for example, the summary of the proposals) also becomes an index downloaded per topic or is left for later.
+- The backend rule "`Cache-Control: no-store` on a response with data" still holds for personal data, which this service does not have. For public data, `public` with a short validity applies.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **API dinâmica com cache em memória:** cada acesso ainda passa pelo Go, e milhões de conexões derrubam a VPS antes do cache ajudar.
-- **App lendo direto o CDN do TSE:** funciona para a apuração, mas prende o app ao formato do TSE e não serve para os outros dados. Fica como plano B para a apuração, se a VPS cair.
+- **Dynamic API with in-memory cache:** every access still goes through Go, and millions of connections take the VPS down before the cache helps.
+- **App reading the TSE CDN directly:** works for the vote count, but ties the app to the TSE format and does not serve the other data. It stays as plan B for the vote count, if the VPS goes down.

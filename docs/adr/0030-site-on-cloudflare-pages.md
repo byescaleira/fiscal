@@ -1,34 +1,34 @@
-# 0030. O site e os links universais na Cloudflare Pages
+# 0030. The site and the universal links on Cloudflare Pages
 
-- **Estado:** Aceito (2026-11-08)
-- **Data:** 2026-11-08
-- **Mudança:** [FSC-025](../../spdd/prompt/FSC-025-202611081040-[Feat]-site-and-universal-links-on-cloudflare-pages.md)
+- **Status:** Accepted (2026-11-08)
+- **Date:** 2026-11-08
+- **Change:** [FSC-025](../../spdd/prompt/FSC-025-202611081040-[Feat]-site-and-universal-links-on-cloudflare-pages.md)
 
-## Contexto
+## Context
 
-O site de `fiscal.byescaleira.com` (`site/`) nunca foi publicado. O bloco do Caddy na VPS termina em `respond 404`, e o arquivo dos links universais (`/.well-known/apple-app-site-association`) também responde 404. Por isso os links que os cartões de compartilhar imprimem abrem o navegador, não o app. O robô da Apple recebe 404 desde pelo menos 01/11/2026. Com o [ADR 0028](0028-app-reads-only-from-cdn-and-local-alerts.md), a VPS fica só para alimentar a CDN. Os dados públicos já saem pela Cloudflare Pages, no projeto `fiscal-dados`.
+The site for `fiscal.byescaleira.com` (`site/`) was never published. The Caddy block on the VPS ends in `respond 404`, and the universal links file (`/.well-known/apple-app-site-association`) also answers 404. So the links that the share cards print open the browser, not the app. Apple's crawler has received 404 since at least 2026-11-01. With [ADR 0028](0028-app-reads-only-from-cdn-and-local-alerts.md), the VPS is left only to feed the CDN. The public data already goes out through Cloudflare Pages, in the `fiscal-dados` project.
 
-## Decisão
+## Decision
 
-1. O site estático e o arquivo dos links universais ficam num projeto próprio da Cloudflare Pages, o `fiscal-site`, com o domínio `fiscal.byescaleira.com`. Decisão do usuário em 07/11/2026.
-2. A publicação é por Direct Upload, a partir do Mac, na worktree de integração. Um script monta a pasta e por padrão só mostra o plano; com `--apply`, publica com o `wrangler` de versão fixa. O login do `wrangler` é do usuário, no app Terminal. Decisão do usuário em 08/11/2026.
-3. Sobem as páginas públicas, os arquivos delas e o arquivo da Apple. O Fiscal na Web fica de fora até depois da 1.0 ([ADR 0016](0016-web-companion-after-1-0.md)). Um `_headers` dá o tipo `application/json` ao arquivo da Apple e os cabeçalhos de segurança e de cache. Um `404.html` faz caminho desconhecido responder 404.
-4. Na Vercel, o registro `fiscal` deixa de ser um A para a VPS e passa a ser um CNAME para o subdomínio `*.pages.dev` do projeto (o esperado é `fiscal-site.pages.dev`; vale o que a Pages imprimir ao criar), como o `dados.fiscal`. Depois disso, o bloco do Caddy desse domínio sai.
-5. A primeira publicação vem depois do deploy e da limpeza da VPS da FSC-020, para a política de privacidade publicada ser verdadeira. Decisão do usuário em 08/11/2026.
+1. The static site and the universal links file live in a project of their own on Cloudflare Pages, `fiscal-site`, with the domain `fiscal.byescaleira.com`. User's decision on 2026-11-07.
+2. Publishing is by Direct Upload, from the Mac, in the integration worktree. A script assembles the folder and by default only shows the plan; with `--apply`, it publishes with `wrangler` at a pinned version. The `wrangler` login is the user's, in the Terminal app. User's decision on 2026-11-08.
+3. The public pages, their files and the Apple file go up. Fiscal on the Web stays out until after 1.0 ([ADR 0016](0016-web-companion-after-1-0.md)). A `_headers` gives the Apple file the `application/json` type and the security and cache headers. A `404.html` makes an unknown path answer 404.
+4. On Vercel, the `fiscal` record stops being an A record to the VPS and becomes a CNAME to the project's `*.pages.dev` subdomain (the expected one is `fiscal-site.pages.dev`; whatever Pages prints on creation applies), like `dados.fiscal`. After that, the Caddy block for this domain leaves.
+5. The first publication comes after the deploy and the VPS cleanup of FSC-020, so that the published privacy policy is true. User's decision on 2026-11-08.
 
-## Consequências
+## Consequences
 
-- A VPS deixa de receber qualquer tráfego de `fiscal.byescaleira.com`, inclusive os pedidos de builds antigos em `/api/*`, que passam a receber o 404 da Pages.
-- O log de acesso da VPS deixa de ver esse domínio. A conferência de que o app não chama a VPS (cenário 33 da FSC-020) vem antes da troca do DNS.
-- O admin e a ponte, quando entrarem, precisam de um host próprio apontando para a VPS (por exemplo, `admin.fiscal.byescaleira.com`). A passkey do admin usa o RP ID `fiscal.byescaleira.com`, que continua válido num subdomínio.
-- Volta atrás: o registro A anterior na Vercel, com o TTL anotado antes da troca.
-- Apagar o projeto exige tirar antes o CNAME `fiscal` da Vercel, para nenhuma outra conta tomar o domínio.
-- O `npx --yes wrangler@4.149.0` fixa a versão do topo, mas as dependências dele chegam sem lockfile, e os scripts de instalação rodam no Mac que tem o login da Cloudflare. O risco é aceito, como já é no `fiscal-pages` da VPS, que instala a mesma versão; se pesar, o `wrangler` passa a um `package.json` de ferramenta com lockfile, fora de `site/`.
-- O plano Free da Pages aceita o projeto a mais. Um site estático muda pouco, e o orçamento de deploys do `fiscal-dados` não é afetado.
+- The VPS stops receiving any traffic from `fiscal.byescaleira.com`, including requests from old builds on `/api/*`, which now receive the 404 from Pages.
+- The VPS access log stops seeing this domain. The check that the app does not call the VPS (scenario 33 of FSC-020) comes before the DNS switch.
+- The admin and the bridge, when they come in, need a host of their own pointing to the VPS (for example, `admin.fiscal.byescaleira.com`). The admin passkey uses the RP ID `fiscal.byescaleira.com`, which stays valid on a subdomain.
+- Rollback: the previous A record on Vercel, with the TTL noted before the switch.
+- Deleting the project requires removing the `fiscal` CNAME from Vercel first, so no other account takes the domain.
+- `npx --yes wrangler@4.149.0` pins the top-level version, but its dependencies arrive without a lockfile, and the install scripts run on the Mac that holds the Cloudflare login. The risk is accepted, as it already is in `fiscal-pages` on the VPS, which installs the same version; if it weighs, `wrangler` moves to a tool `package.json` with a lockfile, outside `site/`.
+- The Pages Free plan accepts the extra project. A static site changes little, and the deploy budget of `fiscal-dados` is not affected.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Site no Caddy da VPS:** mantém tráfego público na VPS, contra o ADR 0028.
-- **Integração Git da Pages:** publicaria sem pedido a cada push e criaria prévias públicas de branch.
-- **Publicar pela VPS, com o token que já está lá:** põe o site no ciclo do servidor.
-- **Mesmo projeto do `fiscal-dados`:** o limite de 20 mil arquivos e o orçamento de deploys ficariam divididos, e os dados apareceriam em `fiscal.byescaleira.com/v2/…`.
+- **Site on the VPS Caddy:** keeps public traffic on the VPS, against ADR 0028.
+- **Pages Git integration:** would publish with no request on every push and create public branch previews.
+- **Publish through the VPS, with the token already there:** puts the site in the server's cycle.
+- **Same project as `fiscal-dados`:** the 20 thousand file limit and the deploy budget would be shared, and the data would appear at `fiscal.byescaleira.com/v2/…`.

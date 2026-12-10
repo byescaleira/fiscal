@@ -1,33 +1,33 @@
-# 0022. O Feed é a primeira aba, e a Região guarda o lugar e quem a pessoa segue
+# 0022. The Feed is the first tab, and Region keeps the place and who the person follows
 
-- **Estado:** Aceito (2026-11-01)
-- **Data:** 2026-11-01
-- **Mudança:** [FSC-013](../../spdd/prompt/FSC-013-202611012300-[Feat]-feed-first-tab-and-region.md)
-- **Corrige:** o [ADR 0014](0014-settings-in-today-toolbar.md) e o brief, que tinham Hoje como primeira aba
-- **Emendado por:** [ADR 0024](0024-reveal-bar-following-and-ballots-screens.md), que tira quem a pessoa segue e as sugestões da aba Região (decisão 6)
+- **Status:** Accepted (2026-11-01)
+- **Date:** 2026-11-01
+- **Change:** [FSC-013](../../spdd/prompt/FSC-013-202611012300-[Feat]-feed-first-tab-and-region.md)
+- **Corrects:** [ADR 0014](0014-settings-in-today-toolbar.md) and the brief, which had Today as the first tab
+- **Amended by:** [ADR 0024](0024-reveal-bar-following-and-ballots-screens.md), which removes who the person follows and the suggestions from the Region tab (decision 6)
 
-## Contexto
+## Context
 
-O app abria em Seguindo, com uma lista de pessoas e de região, e o que acontecia estava dividido entre Hoje e Seguindo. O usuário pediu um feed como primeira aba, com foco em quem a pessoa segue e no que é relevante.
+The app opened on Following, with a list of people and the region, and what was happening was split between Today and Following. The user asked for a feed as the first tab, focused on who the person follows and on what is relevant.
 
-## Decisão
+## Decision
 
-1. As abas são Feed, Votações, Dinheiro, Região e Fiscalizar, nessa ordem. O app abre no Feed. Hoje deixa de ser aba.
-2. O topo do Feed tem a apuração ao vivo, quando houver, e o destaque do momento. A lista vem depois, só por data, com os filtros Tudo, Seguindo e Relevante.
-3. Cada linha diz por que está ali. Nada reordena a lista: nem peso, nem apoio, nem algoritmo.
-4. O Feed é montado no app, a partir dos arquivos públicos, sem servidor novo. Carrega um ano por vez, até 2023, e mostra com clareza onde os dados acabam.
-5. Ajustes e "Meu apoio" ficam na barra do Feed. A pauta fica só em Votações.
-6. A aba Região guarda quem a pessoa segue, as sugestões, quem governa e as bancadas.
+1. The tabs are Feed, Votes, Money, Region and Oversee, in that order. The app opens on the Feed. Today stops being a tab.
+2. The top of the Feed has the live vote count, when there is one, and the highlight of the moment. The list comes after, by date only, with the filters All, Following and Relevant.
+3. Each row says why it is there. Nothing reorders the list: no weight, no support, no algorithm.
+4. The Feed is built in the app, from the public files, with no new server. It loads one year at a time, back to 2023, and shows clearly where the data ends.
+5. Settings and "My support" stay in the Feed bar. The agenda stays only in Votes.
+6. The Region tab keeps who the person follows, the suggestions, who governs and the caucuses.
 
-## Consequências
+## Consequences
 
-- A primeira tela mostra o que acontece, em vez de uma lista de pessoas.
-- O "infinito" tem um fim real: quem segue pouca gente chega nele rápido.
-- Propostas sem data não entram na lista; só as de `actions.json`, até 40 por pessoa.
-- Mudam os links internos, com os antigos mantidos como apelidos.
+- The first screen shows what is happening, instead of a list of people.
+- The "infinite" feed has a real end: whoever follows few people reaches it quickly.
+- Proposals with no date do not enter the list; only those from `actions.json`, up to 40 per person.
+- Internal links change, with the old ones kept as aliases.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Páginas publicadas pelo servidor:** o feed seria longo para todos, mas exigiria deploy e arquivos a mais perto do teto de 18 mil. O usuário escolheu montar só no app.
-- **Ordem por relevância:** poria o mais pesado primeiro, mas a ordem ficaria difícil de explicar, contra a credibilidade do app.
-- **Manter Hoje e Feed em abas separadas:** preservaria o que existe, mas as duas abas se repetiriam.
+- **Pages published by the server:** the feed would be long for everyone, but would need a deploy and more files near the 18 thousand ceiling. The user chose to build it only in the app.
+- **Order by relevance:** would put the heaviest first, but the order would be hard to explain, against the app's credibility.
+- **Keep Today and Feed as separate tabs:** would preserve what exists, but the two tabs would repeat each other.

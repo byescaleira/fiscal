@@ -1,75 +1,75 @@
-# Checagens (histórico)
+# Fact-checks (historical)
 
-Congelada em 2026-10-29; a verdade atual está em [`spdd/prompt/FSC-006-202610291700-[Codify]-fact-checks.md`](../../spdd/prompt/FSC-006-202610291700-[Codify]-fact-checks.md).
+Frozen on 2026-10-29; the current truth is in [`spdd/prompt/FSC-006-202610291700-[Codify]-fact-checks.md`](../../spdd/prompt/FSC-006-202610291700-[Codify]-fact-checks.md).
 
-As checagens do Projeto Comprova que citam um político pelo nome, ligadas à pessoa só quando o nome não deixa dúvida. Hoje aparecem nas investigações de Fiscalizar; a seção do perfil existe, mas está desligada. A escolha da fonte está na [pesquisa de checagens](../research/2026-10-25-fact-checks.md); o que falta fazer está em [backlog.md](../backlog.md).
+The Projeto Comprova fact-checks that cite a politician by name, linked to the person only when the name leaves no doubt. Today they appear in the Fiscalizar investigations; the profile section exists, but is turned off. The choice of source is in the [fact-check research](../research/2026-10-25-fact-checks.md); what is left to do is in [backlog.md](../backlog.md).
 
-## Princípios
+## Principles
 
-- **O veredito é do conteúdo checado, não da pessoa.** Checagem que cita alguém nem sempre é sobre algo que a pessoa disse.
-- **Na dúvida, fica de fora.** Homônimo, nome parcial ou mais de uma pessoa possível não é publicado.
-- **Como a agência publicou.** Título, selo, data e link sem reescrever, com o crédito e a licença CC BY-ND 4.0.
-- **Sem contagem de "mentiras".** Todas as checagens, não só as falsas, em ordem de data e com a mesma regra para todos.
+- **The verdict belongs to the checked content, not to the person.** A fact-check that cites someone is not always about something the person said.
+- **When in doubt, leave it out.** A homonym, partial name or more than one possible person is not published.
+- **As the agency published it.** Title, seal, date and link without rewriting, with the credit and the CC BY-ND 4.0 license.
+- **No count of "lies".** All fact-checks, not only the false ones, in date order and with the same rule for everyone.
 
-## Onde fica
+## Where it lives
 
-| Target | O que fica nele |
+| Target | What lives in it |
 | --- | --- |
-| `server/` (`internal/sources/comprova`) | Leitura da API do Comprova e o veredito de cada publicação |
-| `server/` (`internal/publicdata/checks.go`, `build.go`) | Ligação nome → pessoa, lista de revisão interna e `people/{slug}/checks.json` |
-| `FiscalDomain`, `FiscalData` | Tipo da checagem e leitura de `checks.json` |
-| `FeatureSearch` | Investigação "Houve checagens sobre {nome}?" (`InvestigationLinks+People`) |
-| `FeatureProfile` | Seção de checagens, desligada (`ProfileModel.showsFactChecks = false`) |
+| `server/` (`internal/sources/comprova`) | Reading the Comprova API and the verdict of each publication |
+| `server/` (`internal/publicdata/checks.go`, `build.go`) | Name → person linking, internal review list and `people/{slug}/checks.json` |
+| `FiscalDomain`, `FiscalData` | Fact-check type and reading of `checks.json` |
+| `FeatureSearch` | The investigation "Houve checagens sobre {nome}?" (`InvestigationLinks+People`) |
+| `FeatureProfile` | Fact-check section, turned off (`ProfileModel.showsFactChecks = false`) |
 
-## Mecânicas e regras
+## Mechanics and rules
 
-### Leitura
+### Reading
 
-- Fonte: `https://projetocomprova.com.br/wp-json/wp/v2/publicacoes`, licença CC BY-ND 4.0, com o link da licença.
-- 100 publicações por página, até 200 páginas, por id, a partir de `COMPROVA_SINCE` (padrão 2022-01-01). Depois da primeira carga, só o que mudou (`modified_after`, com 1 h de sobreposição); a janela inteira é relida a cada 7 dias.
-- Job `checagens`: a cada 45 min, das 7 h às 24 h, todos os dias, conferindo só a última publicação alterada, com idade máxima de 24 h.
-- Saem as publicações institucionais, as de fora do site e as sem título.
-- Veredito pela tag, pela frase de definição, pelo cabeçalho da seção ou pelo nome da imagem do selo: Falso, Enganoso, Comprovado, Verdadeiro, Sátira, Contextualizando, Comprova Explica, Golpe. Selos em conflito vão para a revisão.
+- Source: `https://projetocomprova.com.br/wp-json/wp/v2/publicacoes`, CC BY-ND 4.0 license, with the license link.
+- 100 publications per page, up to 200 pages, by id, starting at `COMPROVA_SINCE` (default 2022-01-01). After the first load, only what changed (`modified_after`, with 1 h of overlap); the whole window is read again every 7 days.
+- `checagens` job: every 45 min, from 7 h to 24 h, every day, checking only the last changed publication, with a maximum age of 24 h.
+- Institutional publications, those from outside the site and those with no title are dropped.
+- Verdict by the tag, the definition sentence, the section header or the seal image name: Falso, Enganoso, Comprovado, Verdadeiro, Sátira, Contextualizando, Comprova Explica, Golpe. Conflicting seals go to review.
 
-### Ligação à pessoa
+### Linking to the person
 
-- O texto procurado é o título mais as explicações das tags.
-- Nomes indexados: o de urna e o civil, sem acento nem caixa. Nome de uma palavra só vale se for o de urna e tiver pelo menos 4 letras.
-- O trecho achado é a maior sequência de palavras inteiras, todas com inicial maiúscula.
-- Liga só quando o nome identifica uma única pessoa entre todas as do escopo e não é parte de um nome maior. O resto vai para a lista interna de revisão, que não é publicada:
+- The searched text is the title plus the tag explanations.
+- Indexed names: the ballot name and the civil name, without accents or case. A one-word name only counts if it is the ballot name and has at least 4 letters.
+- The matched stretch is the longest sequence of whole words, all with a capital initial.
+- It links only when the name identifies a single person among all those in scope and is not part of a longer name. The rest goes to the internal review list, which is not published:
 
-| Motivo | Quando |
+| Reason | When |
 | --- | --- |
-| `ambiguousName` | Mais de uma pessoa tem esse nome |
-| `partOfLongerName` | O nome está colado a outro nome com maiúscula (salvo com 3 palavras ou mais) |
-| `surnameOnly` | Só o sobrenome aparece |
-| `officeMismatch` | Há um cargo antes do nome que a pessoa não ocupa |
-| `possibleHomonym` | Cargo contraditório sem confirmação |
-| `verdictConflict` | Os selos da publicação não batem |
+| `ambiguousName` | More than one person has this name |
+| `partOfLongerName` | The name is stuck to another capitalized name (except with 3 words or more) |
+| `surnameOnly` | Only the surname appears |
+| `officeMismatch` | There is an office before the name that the person does not hold |
+| `possibleHomonym` | Contradictory office with no confirmation |
+| `verdictConflict` | The publication's seals do not match |
 
-### Arquivo publicado
+### Published file
 
-- `people/{slug}/checks.json` só existe com pelo menos 1 checagem; cada item tem id, título, veredito, data, link, editor, licença e link da licença, do mais novo para o mais antigo, sem limite de itens desde 2022-01-01.
+- `people/{slug}/checks.json` only exists with at least 1 fact-check; each item has id, title, verdict, date, link, editor, license and license link, newest to oldest, with no item limit since 2022-01-01.
 
-### No app
+### In the app
 
-- **Investigação em Fiscalizar:** "Houve checagens sobre {nome}?", com "O Projeto Comprova publicou N checagens que citam {nome}." (ou que não há nenhuma), as 3 primeiras com título, veredito, data e link, a fonte "Fonte: Projeto Comprova · CC BY-ND 4.0" e o aviso "Uma checagem que cita alguém nem sempre é sobre algo que essa pessoa disse."
-- **Perfil:** a seção está desligada no código; quando ligada, mostra hoje só um item genérico ("Checagens publicadas por agências de checagem."), sem a lista.
+- **Investigation in Fiscalizar:** "Houve checagens sobre {nome}?", with "O Projeto Comprova publicou N checagens que citam {nome}." (or that there is none), the first 3 with title, verdict, date and link, the source "Fonte: Projeto Comprova · CC BY-ND 4.0" and the notice "Uma checagem que cita alguém nem sempre é sobre algo que essa pessoa disse."
+- **Profile:** the section is turned off in the code; when turned on, it shows today only a generic item ("Checagens publicadas por agências de checagem."), without the list.
 
-## Construção
+## Build
 
-1. **Dados:** `FactCheckTests` em `FiscalDataTests`.
-2. **Servidor:** `internal/sources/comprova` e `internal/publicdata` (ligação por nome e motivos de revisão), com `go test ./...`.
-3. **Textos:** pt-BR no catálogo; a seção nunca usa "Fato ou Fake", marca do g1.
+1. **Data:** `FactCheckTests` in `FiscalDataTests`.
+2. **Server:** `internal/sources/comprova` and `internal/publicdata` (linking by name and review reasons), with `go test ./...`.
+3. **Texts:** pt-BR in the catalog; the section never uses "Fato ou Fake", a g1 brand.
 
-## O que fica com você
+## What is left to you
 
-- Autorização por escrito antes de qualquer outra agência (Lupa, Aos Fatos) ou da API do Google.
-- Ler de vez em quando a lista interna de revisão.
+- Written authorization before any other agency (Lupa, Aos Fatos) or the Google API.
+- Read the internal review list from time to time.
 
-## Histórico
+## History
 
-| Data | Mudança ou ADR |
+| Date | Change or ADR |
 | --- | --- |
 | 2026-10-29 | [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md) |
-| 2026-10-25 | [Pesquisa de checagens](../research/2026-10-25-fact-checks.md) |
+| 2026-10-25 | [Fact-check research](../research/2026-10-25-fact-checks.md) |

@@ -1,71 +1,71 @@
-# Modelo de spec viva (histórico)
+# Living spec template (historical)
 
-Congelado em 2026-10-29: specs novas não são mais escritas. A verdade de cada capacidade fica no REASONS Canvas em [spdd/prompt/](../spdd/README.md) ([ADR 0019](adr/0019-spdd-process.md)).
+Frozen on 2026-10-29: new specs are no longer written. The truth of each capability lives in the REASONS Canvas in [spdd/prompt/](../spdd/README.md) ([ADR 0019](adr/0019-spdd-process.md)).
 
-Copie este arquivo para `docs/specs/<capacidade>.md` (ex.: `docs/specs/reminders.md`) ao arquivar a primeira mudança de uma capacidade do Fiscal, e acrescente a linha no [índice das specs](specs/README.md). A spec guarda só a verdade atual; a proposta, o desenho e as etapas de cada mudança ficam em `docs/changes/<id>/`, a partir de [changes/_template/](changes/README.md), e as decisões vão em [adr/](adr/README.md). O que fica fora da capacidade vai em [backlog.md](backlog.md). Apague as instruções em itálico ao preencher. Quando a spec nova substituir uma antiga, apague a antiga.
+Copy this file to `docs/specs/<capacidade>.md` (e.g. `docs/specs/reminders.md`) when archiving the first change of a Fiscal capability, and add the row to the [spec index](specs/README.md). The spec keeps only the current truth; the proposal, design and steps of each change stay in `docs/changes/<id>/`, from [changes/_template/](changes/README.md), and decisions go in [adr/](adr/README.md). What falls outside the capability goes in [backlog.md](backlog.md). Delete the italic instructions when filling it in. When the new spec replaces an old one, delete the old one.
 
 ---
 
-# <Nome da área>
+# <Area name>
 
-_Uma ou duas frases: o que a área entrega para a pessoa e onde ela aparece no app. Termine linkando os vizinhos, por exemplo: "As decisões estão em [adr/](../adr/README.md); o que falta fazer está em [backlog.md](../backlog.md)."_
+_One or two sentences: what the area delivers to the person and where it shows up in the app. End by linking the neighbors, for example: "The decisions are in [adr/](../adr/README.md); what is left to do is in [backlog.md](../backlog.md)."_
 
-## Princípios
+## Principles
 
-_De três a seis regras de produto que valem para toda a área e servem de critério quando surgir um caso novo. Cada uma em uma frase, com o porquê._
+_Three to six product rules that hold for the whole area and serve as the criterion when a new case comes up. Each in one sentence, with the reason._
 
-- **<Regra em negrito, terminada em ponto.>** _Por que ela existe._
-- **Os dados nunca ficam presos.** _Exemplo de princípio que vale para todo app: ler e exportar continuam livres em qualquer estado._
+- **<Rule in bold, ending in a period.>** _Why it exists._
+- **Data is never trapped.** _Example of a principle that holds for every app: reading and exporting stay free in any state._
 
-## Onde fica
+## Where it lives
 
-_Os targets e tipos envolvidos. Nada de arquivo que ainda não existe sem dizer que é planejado._
+_The targets and types involved. No file that does not exist yet without saying it is planned._
 
-| Target | O que fica nele |
+| Target | What lives in it |
 | --- | --- |
-| `FiscalDomain` | _Entidades, valores e regras puras da área_ |
-| `FiscalData` | _Modelos `@Model`, repositório, serviços externos_ |
-| `Feature<Area>` | _Model `@MainActor @Observable`, telas e `<Area>Model+<Assunto>.swift`_ |
-| `AppShell` | _Rotas, deep links (`fiscal://<area>`) e composição_ |
+| `FiscalDomain` | _Entities, values and pure rules of the area_ |
+| `FiscalData` | _`@Model` models, repository, external services_ |
+| `Feature<Area>` | _`@MainActor @Observable` model, screens and `<Area>Model+<Assunto>.swift`_ |
+| `AppShell` | _Routes, deep links (`fiscal://<area>`) and composition_ |
 
-## Mecânicas e regras
+## Mechanics and rules
 
-_O comportamento completo, com números exatos: limites, faixas, prazos, preços, intervalos, quantidades, textos fixos. O código lê estes números e os testes os conferem; se um número muda, muda aqui primeiro._
+_The full behavior, with exact numbers: limits, ranges, deadlines, prices, intervals, quantities, fixed texts. The code reads these numbers and the tests check them; if a number changes, it changes here first._
 
-### <Mecânica 1>
+### <Mechanic 1>
 
-- _Quando acontece, o que muda, o que a pessoa vê._
-- _Casos de borda: vazio, offline, sem permissão, dado inválido, outro aparelho._
+- _When it happens, what changes, what the person sees._
+- _Edge cases: empty, offline, no permission, invalid data, another device._
 
-| <Entrada> | <Resultado> |
+| <Input> | <Result> |
 | --- | --- |
-| _ex.: 0 itens_ | _ex.: estado vazio com exemplo e guia_ |
+| _e.g.: 0 items_ | _e.g.: empty state with example and guide_ |
 
-### <Mecânica 2>
+### <Mechanic 2>
 
 - _..._
 
-## Construção
+## Build
 
-_Como a área é montada em camadas e como é testada. Cite os tipos e os testes pelo nome._
+_How the area is assembled in layers and how it is tested. Cite types and tests by name._
 
-1. **Domínio:** _tipos e regras puras; testes `<Assunto>Tests` em `FiscalDomainTests`._
-2. **Dados:** _modelos, migração do schema (se houver) e repositório; testes com banco em memória._
-3. **Feature:** _model com a lógica e os textos; a view só desenha. Testes do model com fontes falsas._
-4. **Integrações:** _widgets, Live Activities, App Intents, flags (`FeatureFlag` e flags remotas do admin), servidor (`server/`)._
-5. **Textos:** _chaves em inglês no `Localizable.xcstrings`, só com a tradução pt-BR ([ADR 0003](../adr/0003-portuguese-only.md))._
+1. **Domain:** _types and pure rules; `<Assunto>Tests` tests in `FiscalDomainTests`._
+2. **Data:** _models, schema migration (if any) and repository; tests with an in-memory database._
+3. **Feature:** _model with the logic and the texts; the view only draws. Model tests with fake sources._
+4. **Integrations:** _widgets, Live Activities, App Intents, flags (`FeatureFlag` and remote flags from the admin), server (`server/`)._
+5. **Texts:** _English keys in `Localizable.xcstrings`, with only the pt-BR translation ([ADR 0003](../adr/0003-portuguese-only.md))._
 
-## O que fica com você
+## What is left to you
 
-_Tarefas que só o usuário pode fazer: App Store Connect, CloudKit Console (Deploy to Production), portal da Apple, deploy na VPS, aprovações de direção visual. Uma linha por tarefa, com onde fazer._
+_Tasks only the user can do: App Store Connect, CloudKit Console (Deploy to Production), Apple portal, VPS deploy, visual direction approvals. One line per task, with where to do it._
 
-- _ex.: criar o tipo `<Registro>` no CloudKit Console (banco público, Development) e publicar em Production._
+- _e.g.: create the `<Registro>` type in the CloudKit Console (public database, Development) and publish to Production._
 
-## Histórico
+## History
 
-_Os links das mudanças arquivadas e dos ADRs que formaram a capacidade, do mais recente para o mais antigo. As etapas de cada mudança ficam no `tasks.md` dela, não aqui._
+_The links of the archived changes and of the ADRs that formed the capability, newest to oldest. The steps of each change stay in its `tasks.md`, not here._
 
-| Data | Mudança ou ADR |
+| Date | Change or ADR |
 | --- | --- |
-| _AAAA-MM-DD_ | _[`<id>`](../changes/archive/AAAA-MM-DD-<id>/proposal.md)_ |
-| _AAAA-MM-DD_ | _[NNNN](../adr/NNNN-<titulo>.md)_ |
+| _YYYY-MM-DD_ | _[`<id>`](../changes/archive/AAAA-MM-DD-<id>/proposal.md)_ |
+| _YYYY-MM-DD_ | _[NNNN](../adr/NNNN-<titulo>.md)_ |

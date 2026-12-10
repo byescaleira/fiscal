@@ -1,6 +1,6 @@
 # Documents
 
-The index of the documents about Fiscal. This page is in English; the documents it links to are in Portuguese.
+The index of the documents about Fiscal. The documents are in English; the research, evidence and change records stay in Portuguese, as they were written.
 
 ## Product
 

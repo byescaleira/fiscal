@@ -1,97 +1,97 @@
-# Lente (histórico)
+# Lens (historical)
 
-Congelada em 2026-10-29; a verdade atual está em [`spdd/prompt/FSC-003-202610291700-[Codify]-lens.md`](../../spdd/prompt/FSC-003-202610291700-[Codify]-lens.md).
+Frozen on 2026-10-29; the current truth is in [`spdd/prompt/FSC-003-202610291700-[Codify]-lens.md`](../../spdd/prompt/FSC-003-202610291700-[Codify]-lens.md).
 
-A Lente é a escolha de quem a pessoa apoia (até 5 políticos, ou "Prefiro não dizer") e dos temas que importam para ela (de 3 a 5), mais o visual (paleta, ícone e coleção de arte). Ela ordena o que o app mostra; nunca filtra nem reescreve os fatos. Aparece no setup da primeira abertura, no botão "Quem você apoia" da toolbar de Hoje e no cartão "Seu Fiscal" dos Ajustes. As decisões estão em [ADR 0004](../adr/0004-lens-on-device-store.md); o que falta fazer está em [backlog.md](../backlog.md).
+The Lens is the choice of whom the person supports (up to 5 politicians, or "Prefiro não dizer") and of the topics that matter to them (3 to 5), plus the look (palette, icon and art collection). It orders what the app shows; it never filters or rewrites the facts. It appears in the setup on first open, in the "Quem você apoia" button of the Hoje toolbar and in the "Seu Fiscal" card of Ajustes. The decisions are in [ADR 0004](../adr/0004-lens-on-device-store.md); what is left to do is in [backlog.md](../backlog.md).
 
-## Princípios
+## Principles
 
-- **Mesmo fato para todo mundo.** A Lente muda a ordem, nunca o conteúdo, o número, a cor de um partido ou candidato, nem o que existe na lista.
-- **Só no aparelho.** Quem a pessoa apoia é opinião política, dado sensível na LGPD (art. 5º, II, e art. 11): fica num banco só do aparelho, fora do iCloud, do backup, das notificações, dos cartazes e do Spotlight.
-- **Escolher é opcional.** "Prefiro não dizer" vale tanto quanto apoiar alguém e deixa o app na ordem neutra.
-- **O visual é da pessoa; o dado, não.** Paleta e arte mudam a estrutura (destaque, fundos, ícone); gráficos, placares e listas de políticos mantêm a cor do dado.
+- **Same fact for everyone.** The Lens changes the order, never the content, the number, the color of a party or candidate, or what exists in the list.
+- **On the device only.** Whom the person supports is political opinion, sensitive data under the LGPD (art. 5, II, and art. 11): it stays in a database only on the device, outside iCloud, backup, notifications, share cards and Spotlight.
+- **Choosing is optional.** "Prefiro não dizer" counts as much as supporting someone and leaves the app in neutral order.
+- **The look is the person's; the data is not.** Palette and art change the structure (highlight, backgrounds, icon); charts, scoreboards and lists of politicians keep the data's color.
 
-## Onde fica
+## Where it lives
 
-| Target | O que fica nele |
+| Target | What lives in it |
 | --- | --- |
-| `FiscalDomain` | `Lens` (limites, ordem, regras), `Theme` (17 temas), `SupportThemes` (sugestão de temas pelo que os apoiados fizeram) |
-| `FiscalData` | `LensEntity` na configuração `Device` do `FiscalDatabase` (`cloudKitDatabase: .none`), `FiscalStore.resetLens`, exclusão do backup |
-| `FeatureCore` | `LensContext` (Lente salva e se precisa de setup), `LensBadge` |
-| `FeatureLens` | `LensSetupModel` e os passos, `LensModel` e `LensScreen` (edição e "Outra lente"), `LensExperience` |
-| `AppShell` | `Route.lens` em Hoje; `fiscal://lens` |
+| `FiscalDomain` | `Lens` (limits, order, rules), `Theme` (17 topics), `SupportThemes` (topic suggestion from what the supported people did) |
+| `FiscalData` | `LensEntity` in the `Device` configuration of `FiscalDatabase` (`cloudKitDatabase: .none`), `FiscalStore.resetLens`, backup exclusion |
+| `FeatureCore` | `LensContext` (saved Lens and whether it needs setup), `LensBadge` |
+| `FeatureLens` | `LensSetupModel` and the steps, `LensModel` and `LensScreen` (editing and "Outra lente"), `LensExperience` |
+| `AppShell` | `Route.lens` in Hoje; `fiscal://lens` |
 
-## Mecânicas e regras
+## Mechanics and rules
 
-### Escolha
+### Choice
 
-| Regra | Valor |
+| Rule | Value |
 | --- | --- |
-| Pessoas apoiadas | até 5 (`supportLimit`); a sexta é ignorada |
-| Temas | de 3 a 5 (`themeRange`); não dá para tirar abaixo de 3 nem pôr acima de 5 |
-| "Prefiro não dizer" | esvazia a lista de apoiados; apoiar alguém desliga a opção |
-| Escolha feita (`hasChoice`) | "Prefiro não dizer" ou pelo menos 1 apoiado |
-| Lente completa | escolha feita e de 3 a 5 temas |
-| Paleta e arte sugeridas | `graphite` e `brasil-agora` |
+| Supported people | up to 5 (`supportLimit`); the sixth is ignored |
+| Topics | 3 to 5 (`themeRange`); you cannot remove below 3 or add above 5 |
+| "Prefiro não dizer" | empties the list of supported people; supporting someone turns the option off |
+| Choice made (`hasChoice`) | "Prefiro não dizer" or at least 1 supported person |
+| Complete Lens | choice made and 3 to 5 topics |
+| Suggested palette and art | `graphite` and `brasil-agora` |
 
-- São 17 temas; o setup mostra 12 (saúde, educação, segurança, economia, impostos, meio ambiente, social, direitos, política, cidade, campo e mulheres) e guarda os outros 5 (transporte, cultura, consumidor, tecnologia e homenagens) em "mais". A ordem neutra é a dos 12 seguida dos 5.
+- There are 17 topics; the setup shows 12 (saúde, educação, segurança, economia, impostos, meio ambiente, social, direitos, política, cidade, campo e mulheres) and keeps the other 5 (transporte, cultura, consumidor, tecnologia e homenagens) under "mais". The neutral order is the 12 followed by the 5.
 
 ### Setup
 
-- Abre sozinho depois da tela de abertura, 450 ms depois, quando a Lente salva não tem escolha: em tela cheia no iPhone, no iPad e no visionOS, em folha no Mac.
-- Passos: boas-vindas → quem você apoia → temas → visual. Os três últimos aparecem como "Passo N de 3". Botões: "Começar · 1 min", "Continuar", "Concluir" (e "Salvar" quando é edição).
+- It opens by itself after the opening screen, 450 ms later, when the saved Lens has no choice: full screen on iPhone, iPad and visionOS, as a sheet on the Mac.
+- Steps: welcome → whom you support → topics → look. The last three show as "Passo N de 3". Buttons: "Começar · 1 min", "Continuar", "Concluir" (and "Salvar" when editing).
 
-| Passo | Pode continuar quando |
+| Step | Can continue when |
 | --- | --- |
-| Boas-vindas | sempre |
-| Quem você apoia | há escolha |
-| Temas | a Lente está completa |
-| Visual | há paleta e coleção de arte |
+| Welcome | always |
+| Whom you support | there is a choice |
+| Topics | the Lens is complete |
+| Look | there is a palette and an art collection |
 
-- **Quem você apoia?** Busca por nome, partido, cargo ou UF, sem acento nem caixa; até 40 sugestões (escolhidos, depois os representantes da cidade, depois presidente, vice e governadores, depois todos) e até 80 resultados. O cartão "Prefiro não dizer" diz "O Fiscal fica neutro: temas na ordem em que os dados chegam." O cartão de cadeado diz que a escolha fica só no aparelho e que outro iPhone ou uma reinstalação pergunta de novo.
-- **Temas:** até a pessoa mexer, o app sugere os 5 temas mais frequentes nas ações recentes dos apoiados (ou nas propostas e discursos do perfil, se não houver ações), com a linha "Estimado: o tema de cada ação vem de palavras-chave da ementa oficial e pode errar." Com "Prefiro não dizer", sugere a ordem neutra. Dá para subir, descer, arrastar e tirar.
-- **Visual:** 8 paletas em 4 pares espelhados (Mata e Urucum, Anil e Ipê, Cerrado e Mar, Grafite e Areia), nunca tiradas da cor de um partido; um ícone por paleta, além do padrão; e a coleção de arte, quando há mais de uma.
-- Salvar segue no aparelho todos os apoiados.
+- **Quem você apoia?** Search by name, party, office or state, without accents or case; up to 40 suggestions (chosen ones, then the city's representatives, then president, vice president and governors, then everyone) and up to 80 results. The "Prefiro não dizer" card says "O Fiscal fica neutro: temas na ordem em que os dados chegam." The padlock card says the choice stays only on the device and that another iPhone or a reinstall asks again.
+- **Topics:** until the person touches them, the app suggests the 5 most frequent topics in the recent actions of the supported people (or in the profile's bills and speeches, if there are no actions), with the line "Estimado: o tema de cada ação vem de palavras-chave da ementa oficial e pode errar." With "Prefiro não dizer", it suggests the neutral order. You can move up, move down, drag and remove.
+- **Look:** 8 palettes in 4 mirrored pairs (Mata and Urucum, Anil and Ipê, Cerrado and Mar, Grafite and Areia), never taken from a party's color; one icon per palette, besides the default; and the art collection, when there is more than one.
+- Saving keeps all the supported people on the device.
 
-### O que a Lente ordena
+### What the Lens orders
 
-- Temas das Votações e, sem filtro ligado, os destaques nos temas da pessoa (a lista inteira continua).
-- No detalhe da votação, os votos dos apoiados primeiro.
-- Hoje e o destaque do momento pela ordem dos apoiados; seções de Dinheiro; linhas de tema no perfil.
-- O selo `LensBadge` diz "Por quem você apoia" onde a ordem mudou.
-- A cor de destaque do app vem da paleta.
+- The topics of Votações and, with no filter on, the highlights in the person's topics (the whole list remains).
+- In the vote detail, the votes of the supported people first.
+- Hoje and the highlight of the moment in the order of the supported people; Dinheiro sections; topic rows in the profile.
+- The `LensBadge` seal says "Por quem você apoia" where the order changed.
+- The app's accent color comes from the palette.
 
-### Outra lente
+### Another lens
 
-- Na tela da Lente, a pessoa vê o app em "Ordem neutra" ou "Quem apoia <nome>" para até 4 outras pessoas tiradas dos destaques.
-- É uma prévia: nada é salvo. Uma faixa diz "Ordem neutra por um momento. Nada é salvo." com o botão "Voltar à minha".
+- On the Lens screen, the person sees the app in "Ordem neutra" or "Quem apoia <name>" for up to 4 other people taken from the highlights.
+- It is a preview: nothing is saved. A strip says "Ordem neutra por um momento. Nada é salvo." with the "Voltar à minha" button.
 
-### Privacidade e armazenamento
+### Privacy and storage
 
-- `LensEntity` vive na configuração `Device`, sem CloudKit, e o arquivo do banco, o `-wal` e o `-shm` são marcados fora do backup. Os seguidos e as investigações ficam na configuração `Fiscal`, com o iCloud privado quando a sincronização está ligada.
-- A Lente não sincroniza entre aparelhos; a única saída é a exportação feita pela própria pessoa (`DataArchive`).
-- O rodapé da Lente diz que ela nunca vai em requisições, registros, notificações, cards compartilhados nem no Spotlight.
-- **Pacote offline:** baixa da CDN só os perfis das pessoas seguidas e dos representantes, nunca os das apoiadas ([ADR 0015](../adr/0015-background-fetch-offline-pack.md)). Abrir o perfil de alguém continua sendo um pedido público como outro qualquer.
+- `LensEntity` lives in the `Device` configuration, without CloudKit, and the database file, the `-wal` and the `-shm` are marked out of the backup. The followed people and the investigations stay in the `Fiscal` configuration, with private iCloud when sync is on.
+- The Lens does not sync between devices; the only way out is the export made by the person (`DataArchive`).
+- The Lens footer says it never goes in requests, records, notifications, shared cards or Spotlight.
+- **Offline package:** it downloads from the CDN only the profiles of the followed people and the representatives, never those of the supported ones ([ADR 0015](../adr/0015-background-fetch-offline-pack.md)). Opening someone's profile remains a public request like any other.
 
-### Apagar
+### Erase
 
-- O `LensScreen` tem a confirmação "Apagar sua lente?" com "Apagar minha escolha", que chama `FiscalStore.resetLens` e volta ao setup; hoje nenhum botão da tela abre essa confirmação ([backlog](../backlog.md)).
+- `LensScreen` has the confirmation "Apagar sua lente?" with "Apagar minha escolha", which calls `FiscalStore.resetLens` and goes back to the setup; today no button on the screen opens this confirmation ([backlog](../backlog.md)).
 
-## Construção
+## Build
 
-1. **Domínio:** `LensTests` em `FiscalDomainTests`.
-2. **Dados:** `LensPrivacyTests` e `DeviceStoreTests` em `FiscalDataTests` (sem CloudKit, fora do backup).
-3. **Feature:** `LensSetupModelTests`, `LensModelTests` e `LensContextTests`; `LensPaletteSwatchTests` para as paletas.
-4. **Textos:** pt-BR no catálogo.
+1. **Domain:** `LensTests` in `FiscalDomainTests`.
+2. **Data:** `LensPrivacyTests` and `DeviceStoreTests` in `FiscalDataTests` (no CloudKit, out of the backup).
+3. **Feature:** `LensSetupModelTests`, `LensModelTests` and `LensContextTests`; `LensPaletteSwatchTests` for the palettes.
+4. **Texts:** pt-BR in the catalog.
 
-## O que fica com você
+## What is left to you
 
-- Nada no console: a Lente não usa CloudKit nem servidor.
+- Nothing in the console: the Lens uses neither CloudKit nor a server.
 
-## Histórico
+## History
 
-| Data | Mudança ou ADR |
+| Date | Change or ADR |
 | --- | --- |
 | 2026-10-29 | [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md) |
-| 2026-10-29 | [`setup-lens-art`](../changes/archive/2026-10-29-setup-lens-art/proposal.md) (substituída) |
+| 2026-10-29 | [`setup-lens-art`](../changes/archive/2026-10-29-setup-lens-art/proposal.md) (superseded) |
 | 2026-10-25 | [0004](../adr/0004-lens-on-device-store.md) |
