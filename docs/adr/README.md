@@ -13,7 +13,7 @@ Each decision that shapes Fiscal beyond a single change gets a short record here
 ## How to write one
 
 1. Copy [0000-template.md](0000-template.md) to `NNNN-<titulo-em-kebab-case>.md`, with the next free four-digit number and the title in English.
-2. Fill it in pt-BR, short: one decision per ADR.
+2. Fill it in English, short: one decision per ADR.
 3. Status: **Proposed** while it waits for the user; **Accepted** with the ok; **Superseded by NNNN** when another ADR replaces it (the old one is neither deleted nor rewritten, it only gets the new status).
 4. Add the row to the index below, in the same commit.
 
