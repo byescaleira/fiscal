@@ -1,231 +1,231 @@
-# Brief do Fiscal
+# Fiscal brief
 
-- **Data:** 2026-10-25
-- **Estado:** proposta para aprovação do usuário
-- **Base:** [pesquisa do Politicômetro](research/2026-10-25-pesquisa-politicometro.md) e [API mapeada](research/2026-10-25-api-politicometro.md)
+- **Date:** 2026-10-25
+- **State:** proposal for the user's approval
+- **Base:** [Politicômetro research](research/2026-10-25-pesquisa-politicometro.md) and [mapped API](research/2026-10-25-api-politicometro.md)
 
-## Em uma frase
+## In one sentence
 
-O Fiscal mostra o que os seus representantes fazem com o seu voto, a partir do que importa para você, com os mesmos fatos oficiais para todo mundo.
+Fiscal shows what your representatives do with your vote, starting from what matters to you, with the same official facts for everyone.
 
-## Problema
+## Problem
 
-- Quem vota não sabe o que o eleito fez depois da posse. A informação existe, mas está espalhada em dez portais oficiais, em linguagem de diário oficial.
-- Os apps e sites que tentam resolver isso caem em dois buracos:
-  - parecem militância de um lado, e o outro lado para de confiar;
-  - viram uma enciclopédia neutra que ninguém abre duas vezes.
-- O Brasil está dividido em dois públicos grandes, com prioridades diferentes, e os dois querem fiscalizar. A direita costuma olhar para gasto público, impostos, segurança, corrupção e liberdade. A esquerda costuma olhar para desigualdade, programas sociais, meio ambiente, direitos e serviços públicos. Os dois olham para corrupção, privilégios de político e emendas.
+- Voters do not know what the elected official did after taking office. The information exists, but it is scattered across ten official portals, in official-gazette language.
+- The apps and sites that try to solve this fall into two holes:
+  - they look like activism for one side, and the other side stops trusting them;
+  - they become a neutral encyclopedia that nobody opens twice.
+- Brazil is split into two large publics with different priorities, and both want to oversee their representatives. The right usually looks at public spending, taxes, security, corruption and freedom. The left usually looks at inequality, social programs, the environment, rights and public services. Both look at corruption, politicians' privileges and amendments.
 
-## Meu apoio (decisão do usuário em 2026-11-01; substitui a Lente, [ADR 0021](adr/0021-end-of-lens-support-on-device.md))
+## Meu apoio (user's decision on 2026-11-01; replaces the Lens, [ADR 0021](adr/0021-end-of-lens-support-on-device.md))
 
-- **Sai a Lente:** o app é igual para todo mundo. Nenhuma tela muda de ordem, filtro ou destaque por causa do apoio, e o app abre sem setup nem pergunta política.
-- **O que é:** uma página privada, "Meu apoio", com até 5 pessoas de qualquer cargo e até 5 causas, tudo opcional.
-- **O que mostra:** uma linha do tempo por data, com filtros de pessoa e de causa: votos, propostas, discursos e destaques, com fonte. Uma votação em que duas pessoas apoiadas votaram diferente é uma linha só, com o voto de cada uma.
-- **Causa é assunto, não posição:** o app nunca diz que alguém votou a favor ou contra uma causa, não calcula alinhamento, não dá nota e não compara apoiados.
-- **Votações:** a tela da votação continua mostrando "como quem você apoia votou". É fato, e só a pessoa vê.
-- **Apoiar e seguir são separados:** seguir é acompanhar qualquer pessoa, e seguidos vão ao iCloud e ao Spotlight. Apoiar não segue, a menos que a pessoa ligue "Também seguir" no editor, com esse aviso; deixar de apoiar não deixa de seguir.
-- **Privacidade:** apoio político é dado sensível pela LGPD (art. 5º, II). Fica só no aparelho, num banco separado, fora do iCloud e do backup. Não vai para servidor, telemetria, notificação, Spotlight, widget, Siri nem cartaz. Só sai na exportação que a pessoa pede. "Apagar meu apoio" apaga de verdade, e quem a pessoa segue continua seguido.
-- **Notificações não são personalizadas** (decisão do usuário em 2026-10-25): são por feature, iguais para todo mundo, e o apoio nunca vira alerta.
-- **Visual:** a cor de destaque e o ícone ficam em Aparência e nunca vêm da cor do partido de alguém, porque isso viraria material de campanha.
+- **The Lens goes away:** the app is the same for everyone. No screen changes order, filter or highlight because of the support, and the app opens with no setup and no political question.
+- **What it is:** a private page, "Meu apoio", with up to 5 people of any office and up to 5 causes, all optional.
+- **What it shows:** a timeline by date, with person and cause filters: votes, proposals, speeches and highlights, with a source. A vote in which two supported people voted differently is a single line, with each one's vote.
+- **A cause is a subject, not a position:** the app never says someone voted for or against a cause, does not calculate alignment, does not give a grade and does not compare supported people.
+- **Votes:** the vote screen keeps showing "how the people you support voted". It is a fact, and only the person sees it.
+- **Supporting and following are separate:** following is keeping up with anyone, and followed people go to iCloud and Spotlight. Supporting does not follow, unless the person turns on "Também seguir" in the editor, with that notice; ceasing to support does not cease to follow.
+- **Privacy:** political support is sensitive data under the LGPD (art. 5, II). It stays only on the device, in a separate database, outside iCloud and the backup. It does not go to a server, telemetry, notification, Spotlight, widget, Siri or poster. It only leaves in the export the person asks for. "Apagar meu apoio" really deletes, and the people the person follows remain followed.
+- **Notifications are not personalized** (user's decision on 2026-10-25): they are per feature, the same for everyone, and the support never becomes an alert.
+- **Visual:** the accent color and the icon stay in Aparência and never come from someone's party color, because that would become campaign material.
 
 ## Aparência
 
-O app tem a cara da pessoa; os dados continuam com a cara dos fatos.
+The app has the person's look; the data keeps the look of the facts.
 
-- **Paletas:** cada uma tem cor de destaque, fundo dos cards e um par de cores para o compartilhamento. Há paletas inspiradas no imaginário de cada público, sempre em pares espelhados, paletas neutras e paletas tiradas das obras dos artistas parceiros, com crédito. Nenhuma paleta se apresenta como "a neutra", e o verde-amarelo não fica sem contraparte, porque os dois campos disputam essas cores. O posicionamento sugere uma paleta, mas qualquer pessoa pode escolher qualquer uma.
-- **Bandeira e brasões:** nunca recoloridos, com inscrição ou usados como produto (Lei 5.700/1971; Lei 9.279/1996, art. 191).
-- **Símbolos:** um conjunto de SF Symbols por tema e por estilo, usado nos chips e nos cards. Sem logotipo oficial de partido, que é marca registrada; os ícones de partido usam símbolos genéricos desenhados pelo Fiscal (ver "Ícone do app").
-- **Ícone do app** (pedido do usuário em 2026-10-25: "design do ícone seguindo a identidade do projeto"; escolhido por ele no iPhone no mesmo dia, depois de sete rodadas em `docs/changes/archive/2026-10-29-app-1.0/icon/`):
-  - **Principal:** a Amazônia ao amanhecer vista de cima, com rio em curvas, vitórias-régias e uma canoa vazia, e o mapa do Brasil em vidro por cima. A estrela do template saiu.
-  - **Paisagens vistas de cima** (pedido do usuário em 2026-11-05, [FSC-022](../spdd/prompt/FSC-022-202611051909-[Feat]-icons-aerial-brazil-landscapes.md)): cada ícone de "Ícone do app" e de "Temas" é um lugar real do Brasil em ilustração caricata, com um elemento que diz o lugar sozinho e o mesmo mapa em vidro no centro. Nada de pessoa, prédio, placa ou texto na cena.
-  - **Alternativos, em Ajustes › Aparência › Ícone do app:**
-    - Dia na Amazônia (com um boto-cor-de-rosa) e Encontro das Águas (Rio Negro e Solimões lado a lado);
-    - Temas: um lugar por cor (8): Cataratas do Iguaçu (verde), Jalapão (urucum), Pantanal (índigo, com um tuiuiú), Ipês em flor (rosa), Chapada dos Veadeiros (dourado), Fernando de Noronha (turquesa, com uma tartaruga), Pão de Açúcar (grafite, com um veleiro) e Lençóis Maranhenses (areia);
+- **Palettes:** each one has an accent color, a card background and a pair of colors for sharing. There are palettes inspired by the imagery of each public, always in mirrored pairs, neutral palettes and palettes taken from the works of partner artists, with credit. No palette presents itself as "the neutral one", and green-and-yellow is not left without a counterpart, because both camps dispute those colors. The positioning suggests a palette, but anyone can choose any one.
+- **Flag and coats of arms:** never recolored, inscribed or used as a product (Lei 5.700/1971; Lei 9.279/1996, art. 191).
+- **Symbols:** a set of SF Symbols per theme and per style, used in the chips and cards. No official party logo, which is a registered trademark; the party icons use generic symbols drawn by Fiscal (see "Ícone do app").
+- **App icon** (user's request on 2026-10-25: "icon design following the project's identity"; chosen by the user on the iPhone the same day, after seven rounds in `docs/changes/archive/2026-10-29-app-1.0/icon/`):
+  - **Main:** the Amazon at dawn seen from above, with a winding river, water lilies and an empty canoe, and the map of Brazil in glass on top. The template star is gone.
+  - **Landscapes seen from above** (user's request on 2026-11-05, [FSC-022](../spdd/prompt/FSC-022-202611051909-[Feat]-icons-aerial-brazil-landscapes.md)): each icon of "Ícone do app" and of "Temas" is a real place in Brazil in a caricature illustration, with one element that names the place by itself and the same glass map in the center. No person, building, sign or text in the scene.
+  - **Alternates, in Ajustes › Aparência › Ícone do app:**
+    - Dia na Amazônia (with a pink river dolphin) and Encontro das Águas (Rio Negro and Solimões side by side);
+    - Temas: one place per color (8): Cataratas do Iguaçu (green), Jalapão (annatto), Pantanal (indigo, with a jabiru), Ipês em flor (pink), Chapada dos Veadeiros (gold), Fernando de Noronha (turquoise, with a turtle), Pão de Açúcar (graphite, with a sailboat) and Lençóis Maranhenses (sand);
     - Fauna do Brasil (6);
-    - Partidos (30, todos os registrados no TSE, em ordem alfabética), atrás da flag `partyIcons`, desligada por padrão.
-  - **Ícones de partido** (decisão do usuário, que aceitou o risco da regra 5.2.1 da App Store sobre propriedade intelectual de terceiros):
-    - faixas com as cores do partido e um símbolo genérico desenhado no estilo do Fiscal (estrela, tucano, chama e afins), nunca o logotipo oficial;
-    - para partido que só tem letreiro, um selo com a sigla;
-    - a mesma regra para todos e nenhum partido em destaque.
-  - **Fora dos ícones de partido, continua proibido:** número de partido, mão em L, arma ou dedos, bandeira ou brasão (Lei 5.700/1971).
-- **Retratos e marcas animados (pedido do usuário em 2026-10-25):** candidatos e partidos aparecem com imagem desenhada no estilo do Fiscal, em Lottie, nunca com a foto ou a logo oficial:
-  - **Retrato de cada político:**
-    - montado por um esqueleto de avatar único (rosto, olhos, boca, cabelo, barba, óculos, roupa), com os traços de cada pessoa num arquivo de dados;
-    - a foto pública serve só de referência; nada é decalcado nem gerado por IA a partir dela;
-    - anima em loop com piscar, respiração, leve giro de cabeça e expressões;
-    - a roupa e o fundo usam a cor do partido (`PartyPalette`).
-  - **Mesmas regras para todos:**
-    - o mesmo esqueleto, as mesmas expressões e o mesmo ritmo para todo mundo, sem depender de quem a pessoa apoia;
-    - as expressões são neutras ou simpáticas (piscar, sorriso leve, aceno), sem raiva, choro ou deboche;
-    - a expressão nunca muda conforme o dado (gasto, falta, voto);
-    - nada de balão de fala nem frase que a pessoa não disse;
-    - o nome aparece sempre ao lado, e o retrato é marcado como "Ilustração do Fiscal".
-  - **Marca do partido:** um selo próprio com a sigla e as cores do partido, com movimento simples (pulso, onda). A forma da logo (estrela, tucano, número, mascote) não é recriada nem "no nosso estilo": continua sendo a marca registrada do partido e faria o app parecer material de campanha.
-  - **Escala:** o retrato vem do identificador da pessoa, com a cor do partido que o dado traz ([ADR 0025](adr/0025-portrait-by-slug-and-hero-cards-follow-the-mode.md)); quem ainda não tem traços cadastrados aparece com um retrato genérico (silhueta, iniciais e cor do partido). A ordem de cadastro é presidente e candidatos, governadores, senadores e deputados.
-  - **Publicação:** os retratos saem do servidor como arquivo estático (`v1/avatars/{slug}.json`), para crescer sem atualizar o app.
-  - **Nos cards:** o retrato animado vira imagem parada no compartilhamento, com a marca "Ilustração do Fiscal". Nas 72 horas antes e nas 24 horas depois de uma votação, os cards de candidato saem sem retrato (Res. TSE sobre conteúdo sintético; confirmar com a pesquisa jurídica).
-- **O que a paleta nunca toca:** gráficos, placares e listas de políticos. Neles a cor marca o partido de cada candidato (`PartyPalette`) ou o dado (sim, não, ausente), e nunca segue a paleta da pessoa. O mesmo gráfico tem a mesma cor para todo mundo.
+    - Partidos (30, all those registered with the TSE, in alphabetical order), behind the `partyIcons` flag, off by default.
+  - **Party icons** (user's decision, who accepted the risk of App Store rule 5.2.1 on third-party intellectual property):
+    - stripes with the party's colors and a generic symbol drawn in Fiscal's style (star, toucan, flame and the like), never the official logo;
+    - for a party that only has a wordmark, a seal with the acronym;
+    - the same rule for all and no party highlighted.
+  - **Still forbidden outside the party icons:** party number, L-shaped hand, weapon or fingers, flag or coat of arms (Lei 5.700/1971).
+- **Animated portraits and marks (user's request on 2026-10-25):** candidates and parties appear with an image drawn in Fiscal's style, in Lottie, never with the official photo or logo:
+  - **Portrait of each politician:**
+    - assembled from a single avatar skeleton (face, eyes, mouth, hair, beard, glasses, clothes), with each person's features in a data file;
+    - the public photo serves only as a reference; nothing is traced or generated by AI from it;
+    - animates in a loop with blinking, breathing, a slight head turn and expressions;
+    - the clothes and background use the party color (`PartyPalette`).
+  - **Same rules for everyone:**
+    - the same skeleton, the same expressions and the same rhythm for everyone, regardless of whom the person supports;
+    - the expressions are neutral or friendly (blink, slight smile, wave), with no anger, crying or mockery;
+    - the expression never changes according to the data (spending, absence, vote);
+    - no speech bubble and no sentence the person did not say;
+    - the name always appears next to it, and the portrait is marked "Ilustração do Fiscal".
+  - **Party mark:** a seal of its own with the party's acronym and colors, with simple motion (pulse, wave). The shape of the logo (star, toucan, number, mascot) is not recreated or redone "in our style": it remains the party's registered trademark and would make the app look like campaign material.
+  - **Scale:** the portrait comes from the person's identifier, with the party color that the data carries ([ADR 0025](adr/0025-portrait-by-slug-and-hero-cards-follow-the-mode.md)); anyone without registered features yet appears with a generic portrait (silhouette, initials and party color). The registration order is president and candidates, governors, senators and deputies.
+  - **Publication:** the portraits leave the server as a static file (`v1/avatars/{slug}.json`), so they can grow without updating the app.
+  - **On the cards:** the animated portrait becomes a still image when shared, with the mark "Ilustração do Fiscal". In the 72 hours before and the 24 hours after a vote, candidate cards go out without a portrait (TSE resolution on synthetic content; confirm with the legal research).
+- **What the palette never touches:** charts, scoreboards and lists of politicians. In them the color marks each candidate's party (`PartyPalette`) or the data (yes, no, absent), and never follows the person's palette. The same chart has the same color for everyone.
 
 ## Compartilhar com arte
 
-A parte social é o principal canal de crescimento: o Fiscal vira o lugar de onde sai o card bonito e confiável que circula no WhatsApp, no Instagram e no X.
+The social part is the main growth channel: Fiscal becomes the place where the beautiful, trustworthy card that circulates on WhatsApp, Instagram and X comes from.
 
-- **Cards prontos** para Stories (9:16), feed (4:5) e mensagem (1:1):
-  - como o seu deputado votou;
-  - quanto ele gastou;
-  - placar da votação;
-  - apuração ao vivo;
-  - comparação entre políticos;
+- **Ready-made cards** for Stories (9:16), feed (4:5) and message (1:1):
+  - how your deputy voted;
+  - how much he spent;
+  - vote scoreboard;
+  - live count;
+  - comparison between politicians;
   - "meus representantes".
-- **Cada card traz:**
-  - o dado com a fonte oficial e a data;
-  - a arte de um artista, com nome e @, e a licença;
-  - o QR code ou link para o perfil no app.
-- **A arte é escolha do cartaz:** a pessoa escolhe a obra na galeria, em cada cartaz. O dado não muda.
-- **Galeria de artistas** dentro do app: quem é cada artista, as obras, a licença e o link para o portfólio. Crédito sempre visível, inclusive na imagem exportada, sem como remover.
-- **Sem montagem enganosa:** o card nunca coloca palavra na boca de político e nunca recorta o placar. O dado sai inteiro ou não sai.
+- **Each card carries:**
+  - the data with the official source and the date;
+  - an artist's artwork, with name and @, and the license;
+  - the QR code or link to the profile in the app.
+- **The art is the poster's choice:** the person picks the work from the gallery, on each poster. The data does not change.
+- **Artist gallery** inside the app: who each artist is, the works, the license and the link to the portfolio. Credit always visible, including in the exported image, with no way to remove it.
+- **No deceptive editing:** the card never puts words in a politician's mouth and never crops the scoreboard. The data goes out whole or not at all.
 
-### Direitos das obras (vale para tudo)
+### Rights to the works (applies to everything)
 
-Crédito não autoriza o uso. A Lei 9.610/98 exige autorização do autor, e a App Store exige que o app tenha os direitos do que mostra. Cada obra só entra no app com uma destas bases:
+Credit does not authorize use. Lei 9.610/98 requires the author's authorization, and the App Store requires the app to have the rights to what it shows. Each work only enters the app on one of these bases:
 
-| Base | Exemplo | O que guardar |
+| Basis | Example | What to keep |
 |---|---|---|
-| Domínio público | Autor morto há mais de 70 anos (Lei 9.610, art. 41), como Pedro Américo e Victor Meirelles | Data de morte do autor e fonte da imagem (acervo público) |
-| Licença aberta compatível | CC BY ou CC BY-SA, conferida arquivo a arquivo; fotos da Câmara só depois de confirmar a licença na página oficial (Agência Brasil e Agência Senado não servem: uso só jornalístico e veto a uso comercial ou político) | Link da licença e versão |
-| Autorização por escrito | Licença de uso digital e de redes sociais, com prazo e escopo | Contrato assinado |
-| Obra encomendada | Coleção feita para o Fiscal por artistas dos dois lados | Contrato de cessão ou licença |
+| Public domain | Author dead for more than 70 years (Lei 9.610, art. 41), such as Pedro Américo and Victor Meirelles | The author's date of death and the image source (public collection) |
+| Compatible open license | CC BY or CC BY-SA, checked file by file; Câmara photos only after confirming the license on the official page (Agência Brasil and Agência Senado do not qualify: journalistic use only and a ban on commercial or political use) | License link and version |
+| Written authorization | Digital and social media use license, with term and scope | Signed contract |
+| Commissioned work | Collection made for Fiscal by artists from both sides | Assignment or license contract |
 
-### De onde vem a arte na 1.0 (decisão do usuário em 2026-10-25)
+### Where the art comes from in 1.0 (user's decision on 2026-10-25)
 
-O usuário quer arte contemporânea, de artistas de agora. A pesquisa de [artistas em alta](research/2026-10-25-contemporary-artists.md) mostrou que nenhum artista atual publica licença aberta nesses temas e que os posts em alta com autor são de um lado só. Por isso a 1.0 usa só o que é livre, sem custo:
+The user wants contemporary art, by artists of today. The research on [trending artists](research/2026-10-25-contemporary-artists.md) showed that no current artist publishes an open license on these themes and that the trending posts with an author are from one side only. So 1.0 uses only what is free, at no cost:
 
-1. **Arte própria do Fiscal:**
-   - mapas do Brasil e dos estados gerados das malhas do IBGE;
-   - composições com as cores dos partidos;
-   - os retratos e selos animados em Lottie.
-2. **Fotos recentes com licença aberta:** florestas, paisagens e unidades de conservação de cada estado do Wiki Loves Earth Brasil 2026 (CC BY-SA 4.0), conferidas arquivo a arquivo e usadas sem recorte nem cor nova, para não gerar obra derivada.
-3. **Acervo histórico** em domínio público: as 20 obras já conferidas, como coleção de reserva.
+1. **Fiscal's own art:**
+   - maps of Brazil and of the states generated from the IBGE meshes;
+   - compositions with the parties' colors;
+   - the animated portraits and seals in Lottie.
+2. **Recent photos with an open license:** forests, landscapes and conservation units of each state from Wiki Loves Earth Brasil 2026 (CC BY-SA 4.0), checked file by file and used without cropping or new color, so as not to create a derivative work.
+3. **Historical collection** in the public domain: the 20 works already checked, as a reserve collection.
 
-A encomenda a artistas atuais (3 a 6 nomes equilibrados entre direita, centro e esquerda, com contrato) fica para depois da 1.0, no roadmap.
+Commissioning current artists (3 to 6 names balanced among right, center and left, with a contract) is left for after 1.0, in the roadmap.
 
-O manifesto `art-credits.json` vai junto com o app e lista, por obra: autor, @, título, ano, base legal, link da licença e onde a obra pode aparecer. Obra sem linha no manifesto não aparece.
+The `art-credits.json` manifest ships with the app and lists, per work: author, @, title, year, legal basis, license link and where the work may appear. A work with no line in the manifest does not appear.
 
-## Públicos
+## Publics
 
-| Público | O que procura | O que o Fiscal entrega primeiro |
+| Public | What it looks for | What Fiscal delivers first |
 |---|---|---|
-| Quem se vê à direita | Gasto público, impostos, privilégios, segurança, corrupção, ativismo do STF, liberdade | Cota e salários, emendas, votações de segurança e de tributos, presença |
-| Quem se vê à esquerda | Desigualdade, programas sociais, meio ambiente, direitos, saúde e educação públicas | Votações sociais e ambientais, orçamento, financiamento de campanha, bancadas |
-| Quem não se define | "O que meu deputado anda fazendo?" | Meus representantes, presença e últimos votos |
+| Those who see themselves on the right | Public spending, taxes, privileges, security, corruption, STF activism, freedom | Allowance and salaries, amendments, security and tax votes, attendance |
+| Those who see themselves on the left | Inequality, social programs, the environment, rights, public health and education | Social and environmental votes, budget, campaign financing, caucuses |
+| Those who do not define themselves | "What has my deputy been up to?" | My representatives, attendance and latest votes |
 
-## Princípios (herdados da pesquisa, com o que muda)
+## Principles (inherited from the research, with what changes)
 
-1. **Mesmo fato para todo mundo.** A mesma ordem, os mesmos filtros e os mesmos textos, com ou sem apoio.
-2. **Fonte e data em cada bloco.** "—" quando o dado não existe, nunca 0.
-3. **Sem nota nem ranking.** Cada candidato e cada partido têm sempre a mesma cor (a do próprio partido, `PartyPalette`), igual para todo mundo; o apoio e a aparência nunca mudam a cor de um candidato. Decisão do usuário em 2026-10-25, depois de ver a Live Activity.
-4. **Linguagem simples.** A ementa oficial vira "o que muda para você", sempre com o texto original a um toque.
-5. **Privacidade como recurso.** Sem conta para usar o app; o apoio fica só no aparelho, e seguir pode sincronizar pelo iCloud privado; o iCloud é opcional.
-6. **Nativo Apple.** Live Activities, widgets, App Intents com a Siri, Spotlight, Apple Intelligence no aparelho, VoiceOver nos gráficos e layouts para iPad, Mac e visionOS.
+1. **Same fact for everyone.** The same order, the same filters and the same texts, with or without support.
+2. **Source and date in each block.** "—" when the data does not exist, never 0.
+3. **No grade and no ranking.** Each candidate and each party always has the same color (the party's own, `PartyPalette`), the same for everyone; the support and the appearance never change a candidate's color. User's decision on 2026-10-25, after seeing the Live Activity.
+4. **Plain language.** The official summary becomes "what changes for you", always with the original text one tap away.
+5. **Privacy as a feature.** No account to use the app; the support stays only on the device, and following can sync through private iCloud; iCloud is optional.
+6. **Native Apple.** Live Activities, widgets, App Intents with Siri, Spotlight, on-device Apple Intelligence, VoiceOver on the charts and layouts for iPad, Mac and visionOS.
 
-## As 5 abas
+## The 5 tabs
 
-| # | Aba | Ícone | O que é |
+| # | Tab | Icon | What it is |
 |---|---|---|---|
-| 1 | **Feed** | `person.2` | O que aconteceu, por data, com o motivo de cada linha: o que fizeram as pessoas que você segue e o que é relevante, com a apuração ao vivo e o destaque do momento no topo ([ADR 0022](adr/0022-feed-first-tab-and-region.md)). Pelo filtro Seguindo, abre a tela de quem você segue, com as sugestões ([ADR 0024](adr/0024-reveal-bar-following-and-ballots-screens.md)) |
-| 2 | **Votações** | `checkmark.square` | O que o Congresso votou, com a próxima sessão numa linha que abre a pauta: o placar por partido e por estado, quem votou como e "o que muda para você". Inclui a Live Activity da votação importante |
-| 3 | **Dinheiro** | `brazilianrealsign` | Para onde vai o dinheiro público: cota, salários e benefícios, emendas (inclusive as "emendas Pix"), financiamento de campanha, patrimônio declarado e arrecadação |
-| 4 | **Região** | `mappin.and.ellipse` | Os seus representantes pelo lugar (do vereador ao presidente). Cada perfil tem presença, votos, propostas, gastos e patrimônio |
-| 5 | **Fiscalizar** (proeminente) | `binoculars` | A busca universal: pessoa, partido, projeto, cidade, CNPJ de fornecedor. Também é a porta para Comparar e Eleições. É a aba com `Tab(role: .search)`, que o iOS 26+ mostra destacada, separada das outras na barra de Liquid Glass |
+| 1 | **Feed** | `person.2` | What happened, by date, with the reason for each line: what the people you follow did and what is relevant, with the live count and the highlight of the moment at the top ([ADR 0022](adr/0022-feed-first-tab-and-region.md)). Through the Seguindo filter, it opens the screen of whom you follow, with the suggestions ([ADR 0024](adr/0024-reveal-bar-following-and-ballots-screens.md)) |
+| 2 | **Votações** | `checkmark.square` | What Congress voted on, with the next session on a line that opens the agenda: the scoreboard by party and by state, who voted how and "what changes for you". Includes the Live Activity of the important vote |
+| 3 | **Dinheiro** | `brazilianrealsign` | Where public money goes: allowance, salaries and benefits, amendments (including the "emendas Pix"), campaign financing, declared assets and revenue collection |
+| 4 | **Região** | `mappin.and.ellipse` | Your representatives by place (from city councilor to president). Each profile has attendance, votes, proposals, spending and assets |
+| 5 | **Fiscalizar** (prominent) | `binoculars` | The universal search: person, party, bill, city, supplier CNPJ. It is also the door to Comparar and Eleições. It is the tab with `Tab(role: .search)`, which iOS 26+ shows highlighted, separate from the others in the Liquid Glass bar |
 
-- **Checagens no perfil** (pedido do usuário em 2026-10-25, no lugar de mostrar posts das redes; piloto só com o Projeto Comprova, decisão do usuário no mesmo dia, depois da [pesquisa de checagens](research/2026-10-25-fact-checks.md)):
-  - **Fonte:** o Comprova publica sob CC BY-ND 4.0 (conferido na página de metodologia em 2026-10-25: uso comercial permitido, com crédito, link da licença e sem alterar o conteúdo). A carga lê a API pública do site (`/wp-json/wp/v2/publicacoes`), sem raspar HTML. Lupa, Aos Fatos e a API do Google ficam de fora até haver autorização por escrito.
-  - **O que o Comprova checa:** quase sempre conteúdo que circula sobre um político (post, vídeo, montagem), e não o que o político disse. Por isso a seção se chama "O que circulou sobre <nome>" e diz que o veredito vale para o conteúdo checado, não para a pessoa. Nunca "o que ele disse é falso".
-  - **Cada item:**
-    - o título da checagem como o Comprova escreveu, sem reescrever;
-    - o selo da agência como veio (Falso, Enganoso, Comprovado, Sátira, Contextualizando), sem nota nossa;
-    - a data e o link;
-    - o crédito "Projeto Comprova · CC BY-ND 4.0", com o link da licença.
-  - **Associação à pessoa:** só com o nome completo exato (de urna ou civil) no título ou na explicação da checagem, único entre as pessoas do escopo. Homônimo, nome parcial ou mais de uma pessoa possível fica de fora (vai para uma lista interna de revisão, não publicada).
-  - **Neutralidade:**
-    - todas as checagens da janela, não só as falsas, em ordem de data e com a mesma regra para todos;
-    - sem contagem de "mentiras" nem ranking;
-    - um aviso de cobertura: a lista mostra só o que a agência escolheu checar, e ausência de checagem não quer dizer nada sobre a pessoa;
-  - **Nome:** a seção não usa "Fato ou Fake", que é marca da seção do g1.
-- **Ajustes** saem da barra de abas e viram um botão na toolbar do Feed, ao lado do coração de "Meu apoio".
-- **Eleições** (apuração ao vivo, resultados e propostas de governo) aparecem no topo do Feed durante o período eleitoral e ficam sempre acessíveis em Fiscalizar.
-- **Recomendação de aba proeminente:** usar Fiscalizar porque é o padrão nativo (`role: .search`) e o verbo que dá nome ao app. A alternativa, um "Ao vivo" central, só faz sentido em dia de evento e ficaria vazia no resto do ano.
+- **Checks on the profile** (user's request on 2026-10-25, in place of showing posts from social networks; pilot with Projeto Comprova only, user's decision the same day, after the [fact-check research](research/2026-10-25-fact-checks.md)):
+  - **Source:** Comprova publishes under CC BY-ND 4.0 (checked on the methodology page on 2026-10-25: commercial use allowed, with credit, a link to the license and no change to the content). The load reads the site's public API (`/wp-json/wp/v2/publicacoes`), without scraping HTML. Lupa, Aos Fatos and the Google API stay out until there is written authorization.
+  - **What Comprova checks:** almost always content that circulates about a politician (post, video, edited montage), and not what the politician said. So the section is called "O que circulou sobre <nome>" and says that the verdict applies to the checked content, not to the person. Never "what he said is false".
+  - **Each item:**
+    - the title of the check as Comprova wrote it, without rewriting;
+    - the agency's seal as it came (Falso, Enganoso, Comprovado, Sátira, Contextualizando), with no grade of our own;
+    - the date and the link;
+    - the credit "Projeto Comprova · CC BY-ND 4.0", with the license link.
+  - **Association with the person:** only with the exact full name (ballot or civil) in the title or in the explanation of the check, unique among the people in scope. A namesake, a partial name or more than one possible person stays out (goes to an internal review list, not published).
+  - **Neutrality:**
+    - all the checks in the window, not just the false ones, in date order and with the same rule for everyone;
+    - no count of "lies" and no ranking;
+    - a coverage notice: the list shows only what the agency chose to check, and the absence of a check says nothing about the person;
+  - **Name:** the section does not use "Fato ou Fake", which is the brand of the g1 section.
+- **Ajustes** leave the tab bar and become a button in the Feed toolbar, next to the "Meu apoio" heart.
+- **Eleições** (live count, results and government proposals) appear at the top of the Feed during the election period and stay always accessible in Fiscalizar.
+- **Recommendation for the prominent tab:** use Fiscalizar because it is the native pattern (`role: .search`) and the verb that names the app. The alternative, a central "Ao vivo", only makes sense on an event day and would be empty the rest of the year.
 
-## Destaque do momento, antes e durante o mandato, e o peso do que cada um faz (pedido do usuário em 2026-10-25)
+## Highlight of the moment, before and during the term, and the weight of what each one does (user's request on 2026-10-25)
 
-- **Destaque do momento no topo do Feed, sempre presente:** o assunto, o número de dinheiro ou o dado de maior peso agora. Não precisa ser do dia: "momento" depende do peso e de quanto se fala do assunto. Um exemplo é a alta do preço da gasolina com a série histórica. Quando não houver nada novo, fica o de maior peso recente, e a seção nunca some.
-- **Preços e bens de consumo com base histórica:**
-  - **Fontes:** gasolina, diesel, etanol e GLP pela ANP, e a cesta e os itens do IPCA pelo IBGE (SIDRA), por UF e no Brasil.
-  - **Na tela:** sempre com a série longa.
-- **Antes e durante o mandato, para todos:**
-  - **Comparação:** para cada político, o mesmo indicador no período antes da posse e durante o mandato, na sua jurisdição (Brasil para presidente e vice; a UF para governador, senador e deputados; o município para prefeito e vereadores, quando houver dado), com a data da posse marcada no gráfico.
-  - **Sem causalidade:** o texto diz o que mudou, não que foi por causa do político.
-  - **Onde aparece (decisão do usuário em 2026-11-02):** saiu da página do político, porque o componente não se encaixava no app, embora os dados importem. Segue na Investigação, e repensar a forma dele está no [backlog](backlog.md).
-- **O que cada político está fazendo e o peso disso:**
-  - **O que entra:** projetos apresentados, votos, discursos e cargos, todos com o texto oficial (a ementa, sem resumo opinativo).
-  - **Como se calcula o peso:** a repercussão (volume nas redes e na imprensa) somada ao impacto social (alcance da medida, tipo de proposição, tema).
-  - **Regra única:** a mesma regra, pública e explicada no app, vale para todos os políticos e temas.
-  - **Exemplo do usuário:** um projeto de lei sobre o uso de banheiros por mulheres trans pesa pela repercussão e pelo impacto.
-  - **Neutralidade:** o peso ordena e destaca, nunca qualifica (nada de "polêmico", "bom" ou "ruim").
-- **Fontes de repercussão:**
-  - **Gratuitas e abertas:** volume na imprensa (GDELT), páginas da Wikipédia, Bluesky e YouTube, e o interesse de busca.
-  - **Pagas:** X, Instagram e TikTok não têm busca aberta gratuita. Entrar com uma delas é decisão do usuário, porque tem custo.
+- **Highlight of the moment at the top of the Feed, always present:** the subject, the money figure or the data of greatest weight right now. It does not have to be from today: "moment" depends on the weight and on how much the subject is talked about. One example is the rise in the price of gasoline with the historical series. When there is nothing new, the one of greatest recent weight stays, and the section never disappears.
+- **Prices and consumer goods with a historical base:**
+  - **Sources:** gasoline, diesel, ethanol and LPG from the ANP, and the basket and the IPCA items from the IBGE (SIDRA), by state and for Brazil.
+  - **On screen:** always with the long series.
+- **Before and during the term, for everyone:**
+  - **Comparison:** for each politician, the same indicator in the period before taking office and during the term, in their jurisdiction (Brazil for president and vice president; the state for governor, senator and deputies; the municipality for mayor and city councilors, when there is data), with the date of taking office marked on the chart.
+  - **No causality:** the text says what changed, not that it was because of the politician.
+  - **Where it appears (user's decision on 2026-11-02):** it left the politician's page, because the component did not fit the app, even though the data matters. It stays in the Investigação, and rethinking its form is in the [backlog](backlog.md).
+- **What each politician is doing and the weight of it:**
+  - **What goes in:** bills introduced, votes, speeches and offices, all with the official text (the summary, with no opinionated abstract).
+  - **How the weight is calculated:** the repercussion (volume on social networks and in the press) added to the social impact (reach of the measure, type of bill, theme).
+  - **Single rule:** the same rule, public and explained in the app, applies to all politicians and themes.
+  - **User's example:** a bill about the use of restrooms by trans women weighs through repercussion and impact.
+  - **Neutrality:** the weight orders and highlights, never qualifies (no "controversial", "good" or "bad").
+- **Repercussion sources:**
+  - **Free and open:** press volume (GDELT), Wikipedia pages, Bluesky and YouTube, and search interest.
+  - **Paid:** X, Instagram and TikTok have no free open search. Adding one of them is the user's decision, because it has a cost.
 
-## Credibilidade: só fatos (pedido do usuário em 2026-10-26)
+## Credibility: facts only (user's request on 2026-10-26)
 
-- **Só fatos:** o app mostra números oficiais e textos oficiais como vieram. Nada de opinião, adjetivo de valor ou causa atribuída.
-- **Quando houver estimativa, dizer o motivo:** tudo que não é número oficial (peso das ações, repercussão, explicação gerada) mostra ao lado, em uma linha, por que é estimado e o que ficou sem medir. Exemplo: "Repercussão medida só pela Wikipédia; notícias indisponíveis nesta carga".
-- **Sinal ausente não conta como zero:** se uma fonte de repercussão falhar, a fórmula usa só os sinais medidos e avisa quais faltaram.
-- **Compartilhar é o motor:** dados bem trabalhados e bem interpretados, em cards bonitos, fazem as pessoas compartilharem. O social e o design são o que atrai.
+- **Facts only:** the app shows official numbers and official texts as they came. No opinion, value adjective or attributed cause.
+- **When there is an estimate, say why:** everything that is not an official number (weight of actions, repercussion, generated explanation) shows next to it, in one line, why it is estimated and what was left unmeasured. Example: "Repercussão medida só pela Wikipédia; notícias indisponíveis nesta carga".
+- **A missing signal does not count as zero:** if a repercussion source fails, the formula uses only the measured signals and warns which ones were missing.
+- **Sharing is the engine:** well-worked, well-interpreted data, in beautiful cards, makes people share. The social side and the design are what attract.
 
-## Classificar os números (decisão do usuário em 2026-10-26)
+## Classifying the numbers (user's decision on 2026-10-26)
 
-- **Por que classificar:** para quem lê, um número solto não diz nada. Cada indicador ganha uma classificação com regra pública, explicada no "Como medimos", e o número continua ao lado.
-- **Desempenho comparado aos colegas do mesmo cargo e casa:**
-  - **Com direção clara para o cidadão:**
-    - **Presença:** mais alta é melhor.
-    - **Gasto da cota:** mais baixo é melhor.
-    - **Rótulos e cores:** "Melhor que a média" em verde, "Na média" em cinza, "Pior que a média" em vermelho.
-    - **Faixas:** pelo quartil da casa.
-  - **Sem direção clara (propostas, discursos):** só a posição, como "Mais ativo que a média", "Na média" ou "Menos ativo que a média", sem cor de bom ou ruim. Mais projetos não quer dizer projetos melhores.
-- **Peso das ações:**
-  - **Faixas:** "Alta relevância" (70 ou mais), "Média relevância" (de 40 a 69) e "Baixa relevância" (menos de 40).
-  - **O número:** fica no detalhe.
-- **Conteúdo:** projetos e votos nunca são chamados de bons ou ruins. Isso é opinião, e a regra de credibilidade continua valendo.
+- **Why classify:** for the reader, a loose number says nothing. Each indicator gets a classification with a public rule, explained in "Como medimos", and the number stays next to it.
+- **Performance compared with colleagues of the same office and house:**
+  - **With a clear direction for the citizen:**
+    - **Attendance:** higher is better.
+    - **Allowance spending:** lower is better.
+    - **Labels and colors:** "Melhor que a média" in green, "Na média" in gray, "Pior que a média" in red.
+    - **Bands:** by the house's quartile.
+  - **Without a clear direction (proposals, speeches):** only the position, such as "Mais ativo que a média", "Na média" or "Menos ativo que a média", with no good-or-bad color. More bills does not mean better bills.
+- **Weight of actions:**
+  - **Bands:** "Alta relevância" (70 or more), "Média relevância" (from 40 to 69) and "Baixa relevância" (less than 40).
+  - **The number:** stays in the detail.
+- **Content:** bills and votes are never called good or bad. That is opinion, and the credibility rule still applies.
 
-## Apple Design Award: onde competimos
+## Apple Design Award: where we compete
 
-| Categoria | O que o Fiscal leva |
+| Category | What Fiscal brings |
 |---|---|
-| Social Impact | Fiscalização para todos os públicos, com os mesmos fatos para todo mundo e dados oficiais sem viés |
-| Visuals and Graphics | Coleções de artistas brasileiros dos dois lados, com crédito, e cards compartilháveis com dado e arte |
-| Interaction | Live Activity da apuração e de votações, App Intents ("Siri, como meu deputado votou hoje?"), widgets interativos e Spotlight |
-| Inclusivity | VoiceOver nos gráficos (Audio Graphs), Dynamic Type até os tamanhos de acessibilidade, linguagem simples, leitura em voz alta e Reduzir movimento |
-| Innovation | Resumo de projetos com o Foundation Models, no aparelho e sem enviar nada, sempre ao lado do texto oficial; apoio privado no aparelho |
+| Social Impact | Oversight for all publics, with the same facts for everyone and official data without bias |
+| Visuals and Graphics | Collections by Brazilian artists from both sides, with credit, and shareable cards with data and art |
+| Interaction | Live Activity for the count and for votes, App Intents ("Siri, como meu deputado votou hoje?"), interactive widgets and Spotlight |
+| Inclusivity | VoiceOver on the charts (Audio Graphs), Dynamic Type up to the accessibility sizes, plain language, read aloud and Reduce Motion |
+| Innovation | Bill summaries with Foundation Models, on the device and sending nothing, always next to the official text; private support on the device |
 
-## Arquitetura
+## Architecture
 
-- **App:** SwiftUI e o pacote `FiscalKit`, com um target por aba (`FeatureFeed`, `FeatureRegion`, `FeatureVotes`, `FeatureMoney`, `FeatureSearch`), mais `FeatureSupport` (a página "Meu apoio") e `FeatureLiveResults`.
-- **Servidor** (`server/`, Go, na VPS):
-  - carga diária dos arquivos oficiais da Câmara, do Senado e do TSE;
-  - a API `/api/v1` mapeada na pesquisa;
-  - o push das Live Activities.
-  - Nenhum dado da pessoa: só tokens de push anônimos.
-- **Dados no aparelho:** SwiftData com o apoio, quem a pessoa segue e o cache das últimas respostas. O CloudKit privado é opcional.
+- **App:** SwiftUI and the `FiscalKit` package, with one target per tab (`FeatureFeed`, `FeatureRegion`, `FeatureVotes`, `FeatureMoney`, `FeatureSearch`), plus `FeatureSupport` (the "Meu apoio" page) and `FeatureLiveResults`.
+- **Server** (`server/`, Go, on the VPS):
+  - daily load of the official files from the Câmara, the Senado and the TSE;
+  - the `/api/v1` API mapped in the research;
+  - the push for the Live Activities.
+  - No data about the person: only anonymous push tokens.
+- **Data on the device:** SwiftData with the support, whom the person follows and the cache of the latest responses. Private CloudKit is optional.
 
-## Riscos
+## Risks
 
-| Risco | Como tratar |
+| Risk | How to handle |
 |---|---|
-| Parecer de um lado | O app é igual para todo mundo: mesmo fato, mesma ordem, sem adjetivo |
-| Lei eleitoral em ano de eleição | Sem pesquisa, sem projeção, sem enquete e sem recomendação de voto; no 2º turno, candidatos em ordem de voto ou alfabética |
-| LGPD (opinião política) | O apoio é opcional, fica só no aparelho e pode ser apagado a qualquer momento |
-| Revisão da App Store | Fonte em cada tela, sem se apresentar como app do governo, sem brasão |
-| Fontes instáveis | Carga que para e avisa em vez de gravar dado errado; "—" e a data da última carga |
-| Retrato desenhado ser lido como deboche ou propaganda | Mesmo esqueleto, expressões e ritmo para todos, sem expressão ligada a dado, marca "Ilustração do Fiscal" e nome sempre visível; retrato fora dos cards perto da votação |
-| Resumo por IA errar | Gerado só a partir do texto oficial, marcado como resumo do aparelho, com o original ao lado; desligável |
+| Looking like one side | The app is the same for everyone: same fact, same order, no adjective |
+| Electoral law in an election year | No poll, no projection, no survey and no voting recommendation; in the 2nd round, candidates in order of votes or alphabetical |
+| LGPD (political opinion) | The support is optional, stays only on the device and can be deleted at any time |
+| App Store review | Source on each screen, not presenting itself as a government app, no coat of arms |
+| Unstable sources | A load that stops and warns instead of writing wrong data; "—" and the date of the last load |
+| A drawn portrait read as mockery or propaganda | Same skeleton, expressions and rhythm for everyone, no expression tied to data, "Ilustração do Fiscal" mark and name always visible; no portrait on cards near the vote |
+| AI summary being wrong | Generated only from the official text, marked as the device's summary, with the original alongside; can be turned off |

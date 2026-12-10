@@ -1,76 +1,76 @@
-# Admin do Fiscal
+# Fiscal Admin
 
-Painel em `https://fiscal.byescaleira.com/admin` para controlar o app sem publicar versão: flags remotas, política de versões e a ponte do Fiscal na Web. Receita completa na skill `byescaleira-sdd` (`admin-and-remote-config.md`); código e runbook em `admin/` e `admin/README.md`.
+Panel at `https://fiscal.byescaleira.com/admin` to control the app without shipping a version: remote flags, version policy and the Fiscal Web bridge. Full recipe in the `byescaleira-sdd` skill (`admin-and-remote-config.md`); code and runbook in `admin/` and `admin/README.md`.
 
-## Por que assim
+## Why this way
 
-- **Flags e versões ficam no CloudKit público** do container `iCloud.fiscal`. O app lê sem login na abertura (`CloudKitFlagSource`); a carga é da Apple. O admin só **escreve** nesses registros.
-- **A VPS só atende o que não tem outro jeito** (a ponte do Fiscal na Web). Sob carga, a primeira alavanca é o rollout da flag `web`, depois a pausa da ponte.
+- **Flags and versions live in the public CloudKit** of the `iCloud.fiscal` container. The app reads them without login at launch (`CloudKitFlagSource`); the load is Apple's. The admin only **writes** to those records.
+- **The VPS only serves what has no other way** (the Fiscal Web bridge). Under load, the first lever is the rollout of the `web` flag, then pausing the bridge.
 
-## Serviço
+## Service
 
-- Container `fiscal-admin` (Node 22, só `@simplewebauthn/server` com versão fixa e `package-lock.json`) em `127.0.0.1:3120`, `read_only`, usuário `node`, sem capabilities, atrás de `handle /admin*` no Caddy.
-- Pasta `/opt/fiscal-admin`; graváveis só `secrets/` (`cloudkit.pem`, `auth.json`) e `data/` (`audit.log`).
-- Fala com a ponte pela rede Docker `fiscal-control` em `http://fiscal-bridge:3111`, com `BRIDGE_ADMIN_TOKEN`. A ponte sobe antes, porque é ela que cria a rede.
-- `.env` (chmod 600): `BRIDGE_ADMIN_TOKEN`, `CLOUDKIT_KEY_ID_DEVELOPMENT` e `CLOUDKIT_KEY_ID_PRODUCTION` (uma chave server-to-server por ambiente, mesma chave pública). `CLOUDKIT_KEY_ID` vale para os dois quando os específicos estão vazios.
-- Testes: `cd admin && npm ci && npm test` (ponte real de `../bridge/server.mjs` e um CloudKit falso que confere a assinatura).
+- Container `fiscal-admin` (Node 22, only `@simplewebauthn/server` with a pinned version and `package-lock.json`) on `127.0.0.1:3120`, `read_only`, user `node`, no capabilities, behind `handle /admin*` in Caddy.
+- Folder `/opt/fiscal-admin`; only `secrets/` (`cloudkit.pem`, `auth.json`) and `data/` (`audit.log`) are writable.
+- Talks to the bridge over the Docker network `fiscal-control` at `http://fiscal-bridge:3111`, with `BRIDGE_ADMIN_TOKEN`. The bridge starts first, because it creates the network.
+- `.env` (chmod 600): `BRIDGE_ADMIN_TOKEN`, `CLOUDKIT_KEY_ID_DEVELOPMENT` and `CLOUDKIT_KEY_ID_PRODUCTION` (one server-to-server key per environment, same public key). `CLOUDKIT_KEY_ID` applies to both when the specific ones are empty.
+- Tests: `cd admin && npm ci && npm test` (real bridge from `../bridge/server.mjs` and a fake CloudKit that checks the signature).
 
-## Acesso
+## Access
 
-- **Primeiro acesso:** código de configuração de uso único no log (`docker compose logs fiscal-admin | grep "setup code"`), válido por 30 minutos. Em `/admin/setup` o usuário digita o código, cria a senha (14+ caracteres, scrypt) e registra a passkey (RP ID `fiscal.byescaleira.com`). Depois `/admin/setup` responde 404.
-- **Entrar:** senha **e** passkey. Cinco erros por IP em 15 minutos bloqueiam por 15 minutos.
-- **Sessão:** cookie `fiscal_admin` `HttpOnly; Secure; SameSite=Strict; Path=/admin`, 12 horas, em memória. Toda escrita confere `Origin`.
-- O Claude sobe o serviço e o Caddy; senha, passkey, chaves no Console e Deploy Schema Changes ficam com o usuário.
+- **First access:** one-time setup code in the log (`docker compose logs fiscal-admin | grep "setup code"`), valid for 30 minutes. At `/admin/setup` the user types the code, creates the password (14+ characters, scrypt) and registers the passkey (RP ID `fiscal.byescaleira.com`). After that `/admin/setup` answers 404.
+- **Sign in:** password **and** passkey. Five errors per IP in 15 minutes block for 15 minutes.
+- **Session:** cookie `fiscal_admin` `HttpOnly; Secure; SameSite=Strict; Path=/admin`, 12 hours, in memory. Every write checks `Origin`.
+- Claude brings up the service and Caddy; the password, passkey, keys in the Console and Deploy Schema Changes stay with the user.
 
-## Telas
+## Screens
 
-1. **Visão geral:** estado da ponte, sessões guardadas, leituras e escritas por minuto, `429` e `503` por minuto, memória, tempo no ar e o gráfico da última hora.
-2. **Flags:** o catálogo de `admin/src/flags.mjs` com o padrão do app e o valor remoto em Desenvolvimento e em Produção, interruptor, rollout de 0 a 100% e "voltar ao padrão".
-3. **Versões:** a política `AppRelease` por plataforma (`ios`, `macos`, `visionos`) em Desenvolvimento e em Produção: versão e build mínimas e recomendadas, recomendada ≥ mínima. "Remover política" apaga o registro e o app deixa de pedir atualização.
-4. **Ponte:** pausar e retomar, limite de sessões, leituras e escritas por minuto por IP, tamanho máximo do pacote e validade (até 24 h).
-5. **Registro:** as últimas ações do admin, sem dados de usuários.
+1. **Overview:** bridge state, stored sessions, reads and writes per minute, `429` and `503` per minute, memory, uptime and the last-hour chart.
+2. **Flags:** the catalog from `admin/src/flags.mjs` with the app's default and the remote value in Development and in Production, switch, rollout from 0 to 100% and "voltar ao padrão".
+3. **Versions:** the `AppRelease` policy per platform (`ios`, `macos`, `visionos`) in Development and in Production: minimum and recommended version and build, recommended ≥ minimum. "Remover política" deletes the record and the app stops asking for an update.
+4. **Bridge:** pause and resume, limit of sessions, reads and writes per minute per IP, maximum package size and validity (up to 24 h).
+5. **Log:** the admin's latest actions, with no user data.
 
-## Catálogo de flags
+## Flag catalog
 
-`admin/src/flags.mjs` espelha o `enum FeatureFlag` (`FiscalKit/Sources/FeatureCore/Flags/FeatureFlag.swift`): mesmo nome, título em pt-BR e mesmo padrão. Flag nova no app entra no mesmo commit no admin; o admin recusa nomes que não conhece.
+`admin/src/flags.mjs` mirrors the `enum FeatureFlag` (`FiscalKit/Sources/FeatureCore/Flags/FeatureFlag.swift`): same name, title in pt-BR and same default. A new flag in the app goes in the same commit in the admin; the admin rejects names it does not know.
 
-| Flag | Título | Padrão |
+| Flag | Title | Default |
 | --- | --- | --- |
-| `guides` | Guias | ligada |
-| `partyIcons` | Ícones de partido | desligada |
-| `liveResults` | Apuração ao vivo | ligada |
-| `highlightAlerts` | Alertas do destaque | ligada |
-| `intelligence` | Explicações no aparelho | ligada |
+| `guides` | Guias | on |
+| `partyIcons` | Ícones de partido | off |
+| `liveResults` | Apuração ao vivo | on |
+| `highlightAlerts` | Alertas do destaque | on |
+| `intelligence` | Explicações no aparelho | on |
 
-## Esquema no CloudKit Console (banco Public)
+## Schema in the CloudKit Console (Public database)
 
-A chave server-to-server **não cria schema**. O usuário cria em **Development** e publica em **Production** com **Deploy Schema Changes** (irreversível).
+The server-to-server key **does not create a schema**. The user creates it in **Development** and publishes it to **Production** with **Deploy Schema Changes** (irreversible).
 
-**`FeatureFlag`** (um registro por flag, `recordName` = nome):
+**`FeatureFlag`** (one record per flag, `recordName` = name):
 
-| Campo | Tipo | Índice |
+| Field | Type | Index |
 | --- | --- | --- |
-| `recordName` | sistema | Queryable (o app consulta com `TRUEPREDICATE`) |
+| `recordName` | system | Queryable (the app queries with `TRUEPREDICATE`) |
 | `name` | String | Queryable |
 | `isOn` | Int64 | — |
 | `rollout` | Int64 | — |
 
-**`AppRelease`** (um registro por plataforma, `recordName` = `ios`, `macos` ou `visionos`):
+**`AppRelease`** (one record per platform, `recordName` = `ios`, `macos` or `visionos`):
 
-| Campo | Tipo | Índice |
+| Field | Type | Index |
 | --- | --- | --- |
-| `recordName` | sistema | Queryable |
+| `recordName` | system | Queryable |
 | `platform` | String | Queryable |
 | `minimumVersion` | String | — |
 | `minimumBuild` | Int64 | — |
 | `recommendedVersion` | String | — |
 | `recommendedBuild` | Int64 | — |
 
-- Permissões dos dois tipos: `World` e `Authenticated` só **Read**; quem grava é a chave do admin.
-- Sem registro no ambiente, vale o padrão do código (flags) ou nenhuma política (versões).
+- Permissions of both types: `World` and `Authenticated` only **Read**; the admin's key does the writing.
+- With no record in the environment, the code's default applies (flags) or no policy (versions).
 
-## Capacidade
+## Capacity
 
-- Pacote médio do resumo de 20 a 80 KB; com o limite padrão de 5.000 sessões, a ponte fica abaixo de ~400 MB (`mem_limit` 768 MB).
-- A página espera o QR com uma busca a cada 2 s (até 10 minutos) e depois a cada 30 s; o app só envia quando os dados mudam.
-- Sob carga: 1) baixar o rollout da flag `web` em Produção; 2) pausar a ponte; 3) só então mexer em limites ou máquina.
+- Average summary package of 20 to 80 KB; with the default limit of 5,000 sessions, the bridge stays under ~400 MB (`mem_limit` 768 MB).
+- The page waits for the QR with one request every 2 s (up to 10 minutes) and then every 30 s; the app only sends when the data changes.
+- Under load: 1) lower the rollout of the `web` flag in Production; 2) pause the bridge; 3) only then touch limits or the machine.

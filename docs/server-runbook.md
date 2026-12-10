@@ -1,16 +1,16 @@
-# Runbook do servidor
+# Server runbook
 
-As decisões estão no [ADR 0007](adr/0007-pages-cdn-phased-ingest.md) (Pages, layout `v2`, validação), no [ADR 0008](adr/0008-smart-sync.md) (cadência por fonte, detecção de mudança, reconstrução incremental e orçamento de deploys) e no [ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md) (o app só lê a CDN, e a VPS só a alimenta); os detalhes de cada processo, em [server/README.md](../server/README.md).
+The decisions are in [ADR 0007](adr/0007-pages-cdn-phased-ingest.md) (Pages, layout `v2`, validation), [ADR 0008](adr/0008-smart-sync.md) (cadence per source, change detection, incremental rebuild and deploy budget) and [ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md) (the app only reads the CDN, and the VPS only feeds it); the details of each process are in [server/README.md](../server/README.md).
 
-Resumo:
+Summary:
 
-- **Leitura pública.** Vai toda para o Cloudflare Pages (`fiscal-dados`, em `https://dados.fiscal.byescaleira.com/v2/…`), no plano gratuito.
-- **A VPS atual só alimenta a CDN.** Nela ficam:
-  - a sincronização por cadência (um tique a cada 5 min que roda só o que está devido e sai);
-  - o poller da apuração, que lê o TSE e grava `races.json`;
-  - a publicação no Pages.
-- **O app não chama a VPS.** Não há push, App Attest, registro de token nem rota pública `/api/v1`. No código, isso vale desde `ba5e576` (FSC-020); na VPS, vale depois do deploy desse servidor, que ainda não aconteceu e vai junto com a correção dos gastos, com o ok do usuário. Até lá, a VPS ainda roda a versão anterior, com APNs, App Attest e as rotas.
-- **Nada aqui roda sozinho.** Deploy, escrita na VPS e deploy real no Pages só com o ok do usuário, pedido a cada vez.
+- **Public reading.** All of it goes through Cloudflare Pages (`fiscal-dados`, at `https://dados.fiscal.byescaleira.com/v2/…`), on the free plan.
+- **The current VPS only feeds the CDN.** It holds:
+  - the cadence sync (a tick every 5 min that runs only what is due and exits);
+  - the vote-count poller, which reads the TSE and writes `races.json`;
+  - the publishing to Pages.
+- **The app does not call the VPS.** There is no push, App Attest, token registration or public `/api/v1` route. In the code this has held since `ba5e576` (FSC-020); on the VPS it holds after that server is deployed, which has not happened yet and will go together with the spending fix, with the user's ok. Until then, the VPS still runs the previous version, with APNs, App Attest and the routes.
+- **Nothing here runs by itself.** Deploy, writes on the VPS and a real deploy to Pages only with the user's ok, asked each time.
 
 ```text
 fiscal-sync.timer (5 min) ─▶ fiscal-ingest -sync: catálogo ─▶ sonda ─▶ só a fonte que mudou
@@ -20,33 +20,33 @@ fiscal-sync.timer (5 min) ─▶ fiscal-ingest -sync: catálogo ─▶ sonda ─
 fiscal-api (só o TSE; saúde em 127.0.0.1) ─▶ public/v1/races*.json ─┘
 ```
 
-## 1. O que o usuário faz na Cloudflare (uma vez)
+## 1. What the user does on Cloudflare (once)
 
-O projeto `fiscal-dados` e o domínio `dados.fiscal.byescaleira.com` já existem. O DNS de `byescaleira.com` continua na Vercel, com o CNAME `dados.fiscal` apontando para `fiscal-dados.pages.dev`.
+The `fiscal-dados` project and the `dados.fiscal.byescaleira.com` domain already exist. The DNS of `byescaleira.com` stays on Vercel, with the `dados.fiscal` CNAME pointing to `fiscal-dados.pages.dev`.
 
-1. **Conferir o domínio.** Em Workers & Pages › `fiscal-dados` › Custom domains, `dados.fiscal.byescaleira.com` precisa aparecer como **Active**. Se aparecer como pendente, confira na Vercel o CNAME `dados.fiscal` → `fiscal-dados.pages.dev`, sem proxy nem redirecionamento.
-2. **Guardar o Account ID.** Fica em Workers & Pages › painel da direita, "Account ID": são 32 caracteres hexadecimais.
-3. **Criar o token da API.** Em My Profile › API Tokens › Create Token › Custom token:
-   - **Nome:** `fiscal-pages-deploy`.
-   - **Permissão:** Account · **Cloudflare Pages** · **Edit**. A Cloudflare não restringe essa permissão a um projeto: ela vale para os projetos Pages da conta.
-   - **Account Resources:** Include · só a sua conta.
-   - **Client IP Address Filtering:** Allow · `179.198.114.91` e `2a02:4780:6e:6fea::/64` (só a VPS usa o token). A VPS sai para a internet pelo IPv6; só com o IPv4 a API do Pages responde `Authentication error` (10000), embora `/user/tokens/verify` diga que o token está ativo.
-   - **TTL:** sem data, ou um ano com lembrete.
-   - **O token aparece uma vez só.** Não cole no chat nem no repositório.
-4. **Painel do projeto Pages:**
-   - **Settings › Builds:** sem integração Git (o projeto é só de Direct Upload).
-   - **Settings › Functions:** sem nada. O Fiscal não usa Functions, então nada é cobrado por requisição.
-5. **Proteção no plano grátis.** Os arquivos estáticos do Pages não têm limite de requisições e já passam pela proteção contra DDoS da Cloudflare. Regras de WAF e de rate limit exigem a zona do domínio na Cloudflare, o que não é o caso. Depois do deploy do servidor novo, a VPS não recebe nada do app.
+1. **Check the domain.** In Workers & Pages › `fiscal-dados` › Custom domains, `dados.fiscal.byescaleira.com` must show as **Active**. If it shows as pending, check on Vercel the CNAME `dados.fiscal` → `fiscal-dados.pages.dev`, with no proxy or redirect.
+2. **Save the Account ID.** It is in Workers & Pages › the right-hand panel, "Account ID": 32 hexadecimal characters.
+3. **Create the API token.** In My Profile › API Tokens › Create Token › Custom token:
+   - **Name:** `fiscal-pages-deploy`.
+   - **Permission:** Account · **Cloudflare Pages** · **Edit**. Cloudflare does not restrict this permission to one project: it applies to the account's Pages projects.
+   - **Account Resources:** Include · only your account.
+   - **Client IP Address Filtering:** Allow · `179.198.114.91` and `2a02:4780:6e:6fea::/64` (only the VPS uses the token). The VPS reaches the internet over IPv6; with IPv4 only, the Pages API answers `Authentication error` (10000), even though `/user/tokens/verify` says the token is active.
+   - **TTL:** no date, or one year with a reminder.
+   - **The token is shown only once.** Do not paste it in the chat or in the repository.
+4. **Pages project panel:**
+   - **Settings › Builds:** no Git integration (the project is Direct Upload only).
+   - **Settings › Functions:** nothing. Fiscal does not use Functions, so nothing is billed per request.
+5. **Protection on the free plan.** Pages static files have no request limit and already go through Cloudflare's DDoS protection. WAF and rate limit rules need the domain's zone on Cloudflare, which is not the case. After the new server is deployed, the VPS receives nothing from the app.
 
-## 2. O que o usuário faz na VPS (uma vez, com o ok dele)
+## 2. What the user does on the VPS (once, with their ok)
 
-Guardar o token sem passar pelo chat. O jeito que funcionou: deixar o comando abaixo digitado no terminal do Mac, clicar no botão de copiar do token na Cloudflare e só então apertar Enter (copiar o próprio comando troca o conteúdo da área de transferência):
+Store the token without going through the chat. The way that worked: leave the command below typed in the Mac's terminal, click the token's copy button on Cloudflare and only then press Enter (copying the command itself replaces the clipboard content):
 
 ```sh
 pbpaste | tr -d ' \r\n' | ssh root@179.198.114.91 'cat > /opt/fiscal-api/secrets/cloudflare-pages-token && chmod 600 /opt/fiscal-api/secrets/cloudflare-pages-token && wc -c < /opt/fiscal-api/secrets/cloudflare-pages-token'
 ```
 
-Alternativa dentro da VPS (o `read -rs` pode não receber colagem em alguns terminais):
+Alternative inside the VPS (`read -rs` may not receive a paste in some terminals):
 
 ```sh
 ssh root@179.198.114.91
@@ -57,7 +57,7 @@ echo "CLOUDFLARE_ACCOUNT_ID=<o Account ID>" >> .env && chmod 600 .env
 mkdir -p pages-data && chown 1000:1000 pages-data && chmod 700 pages-data
 ```
 
-Chave do pseudônimo do CPF (`secrets/pseudonym-key`). O `fiscal-ingest` guarda o CPF só como HMAC-SHA256 com essa chave e **não sobe sem ela** (o `-config-check` falha com `PSEUDONYM_KEY_FILE: ... (create it once with openssl rand -hex 32 ...)` e o `compose run` recusa a montagem). Crie antes do primeiro deploy da imagem nova, uma vez só:
+CPF pseudonym key (`secrets/pseudonym-key`). `fiscal-ingest` stores the CPF only as an HMAC-SHA256 with this key and **does not start without it** (`-config-check` fails with `PSEUDONYM_KEY_FILE: ... (create it once with openssl rand -hex 32 ...)` and `compose run` refuses the mount). Create it before the first deploy of the new image, once only:
 
 ```sh
 ssh root@179.198.114.91
@@ -67,22 +67,22 @@ openssl rand -hex 32 > secrets/pseudonym-key
 wc -c < secrets/pseudonym-key   # 65 (64 caracteres hexadecimais e a quebra de linha)
 ```
 
-- **Guarde uma cópia** no gerenciador de senhas (`ssh root@179.198.114.91 cat /opt/fiscal-api/secrets/pseudonym-key | pbcopy`). Não cole no chat nem no repositório.
-- **Não troque nem perca a chave.** Ela é só interna: os slugs públicos ficam em `ingest-data/slugs.json`, que liga cada slug às chaves internas da pessoa. Com outra chave, o CPF das fontes deixa de bater com o que está no banco e no arquivo de slugs, e quem só tem CPF (governadores, deputados estaduais) ganharia slug novo.
-- **Migração automática.** Na primeira carga com a chave, cada CPF lido em claro (Câmara, Senado, TSE) também calcula o pseudônimo antigo, sem segredo, e o `slugs.json` troca o antigo pelo novo com o mesmo slug. Quem ainda não foi lido em claro fica com o antigo até a próxima fase `tse` (domingo). O banco e os backups antigos ainda guardam o pseudônimo antigo nas linhas históricas.
-- **Atualização ao vivo.** O snapshot da carga passou para a versão 2: depois do deploy, o `fiscal-live` pula ("no full load yet") até a primeira fase terminar.
+- **Keep a copy** in the password manager (`ssh root@179.198.114.91 cat /opt/fiscal-api/secrets/pseudonym-key | pbcopy`). Do not paste it in the chat or in the repository.
+- **Do not change or lose the key.** It is internal only: the public slugs stay in `ingest-data/slugs.json`, which links each slug to the person's internal keys. With another key, the CPF from the sources stops matching what is in the database and in the slugs file, and people who only have a CPF (governors, state deputies) would get a new slug.
+- **Automatic migration.** On the first load with the key, each CPF read in clear text (Câmara, Senado, TSE) also computes the old pseudonym, which has no secret, and `slugs.json` swaps the old one for the new one with the same slug. People not yet read in clear text keep the old one until the next `tse` phase (Sunday). The database and the old backups still hold the old pseudonym in the historical rows.
+- **Live update.** The load snapshot moved to version 2: after the deploy, `fiscal-live` skips ("no full load yet") until the first phase finishes.
 
-Opcionais:
+Optional:
 
-| Variável | Padrão | Para quê |
+| Variable | Default | What for |
 | --- | --- | --- |
-| `INGEST_MEM_LIMIT` / `INGEST_GOMEMLIMIT` | `1200m` / `900MiB` | Teto da fase; suba os dois juntos se o job for morto por memória. Na VPS atual (4 vCPU e 16 GB) ficou `8192m` / `7GiB`, com `INGEST_CPUS=3`, `INGEST_WORKERS=8` e `INGEST_REQUEST_GAP=150ms` (26/10, o usuário liberou os limites depois do upgrade). Com 1,2 GB e com 2 GB a montagem completa do site foi morta (137) |
-| `INGEST_MAX_LOAD` / `INGEST_MIN_AVAILABLE_MB` | `2` / `1536` | Guarda de carga: acima do load ou abaixo da memória livre, a fase espera e pula. Na VPS atual (4 vCPU e 16 GB desde 26/10) ficou `INGEST_MAX_LOAD=6` |
-| `PAGES_DATA_INTERVAL` | `1h` | Intervalo mínimo entre deploys de releases quentes (`hot`, `destaques`) |
-| `PAGES_MAX_DEPLOYS_PER_DAY` | `400` | Teto diário de deploys |
-| `PAGES_MAX_DEPLOYS_PER_MONTH` | `450` | Teto mensal de deploys; as releases de rotina se espalham pelo que resta do mês (seção 6) |
+| `INGEST_MEM_LIMIT` / `INGEST_GOMEMLIMIT` | `1200m` / `900MiB` | Phase ceiling; raise both together if the job is killed for memory. On the current VPS (4 vCPU and 16 GB) it ended up at `8192m` / `7GiB`, with `INGEST_CPUS=3`, `INGEST_WORKERS=8` and `INGEST_REQUEST_GAP=150ms` (10-26, the user lifted the limits after the upgrade). With 1.2 GB and with 2 GB the full site build was killed (137) |
+| `INGEST_MAX_LOAD` / `INGEST_MIN_AVAILABLE_MB` | `2` / `1536` | Load guard: above the load or below the free memory, the phase waits and skips. On the current VPS (4 vCPU and 16 GB since 10-26) it ended up at `INGEST_MAX_LOAD=6` |
+| `PAGES_DATA_INTERVAL` | `1h` | Minimum interval between deploys of hot releases (`hot`, `destaques`) |
+| `PAGES_MAX_DEPLOYS_PER_DAY` | `400` | Daily deploy ceiling |
+| `PAGES_MAX_DEPLOYS_PER_MONTH` | `450` | Monthly deploy ceiling; routine releases are spread over what is left of the month (section 6) |
 
-## 3. Deploy das imagens (com o ok do usuário a cada vez)
+## 3. Deploying the images (with the user's ok each time)
 
 ```sh
 scripts/server-deploy.sh                      # só imprime o plano
@@ -90,21 +90,21 @@ scripts/server-deploy.sh --apply              # api, ingest, pages e units
 scripts/server-deploy.sh --apply --only api   # só a API, com volta automática
 ```
 
-O que o script faz:
+What the script does:
 
-1. **Compila no Mac** (`GOOS=linux GOARCH=amd64`) os três binários.
-2. **Envia** binários, Dockerfiles, `compose.yaml` e units para `/opt/fiscal-api/builds/<sha>`. Não toca em `.env`, `secrets/`, `data/`, `ingest-data/` nem `public/`.
-3. **Monta as imagens na VPS** com `nice -n 19 ionice -c3`. Só há `COPY`, sem compilação. A imagem `fiscal-pages` instala o `wrangler@4.149.0` na primeira vez.
-4. **Promove `:current`**, guardando a anterior em `:previous` só quando o sha muda. Cada imagem leva o rótulo `fiscal.sha`; rodar de novo o mesmo sha (o `server/deploy/promote-image.sh` confere) não apaga o alvo do rollback. A API troca com `docker compose up -d --no-deps fiscal-api`. Se não ficar `healthy` em 90 s, o script volta sozinho para `:previous`.
+1. **Builds on the Mac** (`GOOS=linux GOARCH=amd64`) the three binaries.
+2. **Sends** binaries, Dockerfiles, `compose.yaml` and units to `/opt/fiscal-api/builds/<sha>`. It does not touch `.env`, `secrets/`, `data/`, `ingest-data/` or `public/`.
+3. **Builds the images on the VPS** with `nice -n 19 ionice -c3`. There are only `COPY` steps, no compilation. The `fiscal-pages` image installs `wrangler@4.149.0` the first time.
+4. **Promotes `:current`**, keeping the previous one as `:previous` only when the sha changes. Each image carries the `fiscal.sha` label; running the same sha again (`server/deploy/promote-image.sh` checks it) does not erase the rollback target. The API is swapped with `docker compose up -d --no-deps fiscal-api`. If it does not become `healthy` in 90 s, the script rolls back to `:previous` by itself.
 5. **Units.**
-   - Instala as units, remove o container antigo de longa duração `fiscal-ingest`, desliga e apaga os timers antigos (`fiscal-phase-*.timer`, `fiscal-live.*`) e liga o `fiscal-sync.timer`.
-   - O `fiscal-pages.timer` fica **desligado**.
+   - Installs the units, removes the old long-running `fiscal-ingest` container, turns off and deletes the old timers (`fiscal-phase-*.timer`, `fiscal-live.*`) and turns on `fiscal-sync.timer`.
+   - `fiscal-pages.timer` stays **off**.
 
-Para voltar uma imagem à mão, rode `docker tag fiscal-<api|ingest|pages>:previous fiscal-<…>:current`. No caso da API, rode também `docker compose up -d --no-deps fiscal-api`.
+To roll an image back by hand, run `docker tag fiscal-<api|ingest|pages>:previous fiscal-<…>:current`. For the API, also run `docker compose up -d --no-deps fiscal-api`.
 
-O app não lê nem escreve na VPS, então a troca da API não afeta quem usa. Uma leitura do TSE perdida durante a troca volta no próximo `POLL_INTERVAL`.
+The app neither reads from nor writes to the VPS, so swapping the API does not affect anyone using it. A TSE read lost during the swap comes back at the next `POLL_INTERVAL`.
 
-## 4. Primeiro deploy de dados (o coordenador faz)
+## 4. First data deploy (the coordinator does it)
 
 ```sh
 cd /opt/fiscal-api
@@ -115,147 +115,147 @@ docker compose --profile jobs run --rm --no-deps -T fiscal-pages
 curl -sI https://dados.fiscal.byescaleira.com/v2/release.json
 ```
 
-Cada comando:
+Each command:
 
-1. **`-job memoria`** reconstrói o site a partir do banco atual, sem ler fonte nenhuma, valida e compara com o caminho incremental.
-2. **`-site status`** mostra a release pronta, o número de arquivos (meta ≤ 15.000; falha acima de 18.000) e as pessoas.
-3. **`fiscal-pages -dry-run`** monta a pasta do deploy e diz quantos arquivos iriam, sem enviar.
-4. **`fiscal-pages`** faz o deploy real.
-5. **O `curl`** confere o resultado: `v2/release.json` responde com `"layout":"v2"`. O app lê a pasta `v2` direto, sem consultar o `release.json`; o pacote offline usa o `release` dele para saber se algo mudou.
+1. **`-job memoria`** rebuilds the site from the current database, reading no source, validates it and compares it with the incremental path.
+2. **`-site status`** shows the ready release, the number of files (target ≤ 15,000; fails above 18,000) and the people.
+3. **`fiscal-pages -dry-run`** assembles the deploy folder and says how many files would go, without sending.
+4. **`fiscal-pages`** does the real deploy.
+5. **The `curl`** checks the result: `v2/release.json` answers with `"layout":"v2"`. The app reads the `v2` folder directly, without consulting `release.json`; the offline package uses its own `release` to know whether anything changed.
 
-## 5. Cadência por fonte
+## 5. Cadence per source
 
-A sincronização segue o catálogo versionado em `server/internal/ingest/cadence.go` ([ADR 0008](adr/0008-smart-sync.md)). O `fiscal-sync.timer` dispara `fiscal-ingest -sync` a cada 5 min, e o catálogo decide o que roda. Cada trabalho só reconstrói a sua parte, e o resto vem da release anterior por link físico.
+The sync follows the versioned catalog in `server/internal/ingest/cadence.go` ([ADR 0008](adr/0008-smart-sync.md)). `fiscal-sync.timer` fires `fiscal-ingest -sync` every 5 min, and the catalog decides what runs. Each job only rebuilds its own part, and the rest comes from the previous release by hard link.
 
-Horários em Brasília.
+Times are Brasília time.
 
-| Trabalho | O que lê | Quando | Sonda antes de baixar | Por quê |
+| Job | What it reads | When | Probe before downloading | Why |
 | --- | --- | --- | --- | --- |
-| `hot` | pauta e votações de hoje (Câmara e Senado) | a cada 5 min, seg–sex das 9h à 0h; senão de hora em hora | a própria leitura: impressão digital da pauta e das votações | O Plenário pauta e vota em dias úteis; fora disso a pauta quase não muda |
-| `destaques` | perfis, votos por pessoa, fatos, destaques e peso (do snapshot) | no máximo a cada 20 min, só com votação nova | — | Acompanha a sessão sem refazer perfis a cada 5 min |
-| `checagens` | Projeto Comprova | a cada 45 min, das 7h à 0h | a última publicação alterada (1 consulta) | Poucas checagens por dia, em horário comercial |
-| `senado` | senadores, votos, propostas, discursos e CEAPS | todo dia 01:10 | nenhuma (API sem validador) | Presença, cota e discursos mudam no máximo uma vez por dia |
-| `assembleias` | SAPL de AC, AM, PB, PI e RO | todo dia 02:00 | nenhuma | Matérias entram em dias úteis |
-| `anp` | preços médios de combustíveis | segunda 03:20 | `HEAD` das 4 planilhas | Série mensal, sem data fixa |
-| `sidra` | IPCA e rendimento | todo dia 03:30 | o último período da tabela 1737 | O IPCA sai uma vez por mês, perto do dia 10, no calendário do IBGE |
-| `receita` | arrecadação por estado | segunda 03:40 | `HEAD`; sem validador, o hash do CSV | Publicada uma vez por mês, sem dia fixo |
-| `camara` | deputados, votos, presença, propostas, discursos e CEAP | todo dia 05:00 | nenhuma: a Câmara regera os arquivos anuais toda noite e o `Last-Modified` muda sem conteúdo novo | Leitura diária depois da regeração (0h–4h) |
-| `tse` | candidaturas, bens, votos e contas das eleições gerais | domingo 00:20 | `HEAD` dos ZIPs (`ETag` e tamanho) | Só muda quando o TSE republica |
-| `cidades` | municípios do IBGE, prefeitos, vices e vereadores | sábado 00:20 | `HEAD` dos ZIPs de 2024 e hash da lista do IBGE | Só reconstrói os ~75 mil arquivos de cidades quando a fonte muda |
-| `historia` | Memória (eleições de 1989 a 2022 e indicadores) | dia 1º, 03:50 | `HEAD` dos ZIPs e versão do conteúdo curado | Resultados fechados; o conteúdo muda com o deploy |
-| `repercussao` | contagens do GDELT e da Wikipédia | a cada 3 h | nenhuma | Janelas de 30 dias valendo 72 h; o GDELT recusa rajadas (429), então cada leitura mede no máximo 15 min, espera 20, 45 e 90 s entre recusas e para depois de duas consultas recusadas seguidas |
-| `memoria` | nada: reconstrução completa do banco e verificação | quarta 00:20 | — | Compara o incremental com o completo; divergência vira alerta |
-| `apuracao` | TSE ao vivo (poller do `fiscal-api`, 20 s) | só em dia de eleição | — | `fiscal-pages.timer` ligado à mão (seção 6) |
+| `hot` | today's agenda and votes (Câmara and Senado) | every 5 min, Mon–Fri from 9h to 0h; otherwise hourly | the read itself: fingerprint of the agenda and the votes | The floor sets its agenda and votes on weekdays; outside that the agenda barely changes |
+| `destaques` | profiles, votes per person, facts, highlights and weight (from the snapshot) | at most every 20 min, only with a new vote | — | Follows the session without rebuilding profiles every 5 min |
+| `checagens` | Projeto Comprova | every 45 min, from 7h to 0h | the last changed publication (1 query) | Few fact-checks per day, in business hours |
+| `senado` | senators, votes, bills, speeches and CEAPS | every day 01:10 | none (API with no validator) | Attendance, allowance and speeches change at most once a day |
+| `assembleias` | SAPL of AC, AM, PB, PI and RO | every day 02:00 | none | Bills come in on weekdays |
+| `anp` | average fuel prices | Monday 03:20 | `HEAD` of the 4 spreadsheets | Monthly series, no fixed date |
+| `sidra` | IPCA and income | every day 03:30 | the last period of table 1737 | The IPCA comes out once a month, around the 10th, on the IBGE calendar |
+| `receita` | revenue collection by state | Monday 03:40 | `HEAD`; with no validator, the CSV hash | Published once a month, no fixed day |
+| `camara` | deputies, votes, attendance, bills, speeches and CEAP | every day 05:00 | none: the Câmara regenerates the yearly files every night and `Last-Modified` changes with no new content | Daily read after the regeneration (0h–4h) |
+| `tse` | candidacies, assets, votes and accounts of the general elections | Sunday 00:20 | `HEAD` of the ZIPs (`ETag` and size) | Only changes when the TSE republishes |
+| `cidades` | IBGE municipalities, mayors, vice mayors and councillors | Saturday 00:20 | `HEAD` of the 2024 ZIPs and hash of the IBGE list | Only rebuilds the ~75 thousand city files when the source changes |
+| `historia` | Memória (elections from 1989 to 2022 and indicators) | 1st of the month, 03:50 | `HEAD` of the ZIPs and version of the curated content | Closed results; the content changes with the deploy |
+| `repercussao` | GDELT and Wikipedia counts | every 3 h | none | 30-day windows worth 72 h; GDELT refuses bursts (429), so each read measures at most 15 min, waits 20, 45 and 90 s between refusals and stops after two refused queries in a row |
+| `memoria` | nothing: full rebuild from the database and verification | Wednesday 00:20 | — | Compares the incremental with the full one; a divergence becomes an alert |
+| `apuracao` | live TSE (`fiscal-api` poller, 20 s) | only on election day | — | `fiscal-pages.timer` turned on by hand (section 6) |
 
-Regras:
+Rules:
 
-- **Sonda sem mudança.** A fonte não é lida e nada é reconstruído. Cada trabalho com sonda tem uma idade máxima (35 a 180 dias) depois da qual lê mesmo assim.
-- **Sonda que falha** (rede) não bloqueia: o trabalho roda.
-- **Horário perdido.** Um trabalho diário ou semanal que não rodou (VPS fora, lock ocupado, carga alta) roda no próximo tique. Se falhou, tenta de novo depois de 30 min.
-- **Primeira execução.** Sem `sync-state.json`, o catálogo assume os dados de hoje em dia e roda só o `hot`.
-- **Lock global.** Um tique que encontra outro rodando sai na hora e tenta no próximo.
-- **Guarda de carga.** Antes de cada trabalho pesado (fontes, `destaques`, `memoria`), sem espera: com load acima de `INGEST_MAX_LOAD`, o trabalho fica para o próximo tique. O `hot` não espera.
-- **Sobreposição.** `checagens`, `anp`, `sidra`, `receita`, `repercussao`, `cidades` e `historia` reaproveitam o snapshot e trocam só a sua parte. `camara`, `senado`, `assembleias` e `tse` restauram o resto do banco, mas mantêm cidades e Memória como estão.
-- **Deploy.** Depois de cada tique, o `fiscal-pages` publica dentro do orçamento mensal (seção 6).
-- **Alerta de destaque.** Não passa pelo servidor: o app lê `v2/highlights.json` na CDN e agenda a Atividade e a notificação no aparelho. Um destaque só chega ao aparelho depois de estar no Pages.
+- **Probe with no change.** The source is not read and nothing is rebuilt. Each job with a probe has a maximum age (35 to 180 days) after which it reads anyway.
+- **A probe that fails** (network) does not block: the job runs.
+- **Missed time.** A daily or weekly job that did not run (VPS down, lock busy, high load) runs at the next tick. If it failed, it tries again after 30 min.
+- **First run.** With no `sync-state.json`, the catalog assumes today's data is current and runs only `hot`.
+- **Global lock.** A tick that finds another one running exits at once and tries at the next one.
+- **Load guard.** Before each heavy job (sources, `destaques`, `memoria`), with no waiting: with load above `INGEST_MAX_LOAD`, the job is left for the next tick. `hot` does not wait.
+- **Overlap.** `checagens`, `anp`, `sidra`, `receita`, `repercussao`, `cidades` and `historia` reuse the snapshot and swap only their own part. `camara`, `senado`, `assembleias` and `tse` restore the rest of the database, but keep cities and Memória as they are.
+- **Deploy.** After each tick, `fiscal-pages` publishes within the monthly budget (section 6).
+- **Highlight alert.** It does not go through the server: the app reads `v2/highlights.json` on the CDN and schedules the Activity and the notification on the device. A highlight only reaches the device after it is on Pages.
 
-## 6. Operação
+## 6. Operation
 
-- **Situação:**
-  - `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -plan` lista cada trabalho, se está devido e por quê, a cadência, a última execução, o resultado e o erro;
+- **Status:**
+  - `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -plan` lists each job, whether it is due and why, the cadence, the last run, the result and the error;
   - `systemctl list-timers 'fiscal-*'`;
-  - `journalctl -u fiscal-sync --since today` mostra uma linha `job <nome>: <resultado> (changed=N, release=…)` por trabalho;
+  - `journalctl -u fiscal-sync --since today` shows one `job <nome>: <resultado> (changed=N, release=…)` line per job;
   - `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -site status`.
-- **Forçar uma fonte agora** (ignora cadência e sonda):
-  - `systemctl start fiscal-phase@camara`, que roda o trabalho e depois o `fiscal-pages`;
-  - ou `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -job camara`;
-  - para publicar sem esperar o orçamento, rode em seguida `fiscal-pages -force`.
-- **Ver o que mudou:**
-  - o `job …` do log traz quantos arquivos mudaram e a release;
-  - `release.json` traz `base` (a release anterior) e `rebuilt` (pacotes refeitos);
-  - `ingest-data/v1-manifest.json` › `pending` lista o que ainda não foi publicado;
-  - `ingest-data/sync-state.json` guarda, por trabalho, a última execução, a impressão digital da sonda e o resultado.
-- **Alerta de consistência** (`ALERT consistency` ou `ALERT store` no log; o `fiscal-ingest -sync` sai com código 3, ou 4 quando outro trabalho também falhou; o aviso chega na hora, e o `fiscal-sync.service` segue para o `fiscal-pages` mesmo assim):
-  - **Na hora:** a reconstrução da `memoria` roda numa cópia do preparo (`public/check`, com links físicos) e monta a release sem mover o `ready`. Com divergência, o preparo e o site ficam como estavam, e os caminhos ficam em `ingest-data/consistency.json` › `held`. `-site status` avisa. Um trabalho de fonte que depois produza o mesmo conteúdo publica pelo caminho normal.
-  - **Achar a causa:** compare a cópia (`public/check/v1/<caminho>`) com o preparo (`public/v1/<caminho>`). Depois de um deploy com regra nova na ligação, a divergência é esperada até rodar um trabalho de ligação. `ALERT store` quer dizer que uma fonte repetiu uma chave com outro conteúdo e o banco perdeu linhas: a release com o que a fonte leu já saiu, e a chave precisa ser corrigida no código.
-  - **Para publicar a cópia**, depois de conferir que ela está certa: `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -site publish-held`. Leva ao preparo os caminhos que não mudaram de novo desde a conferência (os outros ficam com o conteúdo novo, e o log diz quantos), monta a release inteira, zera o `held` e apaga a cópia. O próximo `fiscal-pages` publica.
-  - **Corrigir fonte e cópia numa vez só**, com o ok do usuário: `systemctl stop fiscal-sync.timer`; `fiscal-ingest -job camara`, que não publica sozinho; `fiscal-ingest -site publish-held`; `fiscal-pages`; `systemctl start fiscal-sync.timer`.
-  - **Só `-sync` e `-job` avisam.** `-once` e `-phase` só registram `ALERT store` no log.
-- **Alerta da carga** (`fiscal-load-alert.sh`, em `ExecStopPost` do `fiscal-sync.service`):
-  - avisa uma vez, por um tópico privado do ntfy, depois de 6 execuções seguidas com falha ou com os dados de `public/v1/meta.json` com mais de 48 horas sem mudar;
-  - avisa de novo quando a execução termina bem com os dados em dia. O estado fica em `/var/lib/fiscal-load-alert`;
-  - uma divergência avisa na hora, uma vez por execução, e tenta de novo na execução seguinte se o ntfy não responder. O código 3 não conta como falha; o 4 conta;
-  - o aviso de dados sem mudar pode vir de um período sem novidade nas fontes, então confira o `-plan` antes de tratar como falha;
-  - o aviso não leva dado de ninguém, e nenhuma falha do script muda o resultado do serviço. Tópico ausente ou ntfy fora do ar só ficam no log, e ele tenta de novo na execução seguinte;
-  - **Criar ou trocar o tópico:** no app Terminal do Mac, fora do Claude Code, para o nome não passar pelo chat: `ssh root@179.198.114.91 'umask 077; openssl rand -hex 16 > /opt/fiscal-api/secrets/ntfy-topic; cat /opt/fiscal-api/secrets/ntfy-topic'`. Assine o nome no app ntfy;
-  - **Testar:** `/opt/fiscal-api/fiscal-load-alert.sh --test`. O script usa `curl` e `python3` do host, sem os quais o aviso não sai e a carga segue normal;
-  - **Conferir:** `journalctl -u fiscal-sync --since today | grep fiscal-load-alert`.
-- **Imagens sumindo:** em 03/11/2026, a limpeza diária do Docker tinha apagado as imagens `fiscal-ingest` e `fiscal-pages`, que não têm contêiner rodando, e os dados ficaram parados desde 28/10. `/etc/cron.d/docker-image-prune` agora usa `--filter "label!=fiscal.sha"`. Se o `fiscal-sync` falhar com imagem ausente, confira esse filtro e refaça o deploy.
-- **Conferir os dados publicados:** `python3 scripts/party-check.py --published` compara o partido entre o índice e as listas por estado, e `python3 scripts/portrait-check.py --published` procura quem está sem traços.
-- **Pausar tudo:** `systemctl stop fiscal-sync.timer`. Para voltar, use `start`.
-- **Voltar os dados publicados:**
-  1. **Na hora:** painel do Pages › `fiscal-dados` › Deployments › o deploy bom › **Rollback**.
-  2. **Para o próximo deploy não trazer a release ruim de volta:** `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -site rollback` (ou `-to <nome>`). Releases por delta usam links físicos, e voltar não copia nada. O rollback pega o `ingest.lock`: com um trabalho rodando, espera até `INGEST_LOCK_WAIT` (20 min) e, se ele não acabar, sai com código 75 sem mudar nada. O `-site status` não espera.
-  3. **Pausar o timer** até corrigir a fonte.
-- **Queda de volume legítima** (troca de legislatura, por exemplo): `-job camara -allow-drop` uma vez.
-- **Job morto por memória** (`journalctl` mostra `OOMKilled` ou código 137):
-  - o site no ar não muda;
-  - suba `INGEST_MEM_LIMIT` e `INGEST_GOMEMLIMIT` no `.env` e force o trabalho de novo.
-- **Dia de eleição:**
-  1. Ligue o timer: `systemctl enable --now fiscal-pages.timer`. Mudança na apuração sai na hora e conta no orçamento.
-  2. Suba `PAGES_MAX_DEPLOYS_PER_MONTH` só se o painel mostrar que o Direct Upload não conta no limite. Não há reserva na VPS: se o teto chegar, a apuração no app fica parada no último deploy.
-  3. Depois do resultado final, desligue com `systemctl disable --now fiscal-pages.timer`.
-- **Limite de deploys do Pages:**
-  - **O que a Cloudflare diz** (conferido em 26/10/2026):
-    - a [página de limites](https://developers.cloudflare.com/pages/platform/limits/) dá 500 builds por mês no Free e descreve o build pelo push no Git;
-    - a do [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) não fala de cota;
-    - os dois limitam a 20.000 arquivos e 25 MiB por arquivo.
-    - **Não está confirmado se o `wrangler pages deploy` conta.**
-  - **O que o Fiscal faz.** `PAGES_MAX_DEPLOYS_PER_MONTH=450` é teto duro. As releases de rotina esperam `tempo até o fim do mês ÷ deploys restantes`, cerca de 96 min no começo do mês. As quentes esperam também `PAGES_DATA_INTERVAL`. `full`, `memoria`, rollback, `-force` e mudança na apuração saem na hora.
-  - **Conferir.** Em Account Home › Workers & Pages › Plans, veja se o uso de builds do mês acompanha os deploys diretos.
-  - **Se não contar:** `PAGES_MAX_DEPLOYS_PER_MONTH=9000` e `PAGES_DATA_INTERVAL=10m`.
-  - **Em produção (26/10/2026).** Depois de uns 12 deploys diretos, o painel não mostrou contador de builds do Pages e os "Workers build mins" seguiram em 0. O `.env` da VPS usa `PAGES_MAX_DEPLOYS_PER_MONTH=4500` (cerca de um deploy a cada 10 min) e `PAGES_DATA_INTERVAL=10m`. Se um deploy for recusado por cota, a release no ar continua servindo e o quente fica parado até o próximo deploy; volte o teto para 450.
-  - **O quente vem do Pages (desde 03/11/2026).** `today.json`, `agenda/today.json`, `votes/recent.json` e as votações de hoje chegam ao app no próximo deploy, em até `PAGES_DATA_INTERVAL`. O app não tem reserva na VPS: com o Pages fora, ele usa o cache, depois o pacote offline e depois mostra o erro.
+- **Force a source now** (ignores cadence and probe):
+  - `systemctl start fiscal-phase@camara`, which runs the job and then `fiscal-pages`;
+  - or `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -job camara`;
+  - to publish without waiting for the budget, run `fiscal-pages -force` right after.
+- **See what changed:**
+  - the `job …` line in the log carries how many files changed and the release;
+  - `release.json` carries `base` (the previous release) and `rebuilt` (rebuilt packages);
+  - `ingest-data/v1-manifest.json` › `pending` lists what has not been published yet;
+  - `ingest-data/sync-state.json` keeps, per job, the last run, the probe fingerprint and the result.
+- **Consistency alert** (`ALERT consistency` or `ALERT store` in the log; `fiscal-ingest -sync` exits with code 3, or 4 when another job also failed; the notice arrives at once, and `fiscal-sync.service` moves on to `fiscal-pages` anyway):
+  - **At once:** the `memoria` rebuild runs on a copy of the staging area (`public/check`, with hard links) and builds the release without moving `ready`. With a divergence, the staging area and the site stay as they were, and the paths stay in `ingest-data/consistency.json` › `held`. `-site status` warns about it. A source job that later produces the same content publishes through the normal path.
+  - **Find the cause:** compare the copy (`public/check/v1/<caminho>`) with the staging area (`public/v1/<caminho>`). After a deploy with a new linking rule, the divergence is expected until a linking job runs. `ALERT store` means a source repeated a key with other content and the database lost rows: the release with what the source read has already gone out, and the key must be fixed in the code.
+  - **To publish the copy**, after checking it is right: `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -site publish-held`. It brings to the staging area the paths that did not change again since the check (the others keep the new content, and the log says how many), builds the whole release, clears `held` and deletes the copy. The next `fiscal-pages` publishes.
+  - **Fix source and copy in one go**, with the user's ok: `systemctl stop fiscal-sync.timer`; `fiscal-ingest -job camara`, which does not publish by itself; `fiscal-ingest -site publish-held`; `fiscal-pages`; `systemctl start fiscal-sync.timer`.
+  - **Only `-sync` and `-job` warn.** `-once` and `-phase` only record `ALERT store` in the log.
+- **Load alert** (`fiscal-load-alert.sh`, in `ExecStopPost` of `fiscal-sync.service`):
+  - warns once, through a private ntfy topic, after 6 failed runs in a row or with the `public/v1/meta.json` data unchanged for more than 48 hours;
+  - warns again when a run ends well with the data up to date. The state is kept in `/var/lib/fiscal-load-alert`;
+  - a divergence warns at once, once per run, and tries again on the next run if ntfy does not answer. Code 3 does not count as a failure; 4 does;
+  - the notice about unchanged data may come from a period with no news in the sources, so check `-plan` before treating it as a failure;
+  - the notice carries nobody's data, and no failure of the script changes the service result. A missing topic or ntfy being down only stay in the log, and it tries again on the next run;
+  - **Create or change the topic:** in the Mac's Terminal app, outside Claude Code, so the name does not go through the chat: `ssh root@179.198.114.91 'umask 077; openssl rand -hex 16 > /opt/fiscal-api/secrets/ntfy-topic; cat /opt/fiscal-api/secrets/ntfy-topic'`. Subscribe to the name in the ntfy app;
+  - **Test:** `/opt/fiscal-api/fiscal-load-alert.sh --test`. The script uses the host's `curl` and `python3`, without which the notice does not go out and the load carries on as normal;
+  - **Check:** `journalctl -u fiscal-sync --since today | grep fiscal-load-alert`.
+- **Images disappearing:** on 2026-11-03, the daily Docker cleanup had deleted the `fiscal-ingest` and `fiscal-pages` images, which have no running container, and the data stood still since 10-28. `/etc/cron.d/docker-image-prune` now uses `--filter "label!=fiscal.sha"`. If `fiscal-sync` fails with a missing image, check that filter and redo the deploy.
+- **Check the published data:** `python3 scripts/party-check.py --published` compares the party between the index and the lists per state, and `python3 scripts/portrait-check.py --published` looks for people with no traits.
+- **Pause everything:** `systemctl stop fiscal-sync.timer`. To resume, use `start`.
+- **Roll back the published data:**
+  1. **At once:** Pages panel › `fiscal-dados` › Deployments › the good deploy › **Rollback**.
+  2. **So the next deploy does not bring the bad release back:** `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -site rollback` (or `-to <nome>`). Delta releases use hard links, and rolling back copies nothing. The rollback takes `ingest.lock`: with a job running, it waits up to `INGEST_LOCK_WAIT` (20 min) and, if the job does not finish, exits with code 75 without changing anything. `-site status` does not wait.
+  3. **Pause the timer** until the source is fixed.
+- **Legitimate volume drop** (change of legislature, for example): `-job camara -allow-drop` once.
+- **Job killed for memory** (`journalctl` shows `OOMKilled` or code 137):
+  - the live site does not change;
+  - raise `INGEST_MEM_LIMIT` and `INGEST_GOMEMLIMIT` in `.env` and force the job again.
+- **Election day:**
+  1. Turn on the timer: `systemctl enable --now fiscal-pages.timer`. A change in the vote count goes out at once and counts toward the budget.
+  2. Raise `PAGES_MAX_DEPLOYS_PER_MONTH` only if the panel shows that Direct Upload does not count toward the limit. There is no reserve on the VPS: if the ceiling is reached, the vote count in the app stays stuck at the last deploy.
+  3. After the final result, turn it off with `systemctl disable --now fiscal-pages.timer`.
+- **Pages deploy limit:**
+  - **What Cloudflare says** (checked on 2026-10-26):
+    - the [limits page](https://developers.cloudflare.com/pages/platform/limits/) gives 500 builds per month on Free and describes the build from a Git push;
+    - the [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) page does not mention a quota;
+    - both limit to 20,000 files and 25 MiB per file.
+    - **It is not confirmed whether `wrangler pages deploy` counts.**
+  - **What Fiscal does.** `PAGES_MAX_DEPLOYS_PER_MONTH=450` is a hard ceiling. Routine releases wait `tempo até o fim do mês ÷ deploys restantes`, about 96 min at the start of the month. Hot ones also wait `PAGES_DATA_INTERVAL`. `full`, `memoria`, rollback, `-force` and a change in the vote count go out at once.
+  - **Check.** In Account Home › Workers & Pages › Plans, see whether the month's build usage follows the direct deploys.
+  - **If it does not count:** `PAGES_MAX_DEPLOYS_PER_MONTH=9000` and `PAGES_DATA_INTERVAL=10m`.
+  - **In production (2026-10-26).** After about 12 direct deploys, the panel showed no Pages build counter and the "Workers build mins" stayed at 0. The VPS `.env` uses `PAGES_MAX_DEPLOYS_PER_MONTH=4500` (about one deploy every 10 min) and `PAGES_DATA_INTERVAL=10m`. If a deploy is refused for quota, the release that is live keeps serving and the hot data stays stuck until the next deploy; set the ceiling back to 450.
+  - **Hot data comes from Pages (since 2026-11-03).** `today.json`, `agenda/today.json`, `votes/recent.json` and today's votes reach the app at the next deploy, within `PAGES_DATA_INTERVAL`. The app has no reserve on the VPS: with Pages down, it uses the cache, then the offline package and then shows the error.
 
 ## 7. Caddy
 
-O app não lê nada da VPS ([ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md)). O bloco `fiscal.byescaleira.com` que está na VPS ainda é o de antes desta mudança, com estes trechos para o Fiscal:
+The app reads nothing from the VPS ([ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md)). The `fiscal.byescaleira.com` block that is on the VPS is still the one from before this change, with these parts for Fiscal:
 
-- `@data` (e o `@hot`, se foi acrescentado), que serve o `v1` de `/opt/fiscal-api/public` com cache curto;
-- `@races`, que serve `races.json` e `races/<id>.json` do mesmo lugar;
-- `/api/*`, encaminhado para o Go em `127.0.0.1:3130`, com `/api/v1/admin/*` respondendo 404.
+- `@data` (and `@hot`, if it was added), which serves the `v1` from `/opt/fiscal-api/public` with a short cache;
+- `@races`, which serves `races.json` and `races/<id>.json` from the same place;
+- `/api/*`, forwarded to the Go service at `127.0.0.1:3130`, with `/api/v1/admin/*` answering 404.
 
-Nenhum deles é usado pelo app desta versão. Depois do deploy do servidor novo, o Go só responde `GET /api/health` e 404; enquanto o Caddy encaminhar `/api/*`, a saúde também responde de fora.
+None of them is used by the app in this version. After the new server is deployed, the Go service only answers `GET /api/health` and 404; while Caddy forwards `/api/*`, the health check also answers from outside.
 
-Tirar esses trechos do bloco é uma edição à parte, só com o ok do usuário, depois do deploy. Confira o bloco real antes, porque este texto não é cópia do que está na VPS, e siga os quatro passos: backup `.bak.<epoch>`, edição só deste bloco, `caddy validate` e `systemctl reload caddy`. O `log` do bloco fica, porque é por ele que se confere que o app não chama a VPS. O arquivo de associação da Apple (`/.well-known/apple-app-site-association`) e o site são da seção 9.
+Removing these parts from the block is a separate edit, only with the user's ok, after the deploy. Check the real block first, because this text is not a copy of what is on the VPS, and follow the four steps: backup `.bak.<epoch>`, edit only this block, `caddy validate` and `systemctl reload caddy`. The block's `log` stays, because it is how you check that the app does not call the VPS. The Apple association file (`/.well-known/apple-app-site-association`) and the site belong to section 9.
 
-## 8. Depois do deploy da FSC-020 (com o ok do usuário)
+## 8. After the FSC-020 deploy (with the user's ok)
 
-O deploy do servidor de `ba5e576` vai junto com a correção dos gastos, pelo `scripts/server-deploy.sh` (seção 3), com o ok do usuário. Depois dele, cada passo abaixo também pede o ok, a cada vez:
+The server deploy of `ba5e576` goes together with the spending fix, through `scripts/server-deploy.sh` (section 3), with the user's ok. After it, each step below also asks for the ok, each time:
 
-1. **Conferir a carga e a publicação (cenário 33 da [FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)).** Com a VPN do Mac desligada:
-   - `journalctl -u fiscal-sync --since today` mostra os trabalhos e o `fiscal-pages` publicando;
-   - `curl -sI https://dados.fiscal.byescaleira.com/v2/races.json` responde 200;
-   - `curl -s http://127.0.0.1:3130/api/health`, na VPS, responde `{"ok":true,…}`;
-   - o log de acesso (`/var/log/fiscal-access.log`) não tem pedido com agente `Fiscal/` depois da instalação do app novo.
-2. **Apagar o que a versão anterior guardou na VPS.** Em `/opt/fiscal-api/data`: `highlight-registrations.json`, `highlight-alerts.json`, `registrations.json` e `attest-keys.json`. Em `/opt/fiscal-api/public`, a pasta `published/`. Confira os nomes reais antes de apagar.
-3. **Revogar a chave do APNs (recomendado).** O servidor novo não lê a chave, e ela ainda manda push para todos os aparelhos do app. O recomendado é revogá-la no Apple Developer e apagar `secrets/apns.p8` da VPS, com o ok do usuário. Se outro app usa a mesma chave, registre aqui o motivo de mantê-la. A sincronização do iCloud não depende dela.
-4. **Limpar o `.env` da VPS.** O `compose.yaml` novo não passa a nenhum serviço as variáveis `APNS_*`, `APNS_DISABLED`, `APPATTEST_*`, `ADMIN_TOKEN`, `HIGHLIGHT_ALERTS` e `HOT_FROM_ORIGIN`, e o `fiscal-api` não monta mais `secrets/`. Elas podem sair do `.env`.
-5. **Caddy.** A edição da seção 7.
-6. **Só então, privacidade e rótulo.** A política nova ("Dados que coletamos: Nenhum") e o rótulo "Dados não coletados" só valem depois dos passos 2 e 4. Publicar o site com a política nova e trocar o rótulo no App Store Connect vêm depois deles, cada um com o ok do usuário.
+1. **Check the load and the publishing (scenario 33 of [FSC-020](../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md)).** With the Mac's VPN off:
+   - `journalctl -u fiscal-sync --since today` shows the jobs and `fiscal-pages` publishing;
+   - `curl -sI https://dados.fiscal.byescaleira.com/v2/races.json` answers 200;
+   - `curl -s http://127.0.0.1:3130/api/health`, on the VPS, answers `{"ok":true,…}`;
+   - the access log (`/var/log/fiscal-access.log`) has no request with the `Fiscal/` agent after the new app is installed.
+2. **Delete what the previous version left on the VPS.** In `/opt/fiscal-api/data`: `highlight-registrations.json`, `highlight-alerts.json`, `registrations.json` and `attest-keys.json`. In `/opt/fiscal-api/public`, the `published/` folder. Check the real names before deleting.
+3. **Revoke the APNs key (recommended).** The new server does not read the key, and it can still push to all the app's devices. The recommendation is to revoke it in the Apple Developer portal and delete `secrets/apns.p8` from the VPS, with the user's ok. If another app uses the same key, record here the reason for keeping it. iCloud sync does not depend on it.
+4. **Clean the VPS `.env`.** The new `compose.yaml` passes no service the variables `APNS_*`, `APNS_DISABLED`, `APPATTEST_*`, `ADMIN_TOKEN`, `HIGHLIGHT_ALERTS` and `HOT_FROM_ORIGIN`, and `fiscal-api` no longer mounts `secrets/`. They can leave the `.env`.
+5. **Caddy.** The edit in section 7.
+6. **Only then, privacy and label.** The new policy ("Dados que coletamos: Nenhum") and the "Dados não coletados" label only hold after steps 2 and 4. Publishing the site with the new policy and changing the label in App Store Connect come after them, each with the user's ok.
 
-## 9. O site sai da VPS ([FSC-025](../spdd/prompt/FSC-025-202611081040-[Feat]-site-and-universal-links-on-cloudflare-pages.md))
+## 9. The site leaves the VPS ([FSC-025](../spdd/prompt/FSC-025-202611081040-[Feat]-site-and-universal-links-on-cloudflare-pages.md))
 
-O site não fica na VPS: vai para o projeto `fiscal-site` da Cloudflare Pages ([ADR 0030](adr/0030-site-on-cloudflare-pages.md), publicação em [docs/web.md](web.md#publicar)). Hoje o bloco `fiscal.byescaleira.com` termina em `handle { respond 404 }`, e `/` e o arquivo de associação da Apple respondem 404 (conferido de fora em 07/11/2026). A ordem abaixo vale depois do deploy da FSC-020 e da limpeza da VPS (seção 8), e cada passo pede o ok do usuário, a cada vez:
+The site does not stay on the VPS: it goes to the `fiscal-site` project on Cloudflare Pages ([ADR 0030](adr/0030-site-on-cloudflare-pages.md), publishing in [docs/web.md](web.md#publishing)). Today the `fiscal.byescaleira.com` block ends in `handle { respond 404 }`, and `/` and the Apple association file answer 404 (checked from outside on 2026-11-07). The order below holds after the FSC-020 deploy and the VPS cleanup (section 8), and each step asks for the ok, each time:
 
-1. **Conferir o cenário 33 da FSC-020** pelo log de acesso, antes de tudo: depois da troca do DNS, esse log deixa de ver o domínio.
-2. **Projeto e primeira publicação.** O usuário faz o login do `wrangler` no app Terminal. Com o ok, `npx --yes wrangler@4.149.0 pages project create fiscal-site --production-branch main` e `scripts/site-publish.sh --apply`. **Anote o subdomínio `*.pages.dev` que a Pages imprimir**: o esperado é `fiscal-site.pages.dev`, mas, se esse nome já for de outra conta, ela dá um sufixo, e é o subdomínio impresso que vale daqui em diante. Conferir as rotas nele com a receita do `docs/web.md`.
-3. **Domínio.** O usuário adiciona `fiscal.byescaleira.com` em Workers & Pages › `fiscal-site` › Custom domains. Anote o TTL atual do registro `fiscal` na Vercel e o IP que ele aponta.
-4. **DNS.** Com o ok, na Vercel, o registro `fiscal` passa de A para CNAME com o subdomínio anotado no passo 2, sem proxy, como o `dados.fiscal`. Os outros registros de `byescaleira.com` ficam como estão. Espere o domínio aparecer como **Active** dentro do projeto `fiscal-site` da própria conta e confira as rotas em `https://fiscal.byescaleira.com`.
-5. **Caddy.** Com o ok, sai o bloco `fiscal.byescaleira.com` inteiro, nos quatro passos de sempre: backup `.bak.<epoch>`, edição só deste bloco, `caddy validate` e `systemctl reload caddy`. Os outros blocos ficam. Depois, `curl -s http://127.0.0.1:3130/api/health` na VPS responde `{"ok":true,…}`, e o log do Caddy não mostra falha de renovação de certificado desse domínio.
+1. **Check scenario 33 of FSC-020** through the access log, before anything else: after the DNS swap, this log stops seeing the domain.
+2. **Project and first publish.** The user logs in to `wrangler` in the Terminal app. With the ok, `npx --yes wrangler@4.149.0 pages project create fiscal-site --production-branch main` and `scripts/site-publish.sh --apply`. **Note the `*.pages.dev` subdomain that Pages prints**: the expected one is `fiscal-site.pages.dev`, but if that name already belongs to another account, it gets a suffix, and the printed subdomain is the one that counts from here on. Check the routes on it with the recipe in `docs/web.md`.
+3. **Domain.** The user adds `fiscal.byescaleira.com` in Workers & Pages › `fiscal-site` › Custom domains. Note the current TTL of the `fiscal` record on Vercel and the IP it points to.
+4. **DNS.** With the ok, on Vercel, the `fiscal` record goes from A to CNAME with the subdomain noted in step 2, with no proxy, like `dados.fiscal`. The other records of `byescaleira.com` stay as they are. Wait for the domain to show as **Active** inside the `fiscal-site` project of the same account and check the routes at `https://fiscal.byescaleira.com`.
+5. **Caddy.** With the ok, the whole `fiscal.byescaleira.com` block comes out, in the usual four steps: backup `.bak.<epoch>`, edit only this block, `caddy validate` and `systemctl reload caddy`. The other blocks stay. After that, `curl -s http://127.0.0.1:3130/api/health` on the VPS answers `{"ok":true,…}`, and the Caddy log shows no certificate renewal failure for this domain.
 
-**Nunca apague o projeto `fiscal-site` com o CNAME no ar.** Tire antes o registro `fiscal` da Vercel (ou volte o A da VPS); um CNAME apontando para um projeto apagado deixa outra conta recriar o nome e servir conteúdo e um arquivo da Apple em `fiscal.byescaleira.com`.
+**Never delete the `fiscal-site` project with the CNAME live.** First remove the `fiscal` record from Vercel (or put the VPS's A record back); a CNAME pointing to a deleted project lets another account recreate the name and serve content and an Apple file at `fiscal.byescaleira.com`.
 
-**Volta atrás do DNS:** o registro A anterior, com o IP anotado no passo 3. O bloco do Caddy volta do backup. Com o domínio de volta na VPS, o site responde 404 de novo.
+**DNS rollback:** the previous A record, with the IP noted in step 3. The Caddy block comes back from the backup. With the domain back on the VPS, the site answers 404 again.
 
-**Admin e ponte:** quando entrarem, ficam num host próprio apontando para a VPS (por exemplo, `admin.fiscal.byescaleira.com`), porque `fiscal.byescaleira.com` passa a ser da Pages. A passkey do admin usa o RP ID `fiscal.byescaleira.com`, que continua válido num subdomínio dele.
+**Admin and bridge:** when they arrive, they live on their own host pointing to the VPS (for example, `admin.fiscal.byescaleira.com`), because `fiscal.byescaleira.com` now belongs to Pages. The admin passkey uses the RP ID `fiscal.byescaleira.com`, which stays valid on a subdomain of it.

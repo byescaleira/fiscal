@@ -72,7 +72,7 @@ The server builds on its own. The app needs access to the private `byescaleira-k
 | [Changes](spdd/README.md) | Analyses, canvases and reviews |
 | [Agents](AGENTS.md) | Rules and commands for coding agents |
 
-The documents in `docs/`, `spdd/`, `server/` and `AGENTS.md` are in Portuguese.
+The documents in `docs/` and `server/` are in English. The change history in `spdd/` and `docs/changes/`, the research and evidence records and `AGENTS.md` stay in Portuguese, as they were written.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> License
 

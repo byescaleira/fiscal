@@ -1,28 +1,28 @@
-# 0013. Ícones alternativos de partido com símbolos genéricos, atrás de flag
+# 0013. Alternate party icons with generic symbols, behind a flag
 
-- **Estado:** Aceito
-- **Data:** 2026-10-29
-- **Mudança:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
+- **Status:** Accepted
+- **Date:** 2026-10-29
+- **Change:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
 
-## Contexto
+## Context
 
-O usuário pediu, em 2026-10-25, ícones alternativos com as cores de cada partido ([brief](../brief.md), "Ícone do app"). Logotipo, número e mascote de partido são marca registrada (Lei 9.279/1996), e a diretriz 5.2.1 da App Store recusa app que usa propriedade intelectual de terceiros sem autorização. Ícone de partido também pode fazer o app parecer material de campanha, contra a neutralidade do Fiscal. O usuário aceitou o risco da 5.2.1 com as regras abaixo.
+The user asked, on 2026-10-25, for alternate icons with each party's colors ([brief](../brief.md), "App icon"). A party's logo, number and mascot are trademarks (Law 9.279/1996), and App Store guideline 5.2.1 rejects an app that uses third-party intellectual property without authorization. A party icon can also make the app look like campaign material, against Fiscal's neutrality. The user accepted the 5.2.1 risk with the rules below.
 
-## Decisão
+## Decision
 
-- Ofereça 30 ícones de partido (todos os registrados no TSE, em ordem alfabética) em Ajustes › Aparência › Ícone do app, atrás da flag `partyIcons`, **desligada por padrão**.
-- Cada ícone usa faixas com as cores do partido (`PartyPalette`) e um símbolo genérico desenhado no estilo do Fiscal (estrela, tucano, chama e afins); partido que só tem letreiro ganha um selo com a sigla.
-- Nunca use o logotipo oficial, o número do partido, mão em L, arma, dedos, bandeira ou brasão (Lei 5.700/1971). A mesma regra vale para todos, sem partido em destaque.
-- Se a revisão da Apple citar a 5.2.1, mantenha a flag desligada na build enviada e responda que os símbolos são genéricos e desenhados pelo Fiscal; se a recusa continuar, retire os ícones de partido da versão.
+- Offer 30 party icons (all those registered with the TSE, in alphabetical order) in Ajustes › Aparência › Ícone do app, behind the `partyIcons` flag, **off by default**.
+- Each icon uses stripes with the party's colors (`PartyPalette`) and a generic symbol drawn in Fiscal's style (star, toucan, flame and the like); a party that only has lettering gets a seal with its acronym.
+- Never use the official logo, the party number, an L-shaped hand, a weapon, fingers, a flag or a coat of arms (Law 5.700/1971). The same rule holds for everyone, with no party highlighted.
+- If Apple's review cites 5.2.1, keep the flag off in the submitted build and answer that the symbols are generic and drawn by Fiscal; if the rejection continues, remove the party icons from the version.
 
-## Consequências
+## Consequences
 
-- O ícone principal (Amazônia com o Brasil em vidro), os 2 de Amazônia, os 8 de tema e os 6 de fauna não dependem desta decisão.
-- A flag `partyIcons` precisa existir no app e no catálogo de flags do admin com o mesmo nome e o mesmo padrão.
-- Ícone novo de partido segue o desenho da rodada aprovada (`docs/changes/archive/2026-10-29-app-1.0/icon/`) e passa pelo revisor de design.
+- The main icon (Amazon with Brazil in glass), the 2 Amazon ones, the 8 theme ones and the 6 fauna ones do not depend on this decision.
+- The `partyIcons` flag has to exist in the app and in the admin's flag catalog with the same name and the same default.
+- A new party icon follows the design of the approved round (`docs/changes/archive/2026-10-29-app-1.0/icon/`) and goes through the design reviewer.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Logotipos oficiais:** marca registrada; recusa certa na 5.2.1 e cara de campanha.
-- **Sem ícones de partido:** mais seguro, mas o usuário quis oferecer a escolha com a regra de neutralidade.
-- **Ícones ligados por padrão:** expõe todo usuário e a revisão ao risco; a flag permite desligar sem nova versão.
+- **Official logos:** trademark; a sure rejection under 5.2.1 and a campaign look.
+- **No party icons:** safer, but the user wanted to offer the choice with the neutrality rule.
+- **Icons on by default:** exposes every user and the review to the risk; the flag allows turning them off without a new version.

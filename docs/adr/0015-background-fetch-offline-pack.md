@@ -1,29 +1,29 @@
-# 0015. Modo `fetch` em segundo plano para o pacote offline
+# 0015. Background `fetch` mode for the offline pack
 
-- **Estado:** Aceito (2026-10-29)
-- **Data:** 2026-10-29
-- **Mudança:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
+- **Status:** Accepted (2026-10-29)
+- **Date:** 2026-10-29
+- **Change:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
 
-## Contexto
+## Context
 
-Sem rede, o Fiscal mostra um pacote offline com o mínimo para consultas recentes (README, "Sempre no ar"). O pacote só é útil se estiver fresco quando a rede some, e atualizá-lo só com o app aberto deixa dados de dias atrás para quem abre pouco. O `Info.plist` já declara `UIBackgroundModes › fetch` e `BGTaskSchedulerPermittedIdentifiers › com.byescaleira.fiscal.offline-refresh`, e a revisão da Apple pergunta por que o app roda em segundo plano.
+Without a network, Fiscal shows an offline pack with the minimum for recent lookups (README, "Always up"). The pack is only useful if it is fresh when the network goes away, and updating it only with the app open leaves days-old data for whoever opens it rarely. `Info.plist` already declares `UIBackgroundModes › fetch` and `BGTaskSchedulerPermittedIdentifiers › com.byescaleira.fiscal.offline-refresh`, and Apple's review asks why the app runs in the background.
 
-## Decisão
+## Decision
 
-- Use o modo `fetch` com uma única tarefa `BGAppRefreshTask`, `com.byescaleira.fiscal.offline-refresh`, só para o pacote offline (`OfflineDataCenter`, `OfflinePackCoordinator`).
-- Ao abrir, atualize o pacote se a última atualização tiver mais de 600 s; em segundo plano, peça a próxima execução para dali a pelo menos 4 h (`earliestBeginDate`) e deixe o sistema decidir quando.
-- O pacote leva os arquivos-base (meta, índices de pessoas e lugares, Hoje, pauta, destaques, votações recentes e apuração), a UF e a cidade de casa e até 40 pessoas (seguidas e até 12 representantes; nunca as apoiadas na Lente), num orçamento de 12 MiB, em `Application Support/OfflinePack`, fora do backup. Release igual (`v2/release.json`) reaproveita os arquivos guardados.
-- Nada mais roda nesse modo: sem processamento, sem upload, sem notificação.
+- Use the `fetch` mode with a single `BGAppRefreshTask`, `com.byescaleira.fiscal.offline-refresh`, only for the offline pack (`OfflineDataCenter`, `OfflinePackCoordinator`).
+- On open, update the pack if the last update is more than 600 s old; in the background, ask for the next run at least 4 h from now (`earliestBeginDate`) and let the system decide when.
+- The pack carries the base files (meta, indexes of people and places, Hoje, agenda, highlights, recent votes and vote count), the home state and city and up to 40 people (followed ones and up to 12 representatives; never the ones supported in the Lens), on a budget of 12 MiB, in `Application Support/OfflinePack`, outside the backup. An equal release (`v2/release.json`) reuses the stored files.
+- Nothing else runs in this mode: no processing, no upload, no notification.
 
-## Consequências
+## Consequences
 
-- As notas de revisão explicam o modo `fetch` (pacote offline) e o `remote-notification` (sincronização do iCloud), e o roteiro de [validation.md](../validation.md) testa o `BGAppRefresh` no aparelho.
-- As requisições do pacote são `GET` anônimos de arquivos públicos na CDN. A CDN vê o IP e os caminhos (perfis seguidos, representantes, região), como em qualquer abertura de perfil, e nunca as pessoas apoiadas na Lente: elas ficaram fora do pedido na revisão de segurança da `align-workspace`, para a política de privacidade valer também em segundo plano.
-- O sistema pode adiar ou não rodar a tarefa (pouca bateria, Modo de Pouca Energia, app pouco usado); a abertura do app continua sendo o caminho garantido.
-- A atualização obrigatória também vale aqui: com o app bloqueado, a tarefa não baixa nada (mudança `align-workspace`, etapa A.12).
+- The review notes explain the `fetch` mode (offline pack) and `remote-notification` (iCloud sync), and the script in [validation.md](../validation.md) tests `BGAppRefresh` on the device.
+- The pack's requests are anonymous `GET`s of public files on the CDN. The CDN sees the IP and the paths (followed profiles, representatives, region), as in any profile opening, and never the people supported in the Lens: they were left out of the request in the `align-workspace` security review, so the privacy policy holds in the background too.
+- The system may postpone or not run the task (low battery, Low Power Mode, a little-used app); opening the app stays the guaranteed path.
+- The mandatory update also applies here: with the app blocked, the task downloads nothing (`align-workspace` change, step A.12).
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Só atualizar ao abrir:** mais simples, mas o pacote envelhece justamente para quem precisa dele sem rede.
-- **Push silencioso do servidor para disparar a atualização:** exige guardar token de todos os aparelhos no servidor e contradiz o servidor estático ([ADR 0002](0002-static-first-server.md)).
-- **`BGProcessingTask`:** pensado para trabalho longo com o aparelho carregando; o pacote é pequeno e cabe no `BGAppRefresh`.
+- **Update only on open:** simpler, but the pack ages precisely for whoever needs it without a network.
+- **Silent push from the server to trigger the update:** requires storing every device's token on the server and contradicts the static server ([ADR 0002](0002-static-first-server.md)).
+- **`BGProcessingTask`:** meant for long work with the device charging; the pack is small and fits in `BGAppRefresh`.

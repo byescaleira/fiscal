@@ -1,92 +1,92 @@
-# 0008. Sincronização por cadência, detecção de mudança e reconstrução incremental
+# 0008. Sync by cadence, change detection and incremental rebuild
 
-- **Estado:** Aceito (em produção desde 2026-10-26)
-- **Data:** 2026-10-26
-- **Mudança:** [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md)
+- **Status:** Accepted (in production since 2026-10-26)
+- **Date:** 2026-10-26
+- **Change:** [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md)
 
-## Contexto
+## Context
 
-O [ADR 0007](0007-pages-cdn-phased-ingest.md) tirou a leitura pública da VPS, mas manteve uma premissa cara: toda fase, e até a atualização "ao vivo" de 10 em 10 minutos, refazia o conjunto inteiro.
+[ADR 0007](0007-pages-cdn-phased-ingest.md) took public reads off the VPS, but kept an expensive premise: every phase, and even the "live" update every 10 minutes, redid the whole set.
 
-O que foi medido em 26/10, na VPS (4 vCPU, 16 GB) e no Mac com os dados reais copiados de lá:
+What was measured on 10-26, on the VPS (4 vCPU, 16 GB) and on the Mac with the real data copied from there:
 
-- **Atualização ao vivo.** Levava 2 min 50 s na VPS e 158 s no Mac, com 2,9 GB de memória residente, para regravar 5 arquivos. Cada execução também montava uma release nova de 783 MB.
-- **Fases.** A `memoria` levava de 12 a 17 min e a `camara`, 30 min. Duas execuções morreram por memória (código 137).
-- **Montagem dos arquivos.** O `publicdata.Build` levava 146 s, e 62% disso era a classificação de temas: o mesmo texto de votação era classificado uma vez por voto de cada parlamentar (491 mil vezes).
-- **Assembleias.** Toda fase relia da rede os anos da Assembleia da Paraíba que nunca entram no cache, porque passam de 100 páginas no SAPL. Eram cerca de 25 min perdidos em cada fase no Mac.
-- **Memória (histórico).** Os arquivos `history/*` não entravam no site `v2`, então o app recebia 404 no Pages.
-- **Limite de deploys do Pages Free.** A [página oficial de limites](https://developers.cloudflare.com/pages/platform/limits/) diz "500 builds per month" e descreve o build pelo push no Git. A página do [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) não fala de cota, e um resumo da própria documentação fala em "500 deploys per month". **Não está confirmado se o `wrangler pages deploy` conta.** Publicar a cada 5 minutos (cerca de 288 por dia, 8.900 por mês) só caberia se não contar.
+- **Live update.** It took 2 min 50 s on the VPS and 158 s on the Mac, with 2.9 GB of resident memory, to rewrite 5 files. Each run also built a new 783 MB release.
+- **Phases.** `memoria` took 12 to 17 min and `camara` 30 min. Two runs died from memory (code 137).
+- **Building the files.** `publicdata.Build` took 146 s, and 62% of that was theme classification: the same vote text was classified once per vote of each member of parliament (491 thousand times).
+- **Assemblies.** Every phase re-read from the network the years of the Paraíba Assembly that never enter the cache, because they are over 100 pages on SAPL. About 25 min were lost in each phase on the Mac.
+- **Memory (history).** The `history/*` files did not enter the `v2` site, so the app got a 404 on Pages.
+- **Pages Free deploy limit.** The [official limits page](https://developers.cloudflare.com/pages/platform/limits/) says "500 builds per month" and describes the build by Git push. The [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) page does not mention a quota, and a summary from the documentation itself says "500 deploys per month". **It is not confirmed whether `wrangler pages deploy` counts.** Publishing every 5 minutes (about 288 a day, 8,900 a month) would only fit if it does not count.
 
-## Decisão
+## Decision
 
-1. **Catálogo de cadência versionado** (`server/internal/ingest/cadence.go`, tabela no [runbook](../server-runbook.md#5-cadência-por-fonte)).
-   - Cada trabalho tem tema, fontes, horário ou intervalo, janela do calendário, tipo de sonda, idade máxima e o motivo da cadência em uma linha.
-   - Um único `fiscal-sync.timer` dispara a cada 5 min `fiscal-ingest -sync`, que roda só o que está devido e depois chama o `fiscal-pages`.
-   - O estado fica em `DATA_DIR/sync-state.json`.
-   - Na primeira execução, o catálogo assume que os dados de hoje estão em dia e roda só o trabalho quente.
-2. **Detecção de mudança antes de baixar.**
-   - **Arquivos** (ANP, Receita, ZIPs do TSE, IBGE, ZIPs da Memória): `HEAD` com `ETag`, `Last-Modified` e tamanho. Sem validador, o arquivo vem pelo cache condicional e entra o hash do conteúdo.
-   - **APIs** (Comprova, SIDRA): uma consulta mínima, como a última publicação alterada ou o último período, e o hash da resposta.
-   - Com a impressão digital igual à da última leitura, a fonte não é lida e nada é reconstruído. A idade máxima obriga uma leitura de tempos em tempos, para um validador errado não esconder mudança.
-   - Câmara, Senado e SAPL rodam pela cadência, sem sonda: a Câmara regera todos os arquivos anuais toda madrugada, e as APIs não têm validador. O "sem mudança" deles vem do hash do conteúdo gerado (item 3).
-3. **Reconstrução incremental por partição, com saída por hash.**
-   - **Quente** (`hot`, a cada 5 min em sessão). Lê só a pauta e as votações de hoje. Se a impressão digital não mudou, sai em segundos sem escrever nada. Se mudou, monta só `today.json`, `agenda/today.json`, `votes/recent.json` e os `votes/{id}.json` de hoje, a partir de uma base pequena (`hot-base.json`: as 60 votações mais recentes sem os votos, as leis, as fontes e o mapa chave → slug). Não carrega o conjunto nacional.
-   - **Derivados** (`destaques`, no máximo a cada 20 min e só com votação nova). Perfis, listas de votos por pessoa, fatos, destaques e peso são recalculados a partir do snapshot nacional, sem cidades.
-   - **Fontes de sobreposição** (Comprova, ANP, SIDRA, Receita, repercussão, cidades e Memória). O snapshot é reaproveitado e só a parte da fonte é trocada. Não há mais a restauração de todas as fontes do banco.
-   - **Fontes de ligação** (Câmara, Senado, assembleias e TSE). Mudam quem é quem, então restauram o resto do banco como antes. Os 75 mil arquivos de cidades e a Memória ficam como estão.
-   - **Manifesto de hashes** (`DATA_DIR/v1-manifest.json`). Guarda o caminho e o hash de cada arquivo do preparo, sem o `generatedAt`. Só o que mudou é gravado (com o `.gz`), e a lista do que mudou alimenta o stager. As mudanças ainda não publicadas sobrevivem a uma queda.
-   - **Release por delta** (`site.StageDelta`). Os pacotes que não mudaram viram links físicos da release anterior, e só os pacotes afetados são remontados: pessoa, município, índice de cidade, pacote de votações e arquivo avulso. A validação relê só o que foi reescrito; as checagens estruturais (índice ⇄ perfis, `meta.counts`, teto de arquivos, trava de queda) continuam completas.
-   - **Classificação de temas** com índice por prefixo e memória por texto. O `Build` caiu de 146 s para 13 s, com resultado idêntico em 431.881 textos reais.
-   - **Verificação semanal** (`memoria`, quarta 00:20). Roda primeiro o caminho incremental e depois a reconstrução completa do banco, com montagem completa da release. Compara o preparo e as duas releases arquivo por arquivo, sem `meta.json` e `history/*`, e grava `DATA_DIR/consistency.json`. Qualquer divergência registra `ALERT consistency` no log e sai com código 3. O preparo e a release no ar continuam como estavam até alguém conferir a cópia e publicá-la com `-site publish-held`; o `fiscal-pages` roda mesmo com o código 3.
-4. **Publicação no Pages dentro de um orçamento mensal.**
-   - **Teto.** `PAGES_MAX_DEPLOYS_PER_MONTH` (padrão 450, abaixo dos 500 do Free, com folga para rollback).
-   - **Espaçamento.** As releases de rotina esperam `tempo até o fim do mês ÷ deploys restantes` (cerca de 96 min no começo do mês). As quentes esperam também `PAGES_DATA_INTERVAL`. `full`, `memoria`, rollback, `-force` e mudança na apuração saem na hora.
-   - **Cada deploy envia só os arquivos alterados.** O `wrangler` deduplica por hash, e a troca continua atômica e validada.
-   - **O quente direto da origem.** O `release.json` ganha `origin: { first, onMissing, maxAge }`. O app lê `today.json`, `agenda/today.json` e `votes/recent.json` primeiro no `api/v1` da VPS (Caddy, do disco, `max-age=30`) e cai para o Pages se a VPS falhar. Uma votação de hoje que ainda não está no pacote do Pages (404) vem da origem. `HOT_FROM_ORIGIN=0` tira o campo no próximo deploy e devolve tudo ao Pages, sem versão nova do app.
-   - **Atualização de 03/11/2026 ([FSC-017](../../spdd/prompt/FSC-017-202611031133-[Feat]-current-party-and-load-alert.md)).** O quente saiu da origem por decisão do usuário: a VPS não aguentaria 50 milhões de usuários ativos, com cerca de 17 mil pedidos por segundo em pico (estimativa). `HOT_FROM_ORIGIN` passa a 0 por padrão, e `PAGES_DATA_INTERVAL` vira o atraso do quente, de 10 minutos na VPS. O app continua recorrendo à VPS só se o Pages falhar.
-   - **Atualização de 07/11/2026 ([FSC-020](../../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md), [ADR 0028](0028-app-reads-only-from-cdn-and-local-alerts.md)).** O app lê só o Pages, sem reserva na VPS. O campo `origin` do `release.json` e o `HOT_FROM_ORIGIN` saíram do código; na VPS, isso vale depois do deploy da FSC-020.
-   - **Se o Direct Upload não contar no limite.** Com `PAGES_MAX_DEPLOYS_PER_MONTH=9000` e `PAGES_DATA_INTERVAL=10m`, o Pages acompanha o quente sozinho, e o `HOT_FROM_ORIGIN` pode ir para 0.
-5. **Systemd.** `fiscal-sync.timer` e `fiscal-sync.service` substituem os 10 timers de fase e o `fiscal-live.timer`. O `fiscal-phase@<trabalho>.service` passa a forçar um trabalho à mão (`-job`), e o `fiscal-pages.timer` continua só para dia de eleição.
+1. **Versioned cadence catalog** (`server/internal/ingest/cadence.go`, table in the [runbook](../server-runbook.md#5-cadence-per-source)).
+   - Each job has a theme, sources, time or interval, calendar window, probe type, maximum age and the reason for the cadence in one line.
+   - A single `fiscal-sync.timer` fires `fiscal-ingest -sync` every 5 min, which runs only what is due and then calls `fiscal-pages`.
+   - The state lives in `DATA_DIR/sync-state.json`.
+   - On the first run, the catalog assumes today's data is up to date and runs only the hot job.
+2. **Change detection before downloading.**
+   - **Files** (ANP, Receita, TSE ZIPs, IBGE, Memória ZIPs): `HEAD` with `ETag`, `Last-Modified` and size. Without a validator, the file comes through the conditional cache and the content hash is used.
+   - **APIs** (Comprova, SIDRA): a minimal query, such as the last changed publication or the last period, and the hash of the response.
+   - With a fingerprint equal to the last reading, the source is not read and nothing is rebuilt. The maximum age forces a reading from time to time, so a wrong validator does not hide a change.
+   - Câmara, Senado and SAPL run on the cadence, with no probe: the Câmara regenerates all the yearly files every early morning, and the APIs have no validator. Their "no change" comes from the hash of the generated content (item 3).
+3. **Incremental rebuild by partition, with output by hash.**
+   - **Hot** (`hot`, every 5 min during a session). Reads only the agenda and today's votes. If the fingerprint did not change, it exits in seconds without writing anything. If it did, it builds only `today.json`, `agenda/today.json`, `votes/recent.json` and today's `votes/{id}.json`, from a small base (`hot-base.json`: the 60 most recent votes without the ballots, the laws, the sources and the key → slug map). It does not load the national set.
+   - **Derived** (`destaques`, at most every 20 min and only with a new vote). Profiles, vote lists per person, facts, highlights and weight are recomputed from the national snapshot, without cities.
+   - **Overlay sources** (Comprova, ANP, SIDRA, Receita, repercussion, cities and Memória). The snapshot is reused and only the source's part is swapped. There is no longer a restore of all the sources from the database.
+   - **Link sources** (Câmara, Senado, assemblies and TSE). They change who is who, so they restore the rest from the database as before. The 75 thousand city files and the Memória stay as they are.
+   - **Hash manifest** (`DATA_DIR/v1-manifest.json`). Keeps the path and hash of each staging file, without the `generatedAt`. Only what changed is written (with the `.gz`), and the list of what changed feeds the stager. Changes not yet published survive an outage.
+   - **Delta release** (`site.StageDelta`). The packages that did not change become hard links of the previous release, and only the affected packages are rebuilt: person, municipality, city index, vote package and loose file. The validation re-reads only what was rewritten; the structural checks (index ⇄ profiles, `meta.counts`, file cap, drop lock) are still complete.
+   - **Theme classification** with a prefix index and memory per text. `Build` dropped from 146 s to 13 s, with an identical result on 431,881 real texts.
+   - **Weekly check** (`memoria`, Wednesday 00:20). Runs the incremental path first and then the full rebuild from the database, with a full release assembly. It compares the staging and the two releases file by file, without `meta.json` and `history/*`, and writes `DATA_DIR/consistency.json`. Any divergence logs `ALERT consistency` and exits with code 3. The staging and the release that is live stay as they were until someone checks the copy and publishes it with `-site publish-held`; `fiscal-pages` runs even with code 3.
+4. **Publishing to Pages within a monthly budget.**
+   - **Cap.** `PAGES_MAX_DEPLOYS_PER_MONTH` (default 450, below the 500 of Free, with room for rollback).
+   - **Spacing.** Routine releases wait `tempo até o fim do mês ÷ deploys restantes` (about 96 min at the start of the month). Hot ones also wait `PAGES_DATA_INTERVAL`. `full`, `memoria`, rollback, `-force` and a change in the vote count go out immediately.
+   - **Each deploy sends only the changed files.** `wrangler` deduplicates by hash, and the swap stays atomic and validated.
+   - **The hot job straight from the origin.** `release.json` gets `origin: { first, onMissing, maxAge }`. The app reads `today.json`, `agenda/today.json` and `votes/recent.json` first from the VPS `api/v1` (Caddy, from disk, `max-age=30`) and falls back to Pages if the VPS fails. A vote from today that is not yet in the Pages package (404) comes from the origin. `HOT_FROM_ORIGIN=0` removes the field in the next deploy and gives everything back to Pages, with no new app version.
+   - **Update of 2026-11-03 ([FSC-017](../../spdd/prompt/FSC-017-202611031133-[Feat]-current-party-and-load-alert.md)).** The hot job left the origin by the user's decision: the VPS could not handle 50 million active users, with about 17 thousand requests per second at peak (estimate). `HOT_FROM_ORIGIN` goes to 0 by default, and `PAGES_DATA_INTERVAL` becomes the hot job's delay, 10 minutes on the VPS. The app still turns to the VPS only if Pages fails.
+   - **Update of 2026-11-07 ([FSC-020](../../spdd/prompt/FSC-020-202611042045-[Feat]-app-reads-only-from-cdn-and-local-alerts.md), [ADR 0028](0028-app-reads-only-from-cdn-and-local-alerts.md)).** The app reads only Pages, with no reserve on the VPS. The `origin` field of `release.json` and `HOT_FROM_ORIGIN` left the code; on the VPS, this holds after the FSC-020 deploy.
+   - **If Direct Upload does not count against the limit.** With `PAGES_MAX_DEPLOYS_PER_MONTH=9000` and `PAGES_DATA_INTERVAL=10m`, Pages keeps up with the hot job by itself, and `HOT_FROM_ORIGIN` can go to 0.
+5. **Systemd.** `fiscal-sync.timer` and `fiscal-sync.service` replace the 10 phase timers and `fiscal-live.timer`. `fiscal-phase@<trabalho>.service` now forces one job by hand (`-job`), and `fiscal-pages.timer` stays only for election day.
 
-## Consequências
+## Consequences
 
-- **Medido no Mac, com o banco, o snapshot e o preparo copiados da VPS em 26/10:**
+- **Measured on the Mac, with the database, snapshot and staging copied from the VPS on 10-26:**
 
-  | Trabalho | Antes | Depois |
+  | Job | Before | After |
   | --- | --- | --- |
-  | Tique quente sem novidade | 158 s e 2,9 GB (`-once live`), que regravava 5 arquivos e montava uma release de 783 MB | 1,0 s e 26 MB, sem escrita nem release |
-  | Tique quente com impressão digital nova | — | 1,9 s e 98 MB |
-  | `destaques` com uma votação nova de 404 votos | — | 43 s e 3,2 GB (1,9 GB com `GOMEMLIMIT=1200MiB`, em 52 s); 780 arquivos de preparo e 376 pacotes refeitos |
-  | `checagens` | fase completa, cerca de 12 min | 25 s (sobreposição) |
-  | `senado` (diária) | 19 min 13 s e 3,4 GB | 2 min 52 s e 2,9 GB, com os mesmos 626 arquivos mudados |
-  | `memoria` (semanal) | 12 min 33 s (só a reconstrução) | 2 min 24 s, com o incremental, a reconstrução e a comparação |
-  | Disco de 3 releases | 2,3 GB | 1,2 GB |
+  | Hot tick with no news | 158 s and 2.9 GB (`-once live`), which rewrote 5 files and built a 783 MB release | 1.0 s and 26 MB, no write and no release |
+  | Hot tick with a new fingerprint | — | 1.9 s and 98 MB |
+  | `destaques` with a new vote of 404 ballots | — | 43 s and 3.2 GB (1.9 GB with `GOMEMLIMIT=1200MiB`, in 52 s); 780 staging files and 376 packages redone |
+  | `checagens` | full phase, about 12 min | 25 s (overlay) |
+  | `senado` (daily) | 19 min 13 s and 3.4 GB | 2 min 52 s and 2.9 GB, with the same 626 changed files |
+  | `memoria` (weekly) | 12 min 33 s (rebuild only) | 2 min 24 s, with the incremental, the rebuild and the comparison |
+  | Disk of 3 releases | 2.3 GB | 1.2 GB |
 
-- **Bug achado.** A verificação, já na primeira execução com dados reais, achou 3.255 arquivos divergentes. O snapshot em `gob` perdia `false` e `0` atrás de ponteiro, então a atualização ao vivo publicava votação rejeitada com `approved: null` até a fase seguinte. O snapshot passou a ser JSON (`live-snapshot.json`), e a segunda verificação deu zero divergências.
-- **Mais fácil.**
-  - Em dia de sessão sem novidade, o tique de 5 min custa algumas chamadas à API e nenhuma escrita.
-  - Com novidade, só os arquivos de hoje mudam, e a release nova é feita de links físicos.
-  - Fonte sem mudança não gasta CPU nem deploy.
-  - Releases antigas ocupam só o que mudou, não 783 MB cada.
-  - A Memória passa a estar no `v2`.
-- **Obrigações.**
-  - **Conferir no painel se o Direct Upload conta.** Em Account Home › Workers & Pages › Plans, ver o uso de builds depois de alguns deploys e ajustar `PAGES_MAX_DEPLOYS_PER_MONTH` e `HOT_FROM_ORIGIN`.
-  - **Caddy.** O bloco `@hot` (runbook, seção 7) com `max-age=30` deve entrar antes do `@data`.
-  - **Pico na VPS.** O quente na origem põe três arquivos pequenos de volta na VPS; acompanhar a carga do Caddy em pico. A saída é `HOT_FROM_ORIGIN=0`.
-  - **Alerta de consistência.** Precisa de olho humano: `DATA_DIR/consistency.json`. Desde 08/11/2026, a reconstrução roda numa cópia do preparo sem mover o `ready`; com divergência, a cópia fica retida, avisa no celular, e só `-site publish-held` a publica.
-- **Mudam junto.**
-  - `PublicDataClient`/`PublicDataRoute` no app (leitura do `origin`).
-  - `scripts/server-deploy.sh` (liga o `fiscal-sync.timer` e remove os timers antigos).
+- **Bug found.** The check, on the very first run with real data, found 3,255 divergent files. The `gob` snapshot lost `false` and `0` behind a pointer, so the live update published a rejected vote with `approved: null` until the next phase. The snapshot became JSON (`live-snapshot.json`), and the second check gave zero divergences.
+- **Easier.**
+  - On a session day with no news, the 5 min tick costs a few API calls and no writes.
+  - With news, only today's files change, and the new release is made of hard links.
+  - A source with no change spends no CPU or deploy.
+  - Old releases take up only what changed, not 783 MB each.
+  - Memória is now in `v2`.
+- **Obligations.**
+  - **Check in the dashboard whether Direct Upload counts.** In Account Home › Workers & Pages › Plans, look at the build usage after a few deploys and adjust `PAGES_MAX_DEPLOYS_PER_MONTH` and `HOT_FROM_ORIGIN`.
+  - **Caddy.** The `@hot` block (runbook, section 7) with `max-age=30` must go before `@data`.
+  - **Peak on the VPS.** The hot job at the origin puts three small files back on the VPS; watch Caddy's load at peak. The way out is `HOT_FROM_ORIGIN=0`.
+  - **Consistency alert.** Needs a human eye: `DATA_DIR/consistency.json`. Since 2026-11-08, the rebuild runs on a copy of the staging without moving `ready`; on a divergence, the copy is held, notifies the phone, and only `-site publish-held` publishes it.
+- **Changing along with it.**
+  - `PublicDataClient`/`PublicDataRoute` in the app (reading the `origin`).
+  - `scripts/server-deploy.sh` (turns on `fiscal-sync.timer` and removes the old timers).
   - `compose.yaml` (`PAGES_MAX_DEPLOYS_PER_MONTH`).
-  - O ADR 0007 fica valendo para o Pages, o layout `v2`, a validação e o App Attest; os itens 4 e 5 dele (calendário das fases e publicação) passam a ser os deste.
-- **Pendências.**
-  - Os anos de 2023 a 2025 da Assembleia da Paraíba ficavam fora porque passam de 100 páginas no SAPL (o SAPL limita cada página a 100 itens, e 2023 tem 15,5 mil matérias). O teto subiu para 400 páginas, e um ano já fechado é lido do cache por 30 dias; só o ano corrente é relido todo dia.
-  - O snapshot nacional (cerca de 520 MB de heap) ainda é carregado pelos derivados e pelas sobreposições. Dividi-lo por casa é o próximo passo, se a memória apertar.
+  - ADR 0007 still holds for Pages, the `v2` layout, the validation and App Attest; its items 4 and 5 (phase calendar and publishing) become the ones of this ADR.
+- **Pending.**
+  - The years 2023 to 2025 of the Paraíba Assembly were left out because they are over 100 pages on SAPL (SAPL limits each page to 100 items, and 2023 has 15.5 thousand bills). The cap went up to 400 pages, and a year already closed is read from the cache for 30 days; only the current year is re-read every day.
+  - The national snapshot (about 520 MB of heap) is still loaded by the derived jobs and the overlays. Splitting it by house is the next step, if memory gets tight.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Dependência por entidade dentro do `Build` (só a pessoa X, só a votação Y).** Foi descartada. Cada perfil depende das quartis dos pares (benchmarks), da data de hoje (meses de mandato, decaimento do peso), do `updatedAt` de cada fonte citada e do casamento de checagens com todas as pessoas. Rastrear isso à mão seria frágil.
-  - **A troca adotada.** Partições com fronteiras limpas (quente, nacional, cidades e Memória), `Build` rápido e saída por hash dão o mesmo efeito: só o que mudou é gravado e publicado. A verificação semanal pega o que escapar.
-- **Deploy no Pages a cada 5 min.** Cabe só se o Direct Upload não contar no limite, o que não está confirmado. O orçamento mensal com o quente na origem funciona nos dois casos.
-- **R2 ou KV para o quente.** Exigem a zona do domínio na Cloudflare, cobram por operação ou têm cota diária pequena no Free (100 mil leituras no Workers). A VPS já serve o `v1` pelo Caddy.
-- **Manter um processo de longa duração com o conjunto em memória.** Foi a causa da queda que levou ao ADR 0007.
+- **Per-entity dependency inside `Build` (only person X, only vote Y).** Discarded. Each profile depends on the peers' quartiles (benchmarks), on today's date (months in office, weight decay), on the `updatedAt` of each cited source and on matching fact-checks with all the people. Tracking that by hand would be fragile.
+  - **The trade adopted.** Partitions with clean boundaries (hot, national, cities and Memória), a fast `Build` and output by hash give the same effect: only what changed is written and published. The weekly check catches whatever escapes.
+- **Deploy to Pages every 5 min.** It fits only if Direct Upload does not count against the limit, which is not confirmed. The monthly budget with the hot job at the origin works in both cases.
+- **R2 or KV for the hot job.** They require the domain's zone on Cloudflare, charge per operation or have a small daily quota on Free (100 thousand reads on Workers). The VPS already serves `v1` through Caddy.
+- **Keep a long-running process with the set in memory.** It was the cause of the outage that led to ADR 0007.

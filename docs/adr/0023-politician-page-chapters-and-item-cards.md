@@ -1,36 +1,36 @@
-# 0023. A página do político em capítulos, gesto sem dado e cartões de um item
+# 0023. The politician page in chapters, a gesture without data and single-item cards
 
-- **Estado:** Aceito
-- **Data:** 2026-11-02
-- **Mudança:** [FSC-014](../../spdd/prompt/FSC-014-202611020300-[Feat]-politician-page-and-share-an-item.md)
+- **Status:** Accepted
+- **Date:** 2026-11-02
+- **Change:** [FSC-014](../../spdd/prompt/FSC-014-202611020300-[Feat]-politician-page-and-share-an-item.md)
 
-## Contexto
+## Context
 
-A página do político tinha 16 seções numa lista, com traços onde faltava dado, o bonequinho só no topo e as notas escondidas. O usuário pediu uma página didática, que varie conforme a pessoa, com o bonequinho presente ao rolar e a chance de compartilhar um item específico. O app só publica fatos, e o retrato não pode sugerir juízo sobre ninguém.
+The politician page had 16 sections in a list, with dashes where data was missing, the little figure only at the top and the notes hidden. The user asked for an instructive page that varies by person, with the little figure present while scrolling and the chance to share one specific item. The app only publishes facts, and the portrait cannot suggest a judgment about anyone.
 
-## Decisão
+## Decision
 
-1. A página é uma rolagem só, em capítulos com título simples. A ordem é fixa por cargo e só entram os capítulos com dado. Nenhum valor reordena nada.
-2. O retrato fica num cabeçalho fixo ao rolar e faz um gesto neutro por capítulo. O gesto é calculado só a partir do capítulo, então nenhum valor muda o rosto. `sad`, `thumbsUp`, `shakeNo` e `celebrate` não aparecem nesta página. Com Reduzir movimento ou pouca energia, o retrato fica parado.
-3. Dado ausente não aparece. Uma frase no fim diz o que a fonte não cobre para aquele cargo.
-4. Compartilhar ganha uma nota, um mês, o voto de uma pessoa e uma proposta. A nota sempre diz "Uma de N notas de <ano>, total R$ X". O voto traz a proposta. Os cartões seguem sem o bonequinho e usam chaves do site que já existem.
-5. Nota sem CNPJ não vira cartão, porque o cartão circula fora do app e exporia o nome de uma pessoa comum.
-6. As checagens entram na página como "O que circulou sobre <nome>", com aviso de cobertura e crédito, só por data. Sem checagem, não há capítulo nem frase.
-7. O contexto de antes e durante o mandato sai da página, por decisão do usuário ao ver o componente no iPhone. Os arquivos publicados e a Investigação não mudam.
-8. Todo cartão ou linha tem um destino principal, o conteúdo mais importante. Quando ele abre outra tela, a setinha fica à direita, com padding. A pessoa pode ter um botão próprio por cima. Link externo mantém o próprio símbolo, e blocos pequenos em grade ou carrossel ficam sem setinha.
+1. The page is a single scroll, in chapters with plain titles. The order is fixed by office and only chapters with data appear. No value reorders anything.
+2. The portrait stays in a header that is pinned while scrolling and makes one neutral gesture per chapter. The gesture is computed only from the chapter, so no value changes the face. `sad`, `thumbsUp`, `shakeNo` and `celebrate` do not appear on this page. With Reduce Motion or low energy, the portrait stays still.
+3. Missing data does not appear. One sentence at the end says what the source does not cover for that office.
+4. Sharing gains a receipt, a month, one person's vote and a proposal. The receipt always says "One of N receipts from <year>, total R$ X". The vote carries the proposal. The cards stay without the little figure and use site keys that already exist.
+5. A receipt without a CNPJ does not become a card, because the card circulates outside the app and would expose the name of an ordinary person.
+6. Fact-checks enter the page as "What circulated about <name>", with a coverage notice and credit, by date only. Without a fact-check, there is no chapter and no sentence.
+7. The context from before and during the term leaves the page, by the user's decision on seeing the component on the iPhone. The published files and the Investigation do not change.
+8. Every card or row has a main destination, the most important content. When it opens another screen, the small arrow stays on the right, with padding. The person can have a button of their own on top. An external link keeps its own symbol, and small blocks in a grid or carousel have no small arrow.
 
-## Consequências
+## Consequences
 
-- A página fica diferente por cargo, e o roteiro de teste precisa cobrir todos os cargos.
-- Um voto ou uma nota podem circular sozinhos. O cartão leva o contexto e a fonte para reduzir o risco de leitura fora de contexto.
-- A página deixa de usar `List`, e passa a cuidar ela mesma de grupos, separadores e acessibilidade.
-- Quem compartilha uma proposta cai na página da pessoa, porque não há chave própria no site.
-- O brief pede uma marca no retrato; a regra das 72 horas nos cartões de candidato segue no backlog, porque estes cartões não têm retrato.
+- The page differs by office, and the test script needs to cover all offices.
+- A vote or a receipt can circulate alone. The card carries the context and the source to reduce the risk of being read out of context.
+- The page stops using `List`, and takes care of groups, separators and accessibility itself.
+- Whoever shares a proposal lands on the person's page, because there is no key of its own on the site.
+- The brief asks for a mark on the portrait; the 72-hour rule on candidate cards stays in the backlog, because these cards have no portrait.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Abas dentro da página:** cada uma seria mais curta, mas separaria o bonequinho e a história, e esconderia o resto. O usuário escolheu a rolagem.
-- **Ordem por relevância do dado:** poria o mais chamativo primeiro, mas a ordem deixaria de ser explicável e pareceria julgar a pessoa.
-- **Expressão ligada ao dado:** seria mais expressiva, mas contraria o brief e a neutralidade do app.
-- **Só o mês no cartão de gasto:** teria menos risco de contexto, mas não atende ao pedido de um gasto específico. O usuário escolheu a nota e o mês.
-- **Nota de pessoa física no cartão:** é dado oficial, mas exporia alguém comum fora do app.
+- **Tabs inside the page:** each would be shorter, but would separate the little figure from the story, and hide the rest. The user chose the scroll.
+- **Order by relevance of the data:** would put the most eye-catching first, but the order would stop being explainable and would look like judging the person.
+- **Expression tied to the data:** would be more expressive, but goes against the brief and the app's neutrality.
+- **Only the month on the expense card:** would have less context risk, but does not meet the request for a specific expense. The user chose the receipt and the month.
+- **Receipt from an individual on the card:** it is official data, but would expose an ordinary person outside the app.

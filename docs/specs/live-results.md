@@ -1,97 +1,97 @@
-# Apuração ao vivo (histórico)
+# Live vote count (historical)
 
-Congelada em 2026-10-29; a verdade atual está em [`spdd/prompt/FSC-001-202610291700-[Codify]-live-results.md`](../../spdd/prompt/FSC-001-202610291700-[Codify]-live-results.md).
+Frozen on 2026-10-29; the current truth is in [`spdd/prompt/FSC-001-202610291700-[Codify]-live-results.md`](../../spdd/prompt/FSC-001-202610291700-[Codify]-live-results.md).
 
-A apuração das eleições com os números oficiais do TSE: a tela Apuração (em Fiscalizar › Eleições e no card de Hoje) e a Atividade ao Vivo de cada disputa na tela de bloqueio e na Dynamic Island, atualizada pelo servidor por push. As decisões estão em [adr/](../adr/README.md); o que falta fazer está em [backlog.md](../backlog.md).
+The election vote count with the TSE's official numbers: the Apuração screen (in Fiscalizar › Eleições and in the Hoje card) and the Live Activity of each race on the lock screen and in the Dynamic Island, updated by the server through push. The decisions are in [adr/](../adr/README.md); what is left to do is in [backlog.md](../backlog.md).
 
-## Princípios
+## Principles
 
-- **Só o número oficial.** O app mostra o que o TSE publicou, com a hora do arquivo; sem projeção, pesquisa ou "tendência" ("sem projeções nem pesquisas").
-- **Mesma cor para cada candidato, para todo mundo.** A cor é a do partido (`PartyPalette`), nunca a da Lente.
-- **O servidor só publica e empurra.** O TSE é lido uma vez no servidor; o app lê arquivos estáticos e recebe push, nunca consulta o TSE ([ADR 0002](../adr/0002-static-first-server.md)).
-- **Nada da pessoa vai junto.** O registro da Atividade ao Vivo leva só o token de push, a disputa e o ambiente, protegido por App Attest.
+- **Only the official number.** The app shows what the TSE published, with the file's time; no projection, poll or "trend" ("sem projeções nem pesquisas").
+- **Same color for each candidate, for everyone.** The color is the party's (`PartyPalette`), never the Lens's.
+- **The server only publishes and pushes.** The TSE is read once on the server; the app reads static files and receives push, and never queries the TSE ([ADR 0002](../adr/0002-static-first-server.md)).
+- **Nothing about the person goes along.** The Live Activity registration carries only the push token, the race and the environment, protected by App Attest.
 
-## Onde fica
+## Where it lives
 
-| Target | O que fica nele |
+| Target | What lives in it |
 | --- | --- |
-| `FiscalDomain` (`LiveResults/`) | `Race`, `RaceCandidate`, `Race+Decision` (regra de decidido e de vencedor), `RaceActivity` (estado e relevância da Atividade) |
-| `FiscalData` (`LiveResults/`) | `LiveResultsClient` (leitura e registro de tokens), `AppAttestor` |
-| `FeatureLiveResults` | `LiveResultsModel`, `LiveResultsScreen`, `RaceDetailScreen`, `RaceActivities` (início, fim e tokens) |
+| `FiscalDomain` (`LiveResults/`) | `Race`, `RaceCandidate`, `Race+Decision` (rule for decided and winner), `RaceActivity` (state and relevance of the Activity) |
+| `FiscalData` (`LiveResults/`) | `LiveResultsClient` (reading and token registration), `AppAttestor` |
+| `FeatureLiveResults` | `LiveResultsModel`, `LiveResultsScreen`, `RaceDetailScreen`, `RaceActivities` (start, end and tokens) |
 | `Fiscal/FiscalWidgets` | `RaceLiveActivity`, `RaceWinnerLockScreen`, `RaceBoard` |
-| `AppShell` | `Route.races` em Fiscalizar; `fiscal://races` |
-| `server/` (`cmd/server`, imagem `fiscal-api`) | Leitura do TSE, arquivos `v1/races*.json`, registro de tokens, App Attest e push APNs |
+| `AppShell` | `Route.races` in Fiscalizar; `fiscal://races` |
+| `server/` (`cmd/server`, `fiscal-api` image) | TSE reading, `v1/races*.json` files, token registration, App Attest and APNs push |
 
-## Mecânicas e regras
+## Mechanics and rules
 
-### Disputas e leitura do TSE
+### Races and TSE reading
 
-- A eleição de 2026 tem 7 disputas no 2º turno: `presidente-br` e governador de AC, AM, DF, ES, RN e TO.
-- O servidor lê `https://resultados.tse.jus.br/oficial/ele2026` a cada 20 s (`POLL_INTERVAL`, de 5 s a 10 min), com 10 s de limite por pedido, e grava `PUBLIC_DIR/v1/races.json` e `races/{id}.json`, com `.gz`. Só empurra push quando o placar muda e para depois do fim.
-- Na carga de dados, o job `apuracao` roda a cada 20 s só nos dias de eleição (2026-10-04 e 2026-10-25).
+- The 2026 election has 7 races in the 2nd round: `presidente-br` and governor of AC, AM, DF, ES, RN and TO.
+- The server reads `https://resultados.tse.jus.br/oficial/ele2026` every 20 s (`POLL_INTERVAL`, from 5 s to 10 min), with a 10 s limit per request, and writes `PUBLIC_DIR/v1/races.json` and `races/{id}.json`, with `.gz`. It only sends push when the scoreboard changes and stops after the end.
+- In the data load, the `apuracao` job runs every 20 s only on election days (2026-10-04 and 2026-10-25).
 
-### O que o app lê
+### What the app reads
 
-1. `v2/races.json` na CDN de dados, usado só se foi buscado há no máximo 300 s ou se nenhuma disputa está ao vivo.
-2. Senão, `GET /api/v1/races` em `FiscalAPIURL` (`https://fiscal.byescaleira.com/api`), com 15 s de limite.
-3. Sem rede, o `races.json` do pacote offline, com o aviso "Sem conexão. Mostrando os últimos números recebidos."
+1. `v2/races.json` on the data CDN, used only if it was fetched at most 300 s ago or if no race is live.
+2. Otherwise, `GET /api/v1/races` at `FiscalAPIURL` (`https://fiscal.byescaleira.com/api`), with a 15 s limit.
+3. With no network, the `races.json` from the offline package, with the notice "Sem conexão. Mostrando os últimos números recebidos."
 
-- A tela atualiza a cada 15 s enquanto está aberta e ao puxar para baixo. `GET /api/v1/races/{id}` responde 503 `not_ready` com `Retry-After: 20` antes do primeiro arquivo.
+- The screen refreshes every 15 s while it is open and on pull down. `GET /api/v1/races/{id}` answers 503 `not_ready` with `Retry-After: 20` before the first file.
 
-### Tela
+### Screen
 
-- O cartão principal é o de presidente; as outras disputas ficam agrupadas por região (N, NE, CO, SE, S), com filtros por região e por situação (todas, apurando, decididas).
-- O detalhe tem Candidatos, Votos e eleitores e Apuração. No 1º turno, quando não é um duelo de dois, uma linha tracejada marca 50% dos válidos.
-- Quando uma disputa vira final com a tela aberta, o VoiceOver anuncia.
+- The main card is the president's; the other races are grouped by region (N, NE, CO, SE, S), with filters by region and by status (todas, apurando, decididas).
+- The detail has Candidatos, Votos e eleitores and Apuração. In the 1st round, when it is not a two-way duel, a dashed line marks 50% of the valid votes.
+- When a race becomes final with the screen open, VoiceOver announces it.
 
-### Decidido e vencedor
+### Decided and winner
 
-| Situação | Resultado |
+| Situation | Result |
 | --- | --- |
-| Disputa `final`, 100% apurado ou algum candidato eleito | decidida |
-| Candidato marcado eleito pelo TSE | vencedor |
-| Decidida sem eleito, no 2º turno ou com até 2 candidatos | vencedor = o primeiro |
-| Decidida sem eleito, no 1º turno com mais de 2 candidatos | sem vencedor (vai ao 2º turno) |
+| Race `final`, 100% counted or some candidate elected | decided |
+| Candidate marked elected by the TSE | winner |
+| Decided with no one elected, in the 2nd round or with up to 2 candidates | winner = the first |
+| Decided with no one elected, in the 1st round with more than 2 candidates | no winner (goes to the 2nd round) |
 
-- A disputa com vencedor vira o cartaz de vitória no compartilhar ([share-cards-and-art.md](share-cards-and-art.md)).
+- A race with a winner becomes the victory card in sharing ([share-cards-and-art.md](share-cards-and-art.md)).
 
-### Atividade ao Vivo
+### Live Activity
 
-- A pessoa segue uma disputa na tela; o app inicia a Atividade com `pushType: .token` e, se o sistema recusar, sem push.
-- Fica velha (`staleDate`) 600 s depois da última atualização; relevância 100 para presidente e 50 para governador.
-- Atualização por push: prioridade baixa e `stale-date` de agora + 10 min. Fim: `event: end`, prioridade alta, alerta "Resultado" / "<Nome> foi eleito(a)" (ou "Apuração encerrada") e `dismissal-date` de agora + 4 h (14.400 s).
-- Parar de seguir encerra a Atividade na hora e remove o token.
+- The person follows a race on the screen; the app starts the Activity with `pushType: .token` and, if the system refuses, without push.
+- It becomes stale (`staleDate`) 600 s after the last update; relevance 100 for president and 50 for governor.
+- Update by push: low priority and `stale-date` of now + 10 min. End: `event: end`, high priority, alert "Resultado" / "<Nome> foi eleito(a)" (or "Apuração encerrada") and `dismissal-date` of now + 4 h (14,400 s).
+- Unfollowing ends the Activity at once and removes the token.
 
-### Registro do token
+### Token registration
 
-- O token (hex) espera numa fila e vai em `POST /api/v1/live-activities` com `{raceId, pushToken, environment, challenge}`; o ambiente é `development` em Debug e `production` no resto. Ao encerrar, `DELETE /api/v1/live-activities` com o mesmo corpo.
-- O servidor aceita corpo de até 4 KiB e token de 32 a 400 caracteres hex; guarda disputa, token, ambiente e data em `registrations.json`, por até 12 h, com no máximo 50.000 registros e 20 por origem (IP com hash e sal, não gravado). Erros: 409 `token_bound_to_other_race`, 429 `too_many_registrations`, 507 `capacity_reached`.
-- Token que o APNs recusa (`BadDeviceToken`, `Unregistered`, `ExpiredToken`) é apagado.
-- Limites por IP: 120 leituras e 120 escritas por minuto; sem App Attest, 10 por minuto.
+- The token (hex) waits in a queue and goes in `POST /api/v1/live-activities` with `{raceId, pushToken, environment, challenge}`; the environment is `development` in Debug and `production` otherwise. On ending, `DELETE /api/v1/live-activities` with the same body.
+- The server accepts a body of up to 4 KiB and a token of 32 to 400 hex characters; it stores race, token, environment and date in `registrations.json`, for up to 12 h, with at most 50,000 records and 20 per origin (IP with hash and salt, not stored). Errors: 409 `token_bound_to_other_race`, 429 `too_many_registrations`, 507 `capacity_reached`.
+- A token that APNs refuses (`BadDeviceToken`, `Unregistered`, `ExpiredToken`) is deleted.
+- Limits per IP: 120 reads and 120 writes per minute; without App Attest, 10 per minute.
 
 ### App Attest
 
-- O app pede um desafio (`POST /api/v1/attest/challenge`, válido por 2 min, até 8 abertos por cliente), atesta a chave uma vez (`POST /api/v1/attest/keys`) e guarda o id da chave; cada registro leva `X-Fiscal-Attest-Key` e `X-Fiscal-Attest-Assertion`.
-- Com `401 attest_unknown_key`, o app esquece a chave e tenta de novo uma vez.
-- Modos do servidor: `off`, `optional` (padrão quando há app id) e `required` (na VPS desde 2026-10-26). Ambiente de desenvolvimento só com `APPATTEST_ALLOW_DEVELOPMENT=1`. Chave sem uso por 400 dias sai de `attest-keys.json`.
-- O app usa o ambiente `production` do App Attest (`com.apple.developer.devicecheck.appattest-environment`).
+- The app asks for a challenge (`POST /api/v1/attest/challenge`, valid for 2 min, up to 8 open per client), attests the key once (`POST /api/v1/attest/keys`) and stores the key id; each registration carries `X-Fiscal-Attest-Key` and `X-Fiscal-Attest-Assertion`.
+- With `401 attest_unknown_key`, the app forgets the key and tries again once.
+- Server modes: `off`, `optional` (default when there is an app id) and `required` (on the VPS since 2026-10-26). The development environment only with `APPATTEST_ALLOW_DEVELOPMENT=1`. A key unused for 400 days leaves `attest-keys.json`.
+- The app uses App Attest's `production` environment (`com.apple.developer.devicecheck.appattest-environment`).
 
-## Construção
+## Build
 
-1. **Domínio:** `RaceTests`, `RaceScenarioTests` e `RaceActivityPlanTests` em `FiscalDomainTests`.
-2. **Dados:** `LiveResultsClientTests` e `ShowcaseLiveResultsTests` em `FiscalDataTests`; cenários de tela com `-FiscalLiveScenario` em Debug.
-3. **Feature:** `LiveResultsModelTests`; `TodayRaceBoardTests` para o card de Hoje.
-4. **Servidor:** `internal/tse`, `internal/live`, `internal/store`, `internal/apns`, `internal/appattest` e `internal/httpapi`, com `go test ./...`.
-5. **Textos:** pt-BR no catálogo do app e no dos widgets.
+1. **Domain:** `RaceTests`, `RaceScenarioTests` and `RaceActivityPlanTests` in `FiscalDomainTests`.
+2. **Data:** `LiveResultsClientTests` and `ShowcaseLiveResultsTests` in `FiscalDataTests`; screen scenarios with `-FiscalLiveScenario` in Debug.
+3. **Feature:** `LiveResultsModelTests`; `TodayRaceBoardTests` for the Hoje card.
+4. **Server:** `internal/tse`, `internal/live`, `internal/store`, `internal/apns`, `internal/appattest` and `internal/httpapi`, with `go test ./...`.
+5. **Texts:** pt-BR in the app catalog and in the widgets catalog.
 
-## O que fica com você
+## What is left to you
 
-- Chave APNs em `/opt/fiscal-api/secrets/apns.p8` e o deploy do `fiscal-api` na VPS ([runbook](../server-runbook.md)).
-- Teste ponta a ponta no iPhone físico antes de cada eleição ([backlog](../backlog.md)).
+- APNs key at `/opt/fiscal-api/secrets/apns.p8` and the `fiscal-api` deploy on the VPS ([runbook](../server-runbook.md)).
+- End-to-end test on a physical iPhone before each election ([backlog](../backlog.md)).
 
-## Histórico
+## History
 
-| Data | Mudança ou ADR |
+| Date | Change or ADR |
 | --- | --- |
 | 2026-10-29 | [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md) |
 | 2026-10-26 | [0007](../adr/0007-pages-cdn-phased-ingest.md) |
