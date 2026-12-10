@@ -11,7 +11,7 @@ Fiscal was born from the `byescaleira-workspace` plugin template, which came wit
 ## Decision
 
 - Record each decision about architecture, data, dependencies, platform, monetization or audit exception in an ADR at `docs/adr/NNNN-<titulo>.md`, from the [0000-template.md](0000-template.md) model, and add the line to the [index](README.md).
-- One ADR per decision, short, in pt-BR, with the file title in English.
+- One ADR per decision, short, in English, title included. Until 2026-12-10 they were written in pt-BR; those were translated.
 - An accepted ADR is not rewritten: when the decision changes, a new ADR supersedes it and the old one gets the status **Superseded by NNNN**.
 - `docs/decisions.md` stays as the history of what was decided before this ADR and receives no new entries.
 

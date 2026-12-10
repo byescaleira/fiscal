@@ -4,7 +4,7 @@ The non-negotiable rules of the repository. They apply to every change, by any p
 
 ## Rules
 
-1. **Language.** Reply in pt-BR, including progress notes. Code, text keys and commits in English.
+1. **Language.** Reply in pt-BR, including progress notes. Documents, code, text keys and commits in English.
 2. **Process.** Every behavior change goes through SPDD ([ADR 0019](adr/0019-spdd-process.md)):
    - analysis and REASONS Canvas in `spdd/`;
    - the user's ok on the canvas before the code;
