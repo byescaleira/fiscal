@@ -1,28 +1,28 @@
-# 0012. Constituição: versão e "fato, não opinião"
+# 0012. Constitution: version and "fact, not opinion"
 
-- **Estado:** Aceito
-- **Data:** 2026-10-29
-- **Mudança:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
+- **Status:** Accepted
+- **Date:** 2026-10-29
+- **Change:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
 
-## Contexto
+## Context
 
-A constituição tinha 12 regras e duas decisões do usuário estavam fora dela:
+The constitution had 12 rules and two of the user's decisions were outside it:
 
-- **Versão:** em 2026-10-28 o usuário decidiu, para todo o código dele, versionamento profissional sempre e apps Apple a partir do 26 com tudo do 27 (skill `sdd`, `references/versioning.md`). O Fiscal já roda do 26 (`IPHONEOS_DEPLOYMENT_TARGET = 26.0`, `MARKETING_VERSION = 1.0.0` em todos os alvos) e já tem `CHANGELOG.md`, mas nenhuma regra obrigava o `Unreleased` em todo PR nem pedia ok para a tag.
-- **Credibilidade:** em 2026-10-26 o usuário pediu "só fatos" ([brief](../brief.md), "Credibilidade: só fatos"; README, "Princípios"): números e textos oficiais como vieram, fonte e data em cada bloco, "—" para dado ausente, nada de adjetivo de valor nem causa atribuída, e a explicação do motivo em tudo que é estimado. A regra vivia só no brief e nas specs, e um agente que não os lesse podia quebrá-la.
+- **Version:** on 2026-10-28 the user decided, for all his code, professional versioning always and Apple apps from 26 on with everything from 27 (skill `sdd`, `references/versioning.md`). Fiscal already runs from 26 (`IPHONEOS_DEPLOYMENT_TARGET = 26.0`, `MARKETING_VERSION = 1.0.0` in all targets) and already has `CHANGELOG.md`, but no rule required `Unreleased` in every PR or asked for an ok for the tag.
+- **Credibility:** on 2026-10-26 the user asked for "only facts" ([brief](../brief.md), "Credibility: facts only"; README, "Principles"): official numbers and texts as they came, source and date in each block, "—" for missing data, no value adjective and no attributed cause, and the explanation of why in everything that is estimated. The rule lived only in the brief and in the specs, and an agent that did not read them could break it.
 
-## Decisão
+## Decision
 
-- Acrescente a regra 13, **Versão**, igual à do template do workspace: mínimo 26, tudo do 27 atrás de `#available` com alternativa no 26, `MARKETING_VERSION` SemVer igual em todos os alvos, `CHANGELOG.md` com `Unreleased` em todo PR e tag `vX.Y.Z` em cada versão da loja só com o ok do usuário.
-- Acrescente a regra 14, **Fato, não opinião; incerteza explicada**, própria do Fiscal: fonte e data em cada número, "—" no lugar do dado ausente, nada de adjetivo de valor, causa atribuída, nota ou ranking de pessoas, a mesma regra para todos, e uma linha "Estimado: …" ao lado de tudo que não é número oficial, dizendo o que ficou sem medir.
+- Add rule 13, **Version**, the same as the workspace template's: minimum 26, everything from 27 behind `#available` with a fallback on 26, SemVer `MARKETING_VERSION` equal in all targets, `CHANGELOG.md` with `Unreleased` in every PR and tag `vX.Y.Z` for each store version only with the user's ok.
+- Add rule 14, **Fact, not opinion; uncertainty explained**, specific to Fiscal: source and date on each number, "—" in place of missing data, no value adjective, attributed cause, grade or ranking of people, the same rule for everyone, and a line "Estimado: …" next to everything that is not an official number, saying what was left unmeasured.
 
-## Consequências
+## Consequences
 
-- O revisor de código cobra o `CHANGELOG` em todo PR; a tag e a release entram na lista de aprovação humana do `AGENTS.md`.
-- Texto, explicação gerada e cartaz que qualifiquem uma pessoa, um voto ou um partido são bloqueadores de revisão, mesmo fora do Fiscal na Web ou do site.
-- A regra 14 é a que [credibility.md](../specs/credibility.md) detalha; mudar a spec não pode afrouxar a regra.
+- The code reviewer demands the `CHANGELOG` in every PR; the tag and the release go on `AGENTS.md`'s human approval list.
+- Text, generated explanation and poster that qualify a person, a vote or a party are review blockers, even outside Fiscal Web or the site.
+- Rule 14 is the one that [credibility.md](../specs/credibility.md) details; changing the spec cannot loosen the rule.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Deixar a credibilidade só no brief:** o brief é visão de produto, não regra; agentes de frentes paralelas não o leem inteiro.
-- **Regra de versão só no `AGENTS.md`:** a constituição é o que vence qualquer outro texto e o que o hook e os revisores conferem.
+- **Leave credibility only in the brief:** the brief is product vision, not a rule; agents on parallel fronts do not read all of it.
+- **Version rule only in `AGENTS.md`:** the constitution is what beats any other text and what the hook and the reviewers check.

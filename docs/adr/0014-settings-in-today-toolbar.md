@@ -1,32 +1,32 @@
-# 0014. Ajustes na toolbar de Hoje, não numa aba
+# 0014. Settings in the Hoje toolbar, not in a tab
 
-- **Estado:** Aceito
-- **Data:** 2026-10-29
-- **Mudança:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
+- **Status:** Accepted
+- **Date:** 2026-10-29
+- **Change:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
 
-## Contexto
+## Context
 
-O template põe Ajustes como uma aba. O Fiscal tem cinco abas de conteúdo (Hoje, Região, Votações, Dinheiro e Fiscalizar, esta com `Tab(role: .search)`), e uma sexta aba só de configuração tiraria espaço da barra para algo que a pessoa abre raramente. O brief registra a decisão do usuário: "Ajustes saem da barra de abas e viram um botão na toolbar de Hoje, onde a pessoa também edita a Lente". A skill `byescaleira-sdd` (`settings-structure.md`) também fixa uma ordem de grupos que o Fiscal adapta, porque não tem assinatura, idioma nem backup.
+The template puts Settings (Ajustes) in a tab. Fiscal has five content tabs (Hoje, Região, Votações, Dinheiro and Fiscalizar, the last with `Tab(role: .search)`), and a sixth tab only for configuration would take space from the bar for something the person rarely opens. The brief records the user's decision: "Ajustes leave the tab bar and become a button in the Hoje toolbar, where the person also edits the Lens". The `byescaleira-sdd` skill (`settings-structure.md`) also fixes an order of groups that Fiscal adapts, because it has no subscription, language or backup.
 
-## Decisão
+## Decision
 
-- No iPhone, no iPad e no visionOS, Ajustes abre pela toolbar de Hoje: o botão `gearshape` ("Ajustes") abre `Route.settings` na pilha de Hoje, ao lado do botão `heart` ("Quem você apoia"), que abre a Lente. No Mac, o mesmo botão é um `SettingsLink` para a janela de Ajustes do sistema. O link `fiscal://settings` abre Ajustes em Hoje.
-- A ordem dos grupos é fixa:
-  1. **Seu Fiscal:** cartão da Lente (quem você apoia, temas e aparência) e Artistas.
-  2. **Aparência:** tema, cor de destaque e ícone do app.
-  3. **Seus dados e privacidade:** dados offline, sem conta e sem anúncio, investigações no iCloud, a Lente fica no aparelho, destaques na tela de bloqueio (só iOS) e a política de privacidade.
-  4. **Fontes e método:** "Como medimos" e as fontes oficiais, quando a lista de fontes carrega.
-  5. **Sobre:** guias (com a flag `guides`), novidades e "Sobre o Fiscal".
-  6. **Desenvolvedor:** só em Debug.
-- Grupo novo entra nesta lista por um ADR que substitua este, ou como linha dentro de um grupo existente.
+- On iPhone, iPad and visionOS, Ajustes opens from the Hoje toolbar: the `gearshape` button ("Ajustes") opens `Route.settings` on the Hoje stack, next to the `heart` button ("Quem você apoia"), which opens the Lens. On Mac, the same button is a `SettingsLink` to the system's Settings window. The link `fiscal://settings` opens Ajustes on Hoje.
+- The order of the groups is fixed:
+  1. **Seu Fiscal:** the Lens card (who you support, themes and appearance) and Artistas.
+  2. **Aparência:** theme, accent color and app icon.
+  3. **Seus dados e privacidade:** offline data, no account and no ads, investigations in iCloud, the Lens stays on the device, highlights on the lock screen (iOS only) and the privacy policy.
+  4. **Fontes e método:** "Como medimos" and the official sources, when the list of sources loads.
+  5. **Sobre:** guides (with the `guides` flag), what's new and "Sobre o Fiscal".
+  6. **Desenvolvedor:** Debug only.
+- A new group enters this list through an ADR that supersedes this one, or as a row inside an existing group.
 
-## Consequências
+## Consequences
 
-- A barra de abas fica só com conteúdo; Ajustes continua a um toque de Hoje e por deep link.
-- Atalhos e guias que citam Ajustes dizem "Hoje › Ajustes", nunca "aba Ajustes".
-- Testes de interface e o roteiro de [validation.md](../validation.md) abrem Ajustes pela toolbar de Hoje.
+- The tab bar holds only content; Ajustes stays one tap from Hoje and reachable by deep link.
+- Shortcuts and guides that cite Ajustes say "Hoje › Ajustes", never "Ajustes tab".
+- Interface tests and the script in [validation.md](../validation.md) open Ajustes from the Hoje toolbar.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Aba Ajustes:** sexta aba, gasta espaço com algo raro e empurra Fiscalizar.
-- **Ajustes no menu do perfil ou na busca:** escondido demais; a pessoa procura em Hoje, onde também edita a Lente.
+- **Ajustes tab:** a sixth tab, spends space on something rare and pushes Fiscalizar.
+- **Ajustes in the profile menu or in search:** too hidden; the person looks in Hoje, where they also edit the Lens.

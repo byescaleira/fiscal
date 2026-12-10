@@ -1,53 +1,53 @@
-# Decisões de arquitetura (ADRs)
+# Architecture decisions (ADRs)
 
-Cada decisão que molda o Fiscal além de uma única mudança ganha um registro curto aqui: o contexto, o que foi decidido, as consequências e as alternativas. As decisões de antes dos ADRs estão em [decisions.md](../decisions.md), como histórico.
+Each decision that shapes Fiscal beyond a single change gets a short record here: the context, what was decided, the consequences and the alternatives. The decisions from before the ADRs are in [decisions.md](../decisions.md), as history.
 
-## Quando escrever
+## When to write one
 
-- Arquitetura, targets e dependências entre eles; dependência externa nova.
-- Dados: schema, migração, CloudKit, backup, o que sai do aparelho.
-- Plataforma, versão mínima, integração com o sistema, monetização.
-- Exceção do lint ou da auditoria (`.byescaleira-sdd.json › allow`).
-- Qualquer regra que contrarie a [constituição](../constitution.md) ou a skill `byescaleira-sdd` (a constituição muda no mesmo commit).
+- Architecture, targets and the dependencies between them; a new external dependency.
+- Data: schema, migration, CloudKit, backup, what leaves the device.
+- Platform, minimum version, system integration, monetization.
+- A lint or audit exception (`.byescaleira-sdd.json › allow`).
+- Any rule that goes against the [constitution](../constitution.md) or the `byescaleira-sdd` skill (the constitution changes in the same commit).
 
-## Como escrever
+## How to write one
 
-1. Copie [0000-template.md](0000-template.md) para `NNNN-<titulo-em-kebab-case>.md`, com o próximo número livre de quatro dígitos e o título em inglês.
-2. Preencha em pt-BR, curto: uma decisão por ADR.
-3. Estado: **Proposto** enquanto espera o usuário; **Aceito** com o ok; **Substituído por NNNN** quando outro ADR o troca (o antigo não é apagado nem reescrito, só ganha o novo estado).
-4. Acrescente a linha no índice abaixo, no mesmo commit.
+1. Copy [0000-template.md](0000-template.md) to `NNNN-<titulo-em-kebab-case>.md`, with the next free four-digit number and the title in English.
+2. Fill it in pt-BR, short: one decision per ADR.
+3. Status: **Proposed** while it waits for the user; **Accepted** with the ok; **Superseded by NNNN** when another ADR replaces it (the old one is neither deleted nor rewritten, it only gets the new status).
+4. Add the row to the index below, in the same commit.
 
-## Índice
+## Index
 
-| ADR | Título | Estado |
+| ADR | Title | Status |
 | --- | --- | --- |
-| [0001](0001-record-architecture-decisions.md) | Registrar decisões em ADRs | Aceito |
-| [0002](0002-static-first-server.md) | Servidor estático primeiro: tudo pronto, nada calculado por acesso | Aceito; push por canal e registro de token substituídos por [0028](0028-app-reads-only-from-cdn-and-local-alerts.md) |
-| [0003](0003-portuguese-only.md) | O Fiscal é só em português do Brasil | Aceito |
-| [0004](0004-lens-on-device-store.md) | A Lente fica num banco só do aparelho; os seguidos no iCloud privado | Aceito |
-| [0005](0005-data-ingest-process.md) | Carga de dados num processo próprio, com ligações e slugs guardados no servidor | Aceito |
-| [0006](0006-ingest-sqlite-store.md) | A carga guarda tudo num SQLite com histórico, e os arquivos públicos saem dele | Aceito |
-| [0007](0007-pages-cdn-phased-ingest.md) | Dados públicos no Cloudflare Pages, carga em fases na VPS atual e App Attest no registro | Aceito; calendário e publicação substituídos por [0008](0008-smart-sync.md); reserva na VPS, pushes e App Attest substituídos por [0028](0028-app-reads-only-from-cdn-and-local-alerts.md) |
-| [0008](0008-smart-sync.md) | Sincronização por cadência, detecção de mudança e reconstrução incremental | Aceito |
-| [0009](0009-bricolage-emphasis-font.md) | Bricolage Grotesque como fonte de ênfase, SF Pro no corpo | Aceito |
-| [0010](0010-byescaleira-kit.md) | Design, componentes e idioma vêm do byescaleira-kit | Aceito |
-| [0011](0011-free-app-noncommercial-license.md) | App gratuito sem StoreKit e código sob a PolyForm Noncommercial | Aceito |
-| [0012](0012-constitution-version-and-facts.md) | Constituição: versão e "fato, não opinião" | Aceito |
-| [0013](0013-party-symbol-icons.md) | Ícones alternativos de partido com símbolos genéricos, atrás de flag | Aceito |
-| [0014](0014-settings-in-today-toolbar.md) | Ajustes na toolbar de Hoje, não numa aba | Aceito |
-| [0015](0015-background-fetch-offline-pack.md) | Modo `fetch` em segundo plano para o pacote offline | Aceito |
-| [0016](0016-web-companion-after-1-0.md) | Fiscal na Web só depois da 1.0 | Aceito |
-| [0017](0017-app-store-privacy-label.md) | Rótulo de privacidade da loja com os tokens e as chaves guardados no servidor | Substituído por [0028](0028-app-reads-only-from-cdn-and-local-alerts.md) |
-| [0018](0018-widgets-read-public-data.md) | Os widgets leem os dados públicos direto, sem retrato escrito pelo app | Proposto |
-| [0019](0019-spdd-process.md) | Processo SPDD no lugar de specs e mudanças | Aceito |
-| [0020](0020-share-to-social-networks.md) | Compartilhar nas redes sem SDK de terceiros | Aceito |
-| [0021](0021-end-of-lens-support-on-device.md) | O fim da Lente: apoio só no aparelho, sem efeito na ordem das telas | Aceito |
-| [0022](0022-feed-first-tab-and-region.md) | O Feed é a primeira aba, e a Região guarda o lugar e quem a pessoa segue | Aceito |
-| [0023](0023-politician-page-chapters-and-item-cards.md) | A página do político em capítulos, gesto sem dado e cartões de um item | Aceito |
-| [0024](0024-reveal-bar-following-and-ballots-screens.md) | A barra ao rolar, quem você segue no Feed e os votos em tela própria | Aceito |
-| [0025](0025-portrait-by-slug-and-hero-cards-follow-the-mode.md) | O retrato vem do identificador, e os cartões pretos seguem o modo | Aceito |
-| [0026](0026-shader-effects-never-carry-data.md) | Efeito de shader nunca carrega dado | Aceito |
-| [0027](0027-private-likes-on-device.md) | Curtir é privado e fica só no aparelho | Aceito |
-| [0028](0028-app-reads-only-from-cdn-and-local-alerts.md) | O app só lê a CDN, e os alertas de destaque são locais | Aceito |
-| [0029](0029-current-party-and-load-alert.md) | O cargo em exercício usa o partido mais recente, e a carga avisa quando falha | Aceito |
-| [0030](0030-site-on-cloudflare-pages.md) | O site e os links universais na Cloudflare Pages | Aceito |
+| [0001](0001-record-architecture-decisions.md) | Record decisions in ADRs | Accepted |
+| [0002](0002-static-first-server.md) | Static-first server: everything ready, nothing computed per request | Accepted; channel push and token registration superseded by [0028](0028-app-reads-only-from-cdn-and-local-alerts.md) |
+| [0003](0003-portuguese-only.md) | Fiscal is only in Brazilian Portuguese | Accepted |
+| [0004](0004-lens-on-device-store.md) | The Lens lives in a device-only database; followed people in private iCloud | Accepted |
+| [0005](0005-data-ingest-process.md) | Data load in its own process, with links and slugs kept on the server | Accepted |
+| [0006](0006-ingest-sqlite-store.md) | The load keeps everything in a SQLite with history, and the public files come out of it | Accepted |
+| [0007](0007-pages-cdn-phased-ingest.md) | Public data on Cloudflare Pages, phased load on the current VPS and App Attest on registration | Accepted; calendar and publishing superseded by [0008](0008-smart-sync.md); VPS fallback, pushes and App Attest superseded by [0028](0028-app-reads-only-from-cdn-and-local-alerts.md) |
+| [0008](0008-smart-sync.md) | Sync by cadence, change detection and incremental rebuild | Accepted |
+| [0009](0009-bricolage-emphasis-font.md) | Bricolage Grotesque as the emphasis font, SF Pro for body text | Accepted |
+| [0010](0010-byescaleira-kit.md) | Design, components and language come from byescaleira-kit | Accepted |
+| [0011](0011-free-app-noncommercial-license.md) | Free app without StoreKit and code under PolyForm Noncommercial | Accepted |
+| [0012](0012-constitution-version-and-facts.md) | Constitution: version and "fact, not opinion" | Accepted |
+| [0013](0013-party-symbol-icons.md) | Alternate party icons with generic symbols, behind a flag | Accepted |
+| [0014](0014-settings-in-today-toolbar.md) | Settings in the Today toolbar, not in a tab | Accepted |
+| [0015](0015-background-fetch-offline-pack.md) | Background `fetch` mode for the offline pack | Accepted |
+| [0016](0016-web-companion-after-1-0.md) | Fiscal on the Web only after 1.0 | Accepted |
+| [0017](0017-app-store-privacy-label.md) | Store privacy label with the tokens and keys kept on the server | Superseded by [0028](0028-app-reads-only-from-cdn-and-local-alerts.md) |
+| [0018](0018-widgets-read-public-data.md) | Widgets read the public data directly, with no snapshot written by the app | Proposed |
+| [0019](0019-spdd-process.md) | SPDD process in place of specs and changes | Accepted |
+| [0020](0020-share-to-social-networks.md) | Share to social networks without a third-party SDK | Accepted |
+| [0021](0021-end-of-lens-support-on-device.md) | The end of the Lens: support only on the device, with no effect on screen order | Accepted |
+| [0022](0022-feed-first-tab-and-region.md) | The Feed is the first tab, and Region keeps the place and who the person follows | Accepted |
+| [0023](0023-politician-page-chapters-and-item-cards.md) | The politician page in chapters, a gesture without data and single-item cards | Accepted |
+| [0024](0024-reveal-bar-following-and-ballots-screens.md) | The bar on scroll, who you follow in the Feed and the ballots on their own screen | Accepted |
+| [0025](0025-portrait-by-slug-and-hero-cards-follow-the-mode.md) | The portrait comes from the identifier, and the black cards follow the mode | Accepted |
+| [0026](0026-shader-effects-never-carry-data.md) | A shader effect never carries data | Accepted |
+| [0027](0027-private-likes-on-device.md) | Liking is private and stays only on the device | Accepted |
+| [0028](0028-app-reads-only-from-cdn-and-local-alerts.md) | The app only reads the CDN, and the highlight alerts are local | Accepted |
+| [0029](0029-current-party-and-load-alert.md) | The office in exercise uses the most recent party, and the load warns when it fails | Accepted |
+| [0030](0030-site-on-cloudflare-pages.md) | The site and the universal links on Cloudflare Pages | Accepted |

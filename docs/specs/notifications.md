@@ -1,74 +1,74 @@
-# Alertas (histórico)
+# Alerts (historical)
 
-Congelada em 2026-10-29; a verdade atual está em [`spdd/prompt/FSC-007-202610291700-[Codify]-notifications.md`](../../spdd/prompt/FSC-007-202610291700-[Codify]-notifications.md).
+Frozen on 2026-10-29; the current truth is in [`spdd/prompt/FSC-007-202610291700-[Codify]-notifications.md`](../../spdd/prompt/FSC-007-202610291700-[Codify]-notifications.md).
 
-O Fiscal avisa a pessoa só por Atividades ao Vivo: o resultado de uma disputa que ela segue e o destaque do momento de maior peso. Não há notificação comum nem pedido de permissão de notificações. Os alertas são raros e iguais para todo mundo: o servidor não sabe quem é a pessoa nem o que ela apoia. O que falta fazer está em [backlog.md](../backlog.md).
+Fiscal alerts the person only through Live Activities: the result of a race they follow and the highlight of the moment with the greatest weight. There is no ordinary notification or notification permission request. Alerts are rare and the same for everyone: the server does not know who the person is or whom they support. What is left to do is in [backlog.md](../backlog.md).
 
-## Princípios
+## Principles
 
-- **Raro.** Só quando o dado pede: o fim de uma disputa seguida ou um destaque de peso 85 ou mais do último dia, nunca rotina diária.
-- **Igual para todos.** O destaque é o mesmo para qualquer pessoa; a Lente nunca escolhe nem muda o alerta.
-- **Só um código anônimo sai do aparelho.** O registro leva o token de push da Apple e o ambiente, protegido por App Attest; nada da Lente, do lugar ou dos seguidos.
-- **Desligar é fácil.** O destaque se desliga em Ajustes; a disputa, ao deixar de segui-la.
+- **Rare.** Only when the data calls for it: the end of a followed race or a highlight with weight 85 or more from the last day, never a daily routine.
+- **Same for everyone.** The highlight is the same for any person; the Lens never chooses or changes the alert.
+- **Only an anonymous code leaves the device.** The registration carries Apple's push token and the environment, protected by App Attest; nothing about the Lens, the place or the followed people.
+- **Turning it off is easy.** The highlight is turned off in Ajustes; the race, by unfollowing it.
 
-## Onde fica
+## Where it lives
 
-| Target | O que fica nele |
+| Target | What lives in it |
 | --- | --- |
-| `FiscalDomain` | `HighlightAlertRule` (peso mínimo, janela, ids já mostrados, preferência), `HighlightActivityAttributes`, `VoteBoard` (links) |
-| `FeatureLiveResults` | `HighlightActivities` (token de push-to-start, início local, uma por vez), `HighlightAlertCenter` (registro e remoção), `RaceActivities` |
-| `FeatureSettings` | Interruptor "Destaques de maior peso na tela de bloqueio" em Seus dados e privacidade (só iOS) |
-| `AppShell` | `SystemIntegrations` (ativa o centro na abertura e ao voltar para o primeiro plano) |
+| `FiscalDomain` | `HighlightAlertRule` (minimum weight, window, ids already shown, preference), `HighlightActivityAttributes`, `VoteBoard` (links) |
+| `FeatureLiveResults` | `HighlightActivities` (push-to-start token, local start, one at a time), `HighlightAlertCenter` (registration and removal), `RaceActivities` |
+| `FeatureSettings` | "Destaques de maior peso na tela de bloqueio" switch in Seus dados e privacidade (iOS only) |
+| `AppShell` | `SystemIntegrations` (activates the center on open and on return to the foreground) |
 | `Fiscal/FiscalWidgets` | `HighlightLiveActivity`, `RaceLiveActivity` |
-| `server/` (`internal/highlightalert`, `internal/apns`, `internal/store`) | Vigia de `highlights.json`, registros e envio APNs |
+| `server/` (`internal/highlightalert`, `internal/apns`, `internal/store`) | `highlights.json` watcher, registrations and APNs sending |
 
-## Mecânicas e regras
+## Mechanics and rules
 
-### Destaque do momento
+### Highlight of the moment
 
-- Elegível: peso 85 ou mais e até 24 h depois do fim do dia do item, no horário de Brasília. O app pode receber outra regra pelo `method.alertRule` publicado.
-- O servidor confere `PUBLIC_DIR/published/highlights.json` a cada 1 min e escolhe no máximo um item por vez; cada item sai uma vez só (os enviados ficam 14 dias). O app lembra os últimos 60 ids mostrados.
-- Envio: push-to-start da Atividade ao Vivo do destaque, título "Destaque do momento", corpo de até 140 caracteres, carga de até 4.000 bytes; um push por token, com 8 envios em paralelo. Não há limite diário além da regra.
-- O app também inicia a Atividade localmente quando acha um destaque elegível; só uma roda por vez e nunca duas vezes o mesmo item. A Atividade dura 8 h.
-- Tocar abre `fiscal://person/{slug}` para uma ação, `fiscal://vote/{id}` para uma votação e Hoje no resto.
-- O servidor só liga as rotas com `HIGHLIGHT_ALERTS=1` (padrão); com 0, elas respondem 404.
+- Eligible: weight 85 or more and up to 24 h after the end of the item's day, in Brasília time. The app may receive another rule through the published `method.alertRule`.
+- The server checks `PUBLIC_DIR/published/highlights.json` every 1 min and picks at most one item at a time; each item goes out only once (the sent ones stay for 14 days). The app remembers the last 60 ids shown.
+- Sending: push-to-start of the highlight's Live Activity, title "Destaque do momento", body of up to 140 characters, payload of up to 4,000 bytes; one push per token, with 8 sends in parallel. There is no daily limit beyond the rule.
+- The app also starts the Activity locally when it finds an eligible highlight; only one runs at a time and never the same item twice. The Activity lasts 8 h.
+- Tapping opens `fiscal://person/{slug}` for an action, `fiscal://vote/{id}` for a vote and Hoje otherwise.
+- The server only turns the routes on with `HIGHLIGHT_ALERTS=1` (default); with 0, they answer 404.
 
-### Preferência
+### Preference
 
-- "Destaques de maior peso na tela de bloqueio", em Ajustes › Seus dados e privacidade, com o texto "Só peso 85 ou mais, do último dia. O Fiscal envia só um código anônimo da Apple." Vem **ligado** e depende de as Atividades ao Vivo estarem permitidas no aparelho.
-- Desligar encerra a Atividade em andamento e remove o token do servidor.
+- "Destaques de maior peso na tela de bloqueio", in Ajustes › Seus dados e privacidade, with the text "Só peso 85 ou mais, do último dia. O Fiscal envia só um código anônimo da Apple." It comes **on** and depends on Live Activities being allowed on the device.
+- Turning it off ends the running Activity and removes the token from the server.
 
-### Registro do destaque
+### Highlight registration
 
-- `POST` e `DELETE /api/v1/highlight-activities` com o token e o ambiente, sob App Attest ([live-results.md](live-results.md#app-attest)).
-- O servidor guarda token, ambiente e data em `highlight-registrations.json`, sem IP; vale 30 dias e renova a cada registro. No máximo 200.000 registros e 100 por origem.
+- `POST` and `DELETE /api/v1/highlight-activities` with the token and the environment, under App Attest ([live-results.md](live-results.md#app-attest)).
+- The server stores token, environment and date in `highlight-registrations.json`, without IP; it is valid for 30 days and renews at each registration. At most 200,000 records and 100 per origin.
 
-### Resultado da disputa
+### Race result
 
-- A pessoa segue a disputa na Apuração; o servidor manda as atualizações e o fim com o alerta "Resultado" ([live-results.md](live-results.md#atividade-ao-vivo)). Tocar na Atividade abre o app em Hoje (`fiscal://home`, que o app trata como Hoje; ver o [backlog](../backlog.md)).
+- The person follows the race in Apuração; the server sends the updates and the end with the "Resultado" alert ([live-results.md](live-results.md#live-activity)). Tapping the Activity opens the app on Hoje (`fiscal://home`, which the app treats as Hoje; see the [backlog](../backlog.md)).
 
-### O que não existe
+### What does not exist
 
-- Notificação comum, `UNUserNotificationCenter` e pedido de permissão de notificações.
-- Canal de broadcast do APNs; o envio é por token.
-- Alerta por tema ou por pessoa seguida.
+- Ordinary notification, `UNUserNotificationCenter` and notification permission request.
+- APNs broadcast channel; sending is by token.
+- Alert by topic or by followed person.
 
-## Construção
+## Build
 
-1. **Domínio:** `RaceActivityPlanTests` em `FiscalDomainTests` para a Atividade da disputa. A regra do destaque (`HighlightAlertRule`) e o `HighlightAlertCenter` ainda não têm testes ([backlog](../backlog.md)).
-2. **Feature:** `LiveResultsModelTests`; `SettingsModelTests` para os Ajustes.
-3. **Servidor:** `internal/highlightalert`, `internal/apns`, `internal/store` e `internal/httpapi`, com `go test ./...`.
-4. **Textos:** pt-BR no app, nos widgets e no corpo do push.
+1. **Domain:** `RaceActivityPlanTests` in `FiscalDomainTests` for the race Activity. The highlight rule (`HighlightAlertRule`) and `HighlightAlertCenter` do not have tests yet ([backlog](../backlog.md)).
+2. **Feature:** `LiveResultsModelTests`; `SettingsModelTests` for Ajustes.
+3. **Server:** `internal/highlightalert`, `internal/apns`, `internal/store` and `internal/httpapi`, with `go test ./...`.
+4. **Texts:** pt-BR in the app, in the widgets and in the push body.
 
-## O que fica com você
+## What is left to you
 
-- A chave APNs na VPS e o deploy do `fiscal-api` ([runbook](../server-runbook.md)).
-- O rótulo de privacidade com os tokens guardados ([ADR 0017](../adr/0017-app-store-privacy-label.md)).
+- The APNs key on the VPS and the `fiscal-api` deploy ([runbook](../server-runbook.md)).
+- The privacy label with the stored tokens ([ADR 0017](../adr/0017-app-store-privacy-label.md)).
 
-## Histórico
+## History
 
-| Data | Mudança ou ADR |
+| Date | Change or ADR |
 | --- | --- |
 | 2026-10-29 | [0017](../adr/0017-app-store-privacy-label.md) |
-| 2026-10-29 | [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md), com a regra do [peso](../changes/archive/2026-10-29-app-1.0/weight.md) |
+| 2026-10-29 | [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md), with the [weight](../changes/archive/2026-10-29-app-1.0/weight.md) rule |
 | 2026-10-25 | [`live-results`](../changes/archive/2026-10-29-live-results/proposal.md) |

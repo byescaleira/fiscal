@@ -1,92 +1,92 @@
-# Credibilidade (histórico)
+# Credibility (historical)
 
-Congelada em 2026-10-29; a verdade atual está em [`spdd/prompt/FSC-004-202610291700-[Codify]-credibility.md`](../../spdd/prompt/FSC-004-202610291700-[Codify]-credibility.md).
+Frozen on 2026-10-29; the current truth is in [`spdd/prompt/FSC-004-202610291700-[Codify]-credibility.md`](../../spdd/prompt/FSC-004-202610291700-[Codify]-credibility.md).
 
-Como o Fiscal mostra números e textos sem tomar partido: fonte e data em cada bloco, "—" para o que falta, comparação com os colegas por uma régua pública, peso das ações por faixa, a linha "Estimado" em tudo que não é número oficial e explicações em linguagem simples geradas no aparelho. Vale em todas as abas, no perfil, nos widgets e nos cartazes. A regra está na [constituição](../constitution.md) (regra 14, [ADR 0012](../adr/0012-constitution-version-and-facts.md)); o que falta fazer está em [backlog.md](../backlog.md).
+How Fiscal shows numbers and texts without taking sides: source and date on each block, "—" for what is missing, comparison with peers by a public yardstick, weight of actions by band, the "Estimado" line on everything that is not an official number, and plain-language explanations generated on the device. It holds on all tabs, in the profile, in widgets and on share cards. The rule is in the [constitution](../constitution.md) (rule 14, [ADR 0012](../adr/0012-constitution-version-and-facts.md)); what is left to do is in [backlog.md](../backlog.md).
 
-## Princípios
+## Principles
 
-- **Fato, não opinião.** Números e textos oficiais como vieram; sem adjetivo de valor, causa atribuída, nota ou ranking de pessoas.
-- **Fonte e data em cada bloco.** Quem lê sabe de onde veio e de quando é.
-- **Ausente não é zero.** Dado que não existe aparece como "—", e sinal que faltou fica fora da conta.
-- **Estimado diz por quê.** Tudo que não é número oficial mostra, em uma linha, por que é estimado e o que ficou sem medir.
-- **Mesma régua para todos.** Comparações só com colegas do mesmo cargo e da mesma casa, com o método publicado em "Como medimos".
+- **Fact, not opinion.** Official numbers and texts as they came; no value adjective, assigned cause, grade or ranking of people.
+- **Source and date on each block.** The reader knows where it came from and when it is from.
+- **Absent is not zero.** Data that does not exist shows as "—", and a signal that was missing stays out of the calculation.
+- **Estimated says why.** Everything that is not an official number shows, in one line, why it is estimated and what was left unmeasured.
+- **Same yardstick for everyone.** Comparisons only with peers of the same office and the same house, with the method published in "Como medimos".
 
-## Onde fica
+## Where it lives
 
-| Target | O que fica nele |
+| Target | What lives in it |
 | --- | --- |
-| `FiscalDomain` | `PublicFormat` ("—"), `PeerClassification` (rótulos, direção e faixas de peso), `WeightCoverage` (sinais medidos e a linha "Estimado") |
-| `FeatureCore` (`PublicData/`) | `SourceFootnote`, `PeerBadge` e o "Como medimos" dos colegas, `WeightMethodSheet` e `WeightMethodCards`, `IndicatorFormat` |
+| `FiscalDomain` | `PublicFormat` ("—"), `PeerClassification` (labels, direction and weight bands), `WeightCoverage` (measured signals and the "Estimado" line) |
+| `FeatureCore` (`PublicData/`) | `SourceFootnote`, `PeerBadge` and the peers' "Como medimos", `WeightMethodSheet` and `WeightMethodCards`, `IndicatorFormat` |
 | `FeatureCore` (`Explain/`) | `Explainer` (Foundation Models), `ExplainerGuard`, `ExplainerCard`, `Explanation` |
-| `server/` (`internal/publicdata`) | `benchmarks.go` (quartis e faixas), peso das ações e `method/weight.json` |
+| `server/` (`internal/publicdata`) | `benchmarks.go` (quartiles and bands), weight of actions and `method/weight.json` |
 
-## Mecânicas e regras
+## Mechanics and rules
 
-### Fonte e data
+### Source and date
 
-- O rodapé junta os nomes das fontes sem repetir, separados por vírgula: "Fonte: X, Y · atualizado DD/MM, HH:MM" com a data mais recente; sem data, "Fonte: X"; sem fonte, nenhum rodapé. Datas longas saem como DD/MM/AAAA.
-- Usado no perfil, em Região, nos destaques de Hoje, na Memória e nos cartões de indicador.
+- The footer joins the source names without repeating them, separated by commas: "Fonte: X, Y · atualizado DD/MM, HH:MM" with the most recent date; with no date, "Fonte: X"; with no source, no footer. Long dates come out as DD/MM/AAAA.
+- Used in the profile, in Região, in the highlights of Hoje, in Memória and on indicator cards.
 
-### Dado ausente
+### Missing data
 
-- Dinheiro, número e porcentagem ausentes (ou não finitos) aparecem como "—" (`PublicFormat.missing`, `IndicatorFormat`).
+- Missing (or non-finite) money, numbers and percentages show as "—" (`PublicFormat.missing`, `IndicatorFormat`).
 
-### Comparação com os colegas
+### Comparison with peers
 
-| Indicador | Direção | Acima de p75 | Entre p25 e p75 (inclusive) | Abaixo de p25 |
+| Indicator | Direction | Above p75 | Between p25 and p75 (inclusive) | Below p25 |
 | --- | --- | --- | --- | --- |
 | Presença | "Mais alta é melhor." | Melhor que a média | Na média | Pior que a média |
-| Cota (centavos por mês de mandato) | "Mais baixa é melhor, por mês de mandato." | Pior que a média | Na média | Melhor que a média |
-| Propostas | sem direção ("mais propostas não quer dizer propostas melhores") | Mais ativo que a média | Na média | Menos ativo que a média |
-| Discursos | sem direção | Mais ativo que a média | Na média | Menos ativo que a média |
+| Cota (cents per month of term) | "Mais baixa é melhor, por mês de mandato." | Pior que a média | Na média | Melhor que a média |
+| Propostas | no direction ("mais propostas não quer dizer propostas melhores") | Mais ativo que a média | Na média | Menos ativo que a média |
+| Discursos | no direction | Mais ativo que a média | Na média | Menos ativo que a média |
 
-- O percentil é por interpolação linear entre os colegas com dado; com menos de 5 colegas (`BenchmarkMinPeers`), não há classificação.
-- Cores: melhor em oliva (`retroOlive`), pior em ferrugem (`retroRust`), mais e menos ativo em azul-jeans (`retroDenim`), na média em cinza secundário. A cor nunca é o único sinal: o rótulo vai junto.
-- As linhas mostram o valor do ano e a mediana da casa (Senado, Câmara, Assembleia ou Câmara Legislativa do DF) e a faixa da média (p25 a p75) com o número de colegas.
-- O "Como medimos" dos colegas explica a régua e diz que número ausente nunca conta como zero.
+- The percentile is by linear interpolation among peers with data; with fewer than 5 peers (`BenchmarkMinPeers`), there is no classification.
+- Colors: better in olive (`retroOlive`), worse in rust (`retroRust`), more and less active in denim blue (`retroDenim`), on average in secondary gray. Color is never the only signal: the label goes with it.
+- The rows show the year's value and the house median (Senado, Câmara, Assembleia or Câmara Legislativa do DF) and the average band (p25 to p75) with the number of peers.
+- The peers' "Como medimos" explains the yardstick and says that a missing number never counts as zero.
 
-### Peso das ações
+### Weight of actions
 
-| Peso | Faixa |
+| Weight | Band |
 | --- | --- |
-| 70 ou mais | Alta relevância |
-| 40 a 69 | Média relevância |
-| abaixo de 40 | Baixa relevância |
+| 70 or more | Alta relevância |
+| 40 to 69 | Média relevância |
+| below 40 | Baixa relevância |
 
-- Peso = arredondar(0,5 × repercussão + 0,5 × impacto), ou só o impacto quando nenhum sinal de repercussão foi medido.
-- Sinais de repercussão e pesos: notícias 0,40, notícias que citam o político 0,20, Wikipédia do político 0,25, Wikipédia do tema 0,15; a média usa só os sinais medidos.
-- Na tela, o peso aparece como faixa; o número fica no detalhe ("Peso N de 100"), com os chips de repercussão e impacto.
-- O peso ordena e destaca; nunca qualifica.
+- Weight = round(0.5 × repercussion + 0.5 × impact), or only the impact when no repercussion signal was measured.
+- Repercussion signals and weights: news 0.40, news that cite the politician 0.20, the politician's Wikipedia 0.25, the topic's Wikipedia 0.15; the average uses only the measured signals.
+- On screen, the weight shows as a band; the number stays in the detail ("Peso N de 100"), with the repercussion and impact chips.
+- The weight orders and highlights; it never qualifies.
 
-### Linha "Estimado"
+### The "Estimado" line
 
-- Cobertura completa: sem linha. Parcial: "Estimado: repercussão medida só com X; faltou Y nesta carga." Só impacto: "Estimado: peso só pelo impacto; nenhum sinal de repercussão foi medido nesta carga (faltaram …)." O Bluesky aparece sempre como ausente e não muda a confiança.
-- A mesma regra vale fora do peso: temas sugeridos na Lente, temas do perfil, Comparar e as investigações de Fiscalizar mostram a sua linha "Estimado: …" ao lado.
+- Full coverage: no line. Partial: "Estimado: repercussão medida só com X; faltou Y nesta carga." Impact only: "Estimado: peso só pelo impacto; nenhum sinal de repercussão foi medido nesta carga (faltaram …)." Bluesky always shows as absent and does not change the confidence.
+- The same rule holds outside the weight: topics suggested in the Lens, profile topics, Comparar and the Fiscalizar investigations show their own "Estimado: …" line next to them.
 
-### Explicações geradas no aparelho
+### Explanations generated on the device
 
-- Usam o `SystemLanguageModel.default` do Foundation Models, só no aparelho e só quando o modelo aceita pt-BR; amostragem gulosa, até 220 tokens, cache de 200 explicações.
-- Instruções: só fatos, até 3 frases, sem adjetivo de valor e sem lado.
-- Entrada: o tema da explicação (presença, propostas, discursos, cota, números do mandato, votação, contagem, preço, barras e ritmo de temas), os fatos e o texto fixo.
-- O texto fixo, escrito por regra, aparece primeiro e fica quando o modelo não está disponível, não há fatos, a geração falha ou a guarda recusa.
-- A guarda recusa palavra de valor que não está nos fatos e qualquer número que não está nos fatos.
-- Só quando o texto do modelo aparece, o selo diz "Explicação gerada pela Apple Intelligence no seu iPhone · pode errar; vale o texto oficial" (ou iPad, Mac, Apple Vision Pro).
+- They use Foundation Models' `SystemLanguageModel.default`, only on the device and only when the model accepts pt-BR; greedy sampling, up to 220 tokens, cache of 200 explanations.
+- Instructions: only facts, up to 3 sentences, no value adjective and no side.
+- Input: the explanation topic (attendance, bills, speeches, allowance, term numbers, vote, count, price, bars and topic pace), the facts and the fixed text.
+- The fixed text, written by rule, shows first and stays when the model is not available, there are no facts, generation fails or the guard refuses.
+- The guard refuses a value word that is not in the facts and any number that is not in the facts.
+- Only when the model's text shows, the seal says "Explicação gerada pela Apple Intelligence no seu iPhone · pode errar; vale o texto oficial" (or iPad, Mac, Apple Vision Pro).
 
-## Construção
+## Build
 
-1. **Domínio:** `PublicFormatTests` e os testes de classificação e cobertura em `FiscalDomainTests`.
-2. **Feature:** `SourceFootnoteTests` em `FeatureCoreTests`; testes dos models que montam as linhas (`ProfileModelTests`, `CompareModelTests`, `LensSetupModelTests`).
-3. **Servidor:** `internal/publicdata` (quartis, mínimo de 5 colegas, faixas de peso), com `go test ./...`.
-4. **Textos:** pt-BR no catálogo; texto que qualifica pessoa, voto ou partido é bloqueador de revisão.
+1. **Domain:** `PublicFormatTests` and the classification and coverage tests in `FiscalDomainTests`.
+2. **Feature:** `SourceFootnoteTests` in `FeatureCoreTests`; tests of the models that assemble the rows (`ProfileModelTests`, `CompareModelTests`, `LensSetupModelTests`).
+3. **Server:** `internal/publicdata` (quartiles, minimum of 5 peers, weight bands), with `go test ./...`.
+4. **Texts:** pt-BR in the catalog; text that qualifies a person, vote or party is a review blocker.
 
-## O que fica com você
+## What is left to you
 
-- Revisão de neutralidade dos textos antes de cada versão.
+- Neutrality review of the texts before each version.
 
-## Histórico
+## History
 
-| Data | Mudança ou ADR |
+| Date | Change or ADR |
 | --- | --- |
 | 2026-10-29 | [0012](../adr/0012-constitution-version-and-facts.md) |
-| 2026-10-29 | [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md), com o [peso](../changes/archive/2026-10-29-app-1.0/weight.md) |
+| 2026-10-29 | [`app-1.0`](../changes/archive/2026-10-29-app-1.0/proposal.md), with the [weight](../changes/archive/2026-10-29-app-1.0/weight.md) |

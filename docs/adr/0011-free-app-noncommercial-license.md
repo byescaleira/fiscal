@@ -1,27 +1,27 @@
-# 0011. App gratuito sem StoreKit e código sob a PolyForm Noncommercial
+# 0011. Free app without StoreKit and code under PolyForm Noncommercial
 
-- **Estado:** Aceito
-- **Data:** 2026-10-29
-- **Mudança:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
+- **Status:** Accepted
+- **Date:** 2026-10-29
+- **Change:** [`align-workspace`](../changes/archive/2026-10-29-align-workspace/proposal.md)
 
-## Contexto
+## Context
 
-O template do workspace nasce com assinatura (`Fiscal.storekit`, grupo "Fiscal Pro", `FiscalStoreTests`, `scripts/store-test.sh`, `subscription-sandbox.md`) e com a regra de monetização da skill `byescaleira-sdd`. O Fiscal é um app de transparência política: cobrar por dado público ou esconder parte dele atrás de um paywall tira a credibilidade e o alcance que o produto precisa. O usuário decidiu em 2026-10-25 que o app é gratuito, sem assinatura, Pro, paywall nem StoreKit ([contrato da 1.0](../changes/archive/2026-10-29-app-1.0/contract.md)), e em 2026-10-26 pôs o código público sob a PolyForm Noncommercial 1.0.0 (`LICENSE.md`, commit `45fd416`).
+The workspace template is born with a subscription (`Fiscal.storekit`, group "Fiscal Pro", `FiscalStoreTests`, `scripts/store-test.sh`, `subscription-sandbox.md`) and with the monetization rule of the `byescaleira-sdd` skill. Fiscal is a political transparency app: charging for public data or hiding part of it behind a paywall removes the credibility and reach the product needs. The user decided on 2026-10-25 that the app is free, with no subscription, Pro, paywall or StoreKit ([1.0 contract](../changes/archive/2026-10-29-app-1.0/contract.md)), and on 2026-10-26 put the code public under PolyForm Noncommercial 1.0.0 (`LICENSE.md`, commit `45fd416`).
 
-## Decisão
+## Decision
 
-- O Fiscal é gratuito: sem assinatura, compra no app, paywall, anúncio ou StoreKit. Não existe `ProAccess`, `FeatureStore`, `.storekit`, `FiscalStoreTests` nem `scripts/store-test.sh`, e nenhum documento do repositório os pede.
-- O código está sob a [PolyForm Noncommercial 1.0.0](../../LICENSE.md): leitura, estudo, modificação e uso pessoal, educativo, de pesquisa e por organizações sem fins lucrativos; uso comercial proibido.
-- Os dados exibidos continuam com a licença de cada fonte oficial; as obras dos cartazes, com a licença de cada obra (`art-credits.json`).
+- Fiscal is free: no subscription, in-app purchase, paywall, ads or StoreKit. There is no `ProAccess`, `FeatureStore`, `.storekit`, `FiscalStoreTests` or `scripts/store-test.sh`, and no document in the repository asks for them.
+- The code is under [PolyForm Noncommercial 1.0.0](../../LICENSE.md): reading, study, modification and personal, educational, research and nonprofit use; commercial use prohibited.
+- The data shown keeps the license of each official source; the poster artworks, the license of each work (`art-credits.json`).
 
-## Consequências
+## Consequences
 
-- A página da loja, o site e as notas de revisão dizem "gratuito, sem assinatura e sem compras no app"; o contrato de apps gratuitos basta no App Store Connect.
-- Roteiros de validação e o modelo de spec não têm passos de compra nem de sandbox.
-- Cobrar por algo no futuro pede um ADR novo que substitua este, a volta do StoreKit e a revisão da licença.
-- Contribuição externa entra sob a mesma licença; quem quiser uso comercial precisa de outra licença do autor.
+- The store page, the site and the review notes say "free, no subscription and no in-app purchases"; the free apps agreement is enough in App Store Connect.
+- Validation scripts and the spec model have no purchase or sandbox steps.
+- Charging for something in the future calls for a new ADR that supersedes this one, the return of StoreKit and a review of the license.
+- External contributions come in under the same license; whoever wants commercial use needs another license from the author.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Assinatura Pro do template:** cobra por dado público e divide o público; descartada pelo usuário.
-- **Licença aberta permissiva (MIT, Apache):** permitiria revender o app ou o servidor como produto; o usuário escolheu proibir o uso comercial.
+- **The template's Pro subscription:** charges for public data and splits the audience; discarded by the user.
+- **Permissive open license (MIT, Apache):** would allow reselling the app or the server as a product; the user chose to prohibit commercial use.

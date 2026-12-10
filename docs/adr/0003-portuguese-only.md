@@ -1,28 +1,28 @@
-# 0003. O Fiscal é só em português do Brasil
+# 0003. Fiscal is Brazilian Portuguese only
 
-- **Estado:** Aceito
-- **Data:** 2026-10-25
-- **Mudança:** nenhuma (a retirada dos outros idiomas vira uma mudança própria)
+- **Status:** Accepted
+- **Date:** 2026-10-25
+- **Change:** none (removing the other languages becomes its own change)
 
-## Contexto
+## Context
 
-A constituição do template manda inglês como língua primária e um catálogo com 10 idiomas. O Fiscal é sobre política brasileira: representantes, votações e eleições do Brasil, com fontes oficiais em português, para um público brasileiro. O usuário decidiu em 2026-10-25: "é um caso excepcional", só português.
+The template's constitution sets English as the primary language and a catalog with 10 languages. Fiscal is about Brazilian politics: representatives, votes and elections in Brazil, with official sources in Portuguese, for a Brazilian audience. The user decided on 2026-10-25: "it is an exceptional case", Portuguese only.
 
-## Decisão
+## Decision
 
-1. O app, os widgets, a Live Activity, as notificações e o site do Fiscal saem **só em português do Brasil** (`pt-BR`).
-2. **Código continua em inglês**, inclusive as chaves dos catálogos. O catálogo guarda apenas a tradução `pt-BR` de cada chave, e a região de desenvolvimento do app passa a ser `pt-BR`.
-3. Ajustes não tem mais a escolha de idioma.
-4. O push de fim de apuração no servidor continua em português.
+1. The app, the widgets, the Live Activity, the notifications and the Fiscal site ship **only in Brazilian Portuguese** (`pt-BR`).
+2. **Code stays in English**, including the catalog keys. The catalog keeps only the `pt-BR` translation of each key, and the app's development region becomes `pt-BR`.
+3. Settings no longer has the language choice.
+4. The end-of-count push on the server stays in Portuguese.
 
-## Consequências
+## Consequences
 
-- Menos trabalho por tela (um idioma só) e textos mais cuidados para o público real.
-- A regra 6 da constituição ganha a exceção do Fiscal, no mesmo commit.
-- Fica uma mudança a fazer: tirar os 9 outros idiomas dos catálogos e do `knownRegions`, trocar a região de desenvolvimento para `pt-BR`, remover a seção de idioma dos Ajustes e os testes que dependem dela, e ajustar o site.
-- A auditoria do plugin pode cobrar os 10 idiomas; a exceção entra em `.byescaleira-sdd.json › allow`, citando este ADR.
+- Less work per screen (one language only) and more carefully written texts for the real audience.
+- Rule 6 of the constitution gets the Fiscal exception, in the same commit.
+- One change is left to do: remove the other 9 languages from the catalogs and from `knownRegions`, switch the development region to `pt-BR`, remove the language section from Settings and the tests that depend on it, and adjust the site.
+- The plugin audit may demand the 10 languages; the exception goes in `.byescaleira-sdd.json › allow`, citing this ADR.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Manter os 10 idiomas:** custo de tradução em toda tela para um público que não existe.
-- **Inglês e português:** só ajudaria a ler o app no júri da Apple; o júri avalia o app no mercado dele, e as capturas e o vídeo podem ter legenda.
+- **Keep the 10 languages:** translation cost on every screen for an audience that does not exist.
+- **English and Portuguese:** it would only help the Apple jury read the app; the jury judges the app in its own market, and the captures and the video can have subtitles.

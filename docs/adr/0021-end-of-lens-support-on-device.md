@@ -1,33 +1,33 @@
-# 0021. O fim da Lente: apoio só no aparelho, sem efeito na ordem das telas
+# 0021. The end of the Lens: support only on the device, with no effect on screen order
 
-- **Estado:** Aceito (2026-11-01)
-- **Data:** 2026-11-01
-- **Mudança:** [FSC-012](../../spdd/prompt/FSC-012-202611012040-[Feat]-end-of-lens-my-support.md)
-- **Substitui:** a parte da Lente do [ADR 0004](0004-lens-on-device-store.md) e o trecho sobre ela no ADR 0014
+- **Status:** Accepted (2026-11-01)
+- **Date:** 2026-11-01
+- **Change:** [FSC-012](../../spdd/prompt/FSC-012-202611012040-[Feat]-end-of-lens-my-support.md)
+- **Supersedes:** the Lens part of [ADR 0004](0004-lens-on-device-store.md) and the passage about it in ADR 0014
 
-## Contexto
+## Context
 
-A Lente juntava quem a pessoa apoia, os temas, a ordem das telas, a arte, a paleta e um setup na primeira vez. O usuário decidiu acabar com ela: o conceito não faz mais sentido no app. O apoio segue útil como acompanhamento, e continua sendo dado sensível na LGPD (art. 5º, II, e art. 11).
+The Lens gathered who the person supports, the themes, the screen order, the art, the palette and a first-time setup. The user decided to end it: the concept no longer makes sense in the app. Support is still useful as a way to keep up, and it is still sensitive data under the LGPD (Art. 5, II, and Art. 11).
 
-## Decisão
+## Decision
 
-1. A Lente deixa de existir. O apoio vira uma escolha opcional de até 5 pessoas e até 5 causas, mostrada só na página "Meu apoio".
-2. O apoio não muda a ordem, o filtro nem o destaque de nenhuma outra tela. A única outra tela que o usa é a da votação, em "Como quem você apoia votou", que mostra fato.
-3. Causa é assunto, não posição. O app nunca diz que alguém votou a favor ou contra uma causa, não calcula alinhamento e não compara apoiados.
-4. Pessoas e causas seguem em `Device.store`, sem CloudKit e fora do backup. Nunca vão para servidor, telemetria, notificação, Spotlight, widget, Siri ou cartaz. Só saem na exportação pedida pela pessoa. Apoiar não segue: seguidos vão ao iCloud e ao Spotlight, então seguir é uma escolha à parte, com o interruptor "Também seguir" no editor, desligado por padrão e com o aviso.
-5. A `FiscalSchemaV4` é leve: acrescenta `SupportEntity` e mantém `LensEntity`. Na primeira leitura, o `FiscalStore` copia apoiados e temas e apaga a linha antiga. `LensEntity` sai do esquema numa versão futura.
-6. O app abre sem setup. A cor de destaque e o ícone ficam só em Aparência.
+1. The Lens ceases to exist. Support becomes an optional choice of up to 5 people and up to 5 causes, shown only on the "My support" page.
+2. Support does not change the order, the filter or the highlight of any other screen. The only other screen that uses it is the vote screen, in "How the people you support voted", which shows fact.
+3. A cause is a subject, not a position. The app never says that someone voted for or against a cause, does not compute alignment and does not compare supported people.
+4. People and causes stay in `Device.store`, without CloudKit and outside the backup. They never go to a server, telemetry, a notification, Spotlight, a widget, Siri or a poster. They only leave in the export the person asks for. Supporting does not follow: followed people go to iCloud and Spotlight, so following is a separate choice, with the "Also follow" switch in the editor, off by default and with the notice.
+5. `FiscalSchemaV4` is lightweight: it adds `SupportEntity` and keeps `LensEntity`. On first read, `FiscalStore` copies supported people and themes and deletes the old row. `LensEntity` leaves the schema in a future version.
+6. The app opens with no setup. The accent color and the icon stay only in Appearance.
 
-## Consequências
+## Consequences
 
-- A primeira experiência fica mais curta, e nenhuma pergunta política aparece ao abrir.
-- O app fica igual para todo mundo fora da página, o que reforça a neutralidade.
-- Quem queria ver antes o que importa para si perde a ordem personalizada; o Feed e os seguidos cobrem o acompanhamento.
-- A paleta e a arte escolhidas somem; quem testa volta à cor de destaque atual.
-- `LensEntity` continua no esquema até uma versão futura.
+- The first experience gets shorter, and no political question appears on opening.
+- The app is the same for everyone outside that page, which reinforces neutrality.
+- Whoever wanted to see first what matters to them loses the personalized order; the Feed and followed people cover keeping up.
+- The chosen palette and art disappear; testers go back to the current accent color.
+- `LensEntity` stays in the schema until a future version.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Etapa personalizada no `FiscalMigrationPlan`:** copia na migração, mas traz risco num contêiner que também tem CloudKit, sem ganho para um app que ainda não saiu na loja.
-- **Manter o apoio ordenando as telas:** preserva parte da Lente e mantém o problema que o usuário quer tirar.
-- **Guardar no iCloud privado:** daria o apoio em todos os aparelhos, mas a opinião política sairia do aparelho, contra o brief.
+- **Custom stage in `FiscalMigrationPlan`:** copies during migration, but brings risk in a container that also has CloudKit, with no gain for an app that has not yet reached the store.
+- **Keep support ordering the screens:** preserves part of the Lens and keeps the problem the user wants to remove.
+- **Store in private iCloud:** would give support on all devices, but political opinion would leave the device, against the brief.

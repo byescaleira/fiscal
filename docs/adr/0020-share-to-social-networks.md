@@ -1,41 +1,41 @@
-# 0020. Compartilhar nas redes sem SDK de terceiros
+# 0020. Share to social networks without a third-party SDK
 
-- **Estado:** Aceito (2026-11-01)
-- **Data:** 2026-10-31
-- **Mudança:** [`FSC-010`](../../spdd/prompt/FSC-010-202610312345-[Feat]-share-flow-by-network.md)
+- **Status:** Accepted (2026-11-01)
+- **Date:** 2026-10-31
+- **Change:** [`FSC-010`](../../spdd/prompt/FSC-010-202610312345-[Feat]-share-flow-by-network.md)
 
-## Contexto
+## Context
 
-O usuário quer que o compartilhar leve o cartaz pronto ao Instagram, ao TikTok, ao Facebook e ao WhatsApp, com vídeo. O que as redes oferecem (pesquisa [2026-10-31-social-sharing](../research/2026-10-31-social-sharing.md)):
-- **Instagram e Facebook Stories:** abrem pelo app com as chaves de pasteboard, mas exigem um App ID da Meta publicado.
-- **TikTok:** pede o Share Kit, com app registrado, `client_key` e acesso às Fotos.
-- **WhatsApp:** não tem API oficial atual para mídia.
+The user wants sharing to take the finished poster to Instagram, TikTok, Facebook and WhatsApp, with video. What the networks offer (research [2026-10-31-social-sharing](../research/2026-10-31-social-sharing.md)):
+- **Instagram and Facebook Stories:** open through the app with the pasteboard keys, but require a published Meta App ID.
+- **TikTok:** asks for the Share Kit, with a registered app, `client_key` and access to Photos.
+- **WhatsApp:** has no current official API for media.
 
-O Fiscal promete não coletar nada da pessoa (ADR 0017) e evitar dependências.
+Fiscal promises to collect nothing from the person (ADR 0017) and to avoid dependencies.
 
-## Decisão
+## Decision
 
-- **Instagram e Facebook Stories:** abra pelas chaves de pasteboard (`instagram-stories://share`, `facebook-stories://share`), com o App ID da Meta no `Info.plist` (`FiscalMetaAppID`) e a pasteboard expirando em 300 s. Nunca adicione o SDK da Meta.
-- **TikTok:** salve no Fotos, com permissão só de adicionar, e abra o app. O Share Kit só entra com um ADR novo, depois que o app estiver registrado no TikTok for Developers.
-- **Feed, WhatsApp e o resto:** use a folha do sistema com o arquivo e a legenda.
-- **Identidade das redes:** identifique cada rede pelo nome escrito e por um símbolo SF genérico. Nunca use logo de terceiros.
-- **Formato:** o cartaz animado é MP4 H.264. Nunca GIF.
+- **Instagram and Facebook Stories:** open through the pasteboard keys (`instagram-stories://share`, `facebook-stories://share`), with the Meta App ID in `Info.plist` (`FiscalMetaAppID`) and the pasteboard expiring in 300 s. Never add the Meta SDK.
+- **TikTok:** save to Photos, with add-only permission, and open the app. The Share Kit only comes in with a new ADR, after the app is registered on TikTok for Developers.
+- **Feed, WhatsApp and the rest:** use the system sheet with the file and the caption.
+- **Network identity:** identify each network by its written name and a generic SF symbol. Never use a third-party logo.
+- **Format:** the animated poster is MP4 H.264. Never GIF.
 
-## Consequências
+## Consequences
 
-- **Facilidades:**
-  - nenhum SDK, nenhuma coleta e nenhuma revisão de privacidade nova;
-  - o caminho reserva continua quando falta o App ID ou o app da rede.
-- **Obrigações:**
-  - o usuário cria e publica o app na Meta para o envio direto valer;
-  - o TikTok exige um passo a mais da pessoa (escolher o arquivo no Fotos);
-  - a QA dos Stories só roda no iPhone, com o App ID.
-- **Arquivos que mudam junto:**
-  - o `Info.plist` ganha `FiscalMetaAppID`, `LSApplicationQueriesSchemes` e `NSPhotoLibraryAddUsageDescription`;
-  - o entitlement ganha `applinks:fiscal.byescaleira.com`.
+- **Benefits:**
+  - no SDK, no collection and no new privacy review;
+  - the fallback path remains when the App ID or the network's app is missing.
+- **Obligations:**
+  - the user creates and publishes the app on Meta for direct sending to work;
+  - TikTok requires one more step from the person (choosing the file in Photos);
+  - Stories QA only runs on the iPhone, with the App ID.
+- **Files that change together:**
+  - `Info.plist` gains `FiscalMetaAppID`, `LSApplicationQueriesSchemes` and `NSPhotoLibraryAddUsageDescription`;
+  - the entitlement gains `applinks:fiscal.byescaleira.com`.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **SDK da Meta (FBSDKShareKit):** dependência grande e coleta de eventos, e as chaves de pasteboard bastam.
-- **TikTok Share Kit agora:** depende de registro e de acesso de leitura às Fotos; fica para quando o app estiver registrado.
-- **GIF:** sem aceitação oficial nas redes e mais pesado que o MP4.
+- **Meta SDK (FBSDKShareKit):** a large dependency that collects events, and the pasteboard keys are enough.
+- **TikTok Share Kit now:** depends on registration and read access to Photos; it stays for when the app is registered.
+- **GIF:** no official acceptance on the networks and heavier than MP4.

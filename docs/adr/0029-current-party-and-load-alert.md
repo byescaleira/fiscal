@@ -1,27 +1,27 @@
-# 0029. O cargo em exercício usa o partido mais recente, e a carga avisa quando falha
+# 0029. The office in exercise uses the most recent party, and the load warns when it fails
 
-- **Estado:** Aceito
-- **Data:** 2026-11-03
-- **Mudança:** [FSC-017](../../spdd/prompt/FSC-017-202611031133-[Feat]-current-party-and-load-alert.md)
+- **Status:** Accepted
+- **Date:** 2026-11-03
+- **Change:** [FSC-017](../../spdd/prompt/FSC-017-202611031133-[Feat]-current-party-and-load-alert.md)
 
-## Contexto
+## Context
 
-A mesma pessoa aparecia com dois partidos em 259 casos, porque o cargo em exercício de governador, vice e deputado estadual guarda o partido da candidatura de 2022. E a carga ficou 6 dias parada sem ninguém saber, porque a limpeza diária do Docker apagou as imagens.
+The same person appeared with two parties in 259 cases, because the office in exercise of governor, vice governor and state deputy keeps the party of the 2022 candidacy. And the load sat stopped for 6 days with nobody knowing, because the daily Docker cleanup deleted the images.
 
-## Decisão
+## Decision
 
-1. Quando o cargo em exercício vem do TSE, o partido dele é o da candidatura mais recente da pessoa. Cargo que vem da Câmara ou do Senado mantém o partido da API.
-2. O histórico de candidaturas não muda: cada eleição mantém o seu partido.
-3. As imagens do Fiscal têm o rótulo `fiscal.sha`, e a limpeza do Docker não as apaga.
-4. Depois de cada execução, um script conta as falhas seguidas e a idade dos dados. Com 6 falhas ou dados com mais de 48 horas, avisa uma vez por um tópico privado do ntfy, e avisa de novo quando volta. Uma divergência da conferência semanal (código 3) não conta como falha e avisa na hora.
+1. When the office in exercise comes from the TSE, its party is that of the person's most recent candidacy. An office that comes from the Chamber or the Senate keeps the party from the API.
+2. The candidacy history does not change: each election keeps its party.
+3. The Fiscal images have the `fiscal.sha` label, and the Docker cleanup does not delete them.
+4. After each run, a script counts the consecutive failures and the age of the data. With 6 failures or data older than 48 hours, it warns once through a private ntfy topic, and warns again when it recovers. A divergence in the weekly check (code 3) does not count as a failure and warns at once.
 
-## Consequências
+## Consequences
 
-- Quem trocou de partido e disputou de novo aparece com o partido novo em todas as telas.
-- Quem trocou de partido e não disputou continua com o da última candidatura, até uma fonte mais nova.
-- Entra um serviço de terceiro, o ntfy. A mensagem não leva dado de ninguém, e o tópico fica em `secrets/`.
+- Whoever switched party and ran again appears with the new party on all screens.
+- Whoever switched party and did not run keeps the one from the last candidacy, until a newer source.
+- A third-party service comes in, ntfy. The message carries no one's data, and the topic stays in `secrets/`.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Mostrar os dois partidos, por mandato:** mais exato para o passado, mas é o que confundia, e o usuário quer uma resposta só.
-- **E-mail ou só o painel:** o e-mail passa despercebido, e o painel não teria evitado os 6 dias parados. O usuário escolheu a notificação.
+- **Show both parties, by term:** more exact for the past, but it is what caused confusion, and the user wants a single answer.
+- **E-mail or only the dashboard:** e-mail goes unnoticed, and the dashboard would not have prevented the 6 stopped days. The user chose the notification.

@@ -1,23 +1,23 @@
-# NNNN. <Título da decisão>
+# NNNN. <Decision title>
 
-- **Estado:** Proposto | Aceito | Substituído por [NNNN](NNNN-titulo.md)
-- **Data:** AAAA-MM-DD
-- **Mudança:** [`FSC-<NNN>`](../../spdd/prompt/<arquivo-do-canvas>.md) _ou "nenhuma"_
+- **Status:** Proposed | Accepted | Superseded by [NNNN](NNNN-titulo.md)
+- **Date:** YYYY-MM-DD
+- **Change:** [`FSC-<NNN>`](../../spdd/prompt/<arquivo-do-canvas>.md) _or "none"_
 
-## Contexto
+## Context
 
-_O problema e as forças em jogo (produto, plataforma, dados, custo, prazo), em poucas frases. O que é fato hoje, sem a solução._
+_The problem and the forces at play (product, platform, data, cost, deadline), in a few sentences. What is fact today, without the solution._
 
-## Decisão
+## Decision
 
-_O que foi decidido, no imperativo ("Use X", "Nunca Y"), com os valores exatos quando houver._
+_What was decided, in the imperative ("Use X", "Never Y"), with the exact values when there are any._
 
-## Consequências
+## Consequences
 
-- _O que fica mais fácil._
-- _O que fica mais difícil ou passa a ser obrigação (teste, script, passo manual, custo)._
-- _Specs, constituição ou `.byescaleira-sdd.json` que mudam junto._
+- _What gets easier._
+- _What gets harder or becomes an obligation (test, script, manual step, cost)._
+- _Specs, constitution or `.byescaleira-sdd.json` that change along with it._
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **<Alternativa>:** _por que não._
+- **<Alternative>:** _why not._

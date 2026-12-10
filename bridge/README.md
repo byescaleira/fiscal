@@ -1,32 +1,32 @@
 # Fiscal Web bridge
 
-Serviço mínimo que guarda, por até 24 horas, o resumo **cifrado** que o app envia para o Fiscal na Web (`docs/web.md`). Ele não consegue ler o conteúdo: só guarda o pacote, confere o dono (hash do `ownerToken`) e entrega ao navegador.
+A minimal service that keeps, for up to 24 hours, the **encrypted** summary the app sends to Fiscal Web (`docs/web.md`). It cannot read the content: it only stores the package, checks the owner (hash of the `ownerToken`) and hands it to the browser.
 
-- Código: `server.mjs` (Node 22, sem dependências) e `package.json` com a versão (SemVer, `0.1.0` até o lançamento), que o `/bridge/health` devolve: `{"ok":true,"version":"0.1.0"}`. Testes: `node --test server.test.mjs`.
-- Produção: VPS em `/opt/fiscal-bridge`, `docker compose up -d --build`, ouvindo só em `127.0.0.1:3110`, publicado pelo Caddy em `https://fiscal.byescaleira.com/bridge/` (bloco do site, `handle /bridge/*`). O `Cache-Control` do site é condicional (`?Cache-Control`) para não sobrescrever o `no-store` da ponte.
-- Atualizar: copiar `package.json`, `server.mjs`, `Dockerfile` e `compose.yaml` para `/opt/fiscal-bridge` e rodar `docker compose up -d --build`. As sessões ficam em memória: reiniciar apaga as sessões, e o app reenvia no próximo ciclo.
+- Code: `server.mjs` (Node 22, no dependencies) and `package.json` with the version (SemVer, `0.1.0` until launch), which `/bridge/health` returns: `{"ok":true,"version":"0.1.0"}`. Tests: `node --test server.test.mjs`.
+- Production: VPS at `/opt/fiscal-bridge`, `docker compose up -d --build`, listening only on `127.0.0.1:3110`, published by Caddy at `https://fiscal.byescaleira.com/bridge/` (site block, `handle /bridge/*`). The site's `Cache-Control` is conditional (`?Cache-Control`) so it does not overwrite the bridge's `no-store`.
+- Update: copy `package.json`, `server.mjs`, `Dockerfile` and `compose.yaml` to `/opt/fiscal-bridge` and run `docker compose up -d --build`. Sessions are kept in memory: restarting wipes the sessions, and the app resends on the next cycle.
 
-## Ajustes sem reiniciar
+## Settings without a restart
 
-| Campo | Padrão | Faz |
+| Field | Default | Does |
 | --- | --- | --- |
-| `enabled` | `true` | `false` pausa: `PUT`, `GET` e `DELETE` respondem `503 {"error":"paused"}` com `Retry-After: 60`; `/bridge/health` continua `200` com a versão e `"paused": true`. |
-| `maxSnapshots` | `5000` | Acima disso, sessões novas recebem `503 {"error":"full"}`. |
-| `readPerMinute` | `120` | `GET` por IP por minuto. |
-| `writePerMinute` | `60` | `PUT` e `DELETE` por IP por minuto. |
-| `maxBody` | `1048576` | Bytes por pacote (`413` acima). |
-| `ttlHours` | `24` | Validade (até 24), aplicada também às sessões já guardadas. |
+| `enabled` | `true` | `false` pauses: `PUT`, `GET` and `DELETE` answer `503 {"error":"paused"}` with `Retry-After: 60`; `/bridge/health` still answers `200` with the version and `"paused": true`. |
+| `maxSnapshots` | `5000` | Above this, new sessions get `503 {"error":"full"}`. |
+| `readPerMinute` | `120` | `GET` per IP per minute. |
+| `writePerMinute` | `60` | `PUT` and `DELETE` per IP per minute. |
+| `maxBody` | `1048576` | Bytes per package (`413` above). |
+| `ttlHours` | `24` | Validity (up to 24), also applied to sessions already stored. |
 
-A configuração fica em `/data/config.json` (volume `data`) e volta depois de reiniciar.
+The configuration lives in `/data/config.json` (volume `data`) and comes back after a restart.
 
-## Porta de controle
+## Control port
 
-- `0.0.0.0:3111` **dentro** do container, só na rede Docker `fiscal-control` (alias `fiscal-bridge`); não é publicada no host nem no Caddy.
-- Sobe só com `BRIDGE_ADMIN_TOKEN` (32+ caracteres) no `/opt/fiscal-bridge/.env` (chmod 600). Toda chamada usa `Authorization: Bearer <token>`.
-- `GET /internal/stats`: sessões guardadas, bytes aproximados, contadores por minuto da última hora (`reads`, `writes`, `deletes`, `notFound`, `rateLimited`, `unavailable`), totais, memória, tempo no ar e configuração.
-- `GET /internal/config` e `PUT /internal/config` (JSON parcial; `400 {"error":"invalid_value","field":…}` se algo estiver fora do limite).
+- `0.0.0.0:3111` **inside** the container, only on the Docker network `fiscal-control` (alias `fiscal-bridge`); it is not published on the host or in Caddy.
+- Starts only with `BRIDGE_ADMIN_TOKEN` (32+ characters) in `/opt/fiscal-bridge/.env` (chmod 600). Every call uses `Authorization: Bearer <token>`.
+- `GET /internal/stats`: stored sessions, approximate bytes, per-minute counters for the last hour (`reads`, `writes`, `deletes`, `notFound`, `rateLimited`, `unavailable`), totals, memory, uptime and configuration.
+- `GET /internal/config` and `PUT /internal/config` (partial JSON; `400 {"error":"invalid_value","field":…}` if something is out of bounds).
 
-Ver de dentro da VPS:
+See it from inside the VPS:
 
 ```bash
 cd /opt/fiscal-bridge && set -a && . ./.env && set +a
