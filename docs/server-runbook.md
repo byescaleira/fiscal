@@ -2,6 +2,8 @@
 
 The decisions are in [ADR 0007](adr/0007-pages-cdn-phased-ingest.md) (Pages, layout `v2`, validation), [ADR 0008](adr/0008-smart-sync.md) (cadence per source, change detection, incremental rebuild and deploy budget) and [ADR 0028](adr/0028-app-reads-only-from-cdn-and-local-alerts.md) (the app only reads the CDN, and the VPS only feeds it); the details of each process are in [server/README.md](../server/README.md).
 
+The VPS addresses stay out of the repository. In the commands below, `<vps-ipv4>` and `<vps-ipv6-prefix>` stand for them; take the real values from the password manager.
+
 Summary:
 
 - **Public reading.** All of it goes through Cloudflare Pages (`fiscal-dados`, at `https://dados.fiscal.byescaleira.com/v2/…`), on the free plan.
@@ -30,7 +32,7 @@ The `fiscal-dados` project and the `dados.fiscal.byescaleira.com` domain already
    - **Name:** `fiscal-pages-deploy`.
    - **Permission:** Account · **Cloudflare Pages** · **Edit**. Cloudflare does not restrict this permission to one project: it applies to the account's Pages projects.
    - **Account Resources:** Include · only your account.
-   - **Client IP Address Filtering:** Allow · `179.198.114.91` and `2a02:4780:6e:6fea::/64` (only the VPS uses the token). The VPS reaches the internet over IPv6; with IPv4 only, the Pages API answers `Authentication error` (10000), even though `/user/tokens/verify` says the token is active.
+   - **Client IP Address Filtering:** Allow · `<vps-ipv4>` and `<vps-ipv6-prefix>::/64` (only the VPS uses the token). The VPS reaches the internet over IPv6; with IPv4 only, the Pages API answers `Authentication error` (10000), even though `/user/tokens/verify` says the token is active.
    - **TTL:** no date, or one year with a reminder.
    - **The token is shown only once.** Do not paste it in the chat or in the repository.
 4. **Pages project panel:**
@@ -43,13 +45,13 @@ The `fiscal-dados` project and the `dados.fiscal.byescaleira.com` domain already
 Store the token without going through the chat. The way that worked: leave the command below typed in the Mac's terminal, click the token's copy button on Cloudflare and only then press Enter (copying the command itself replaces the clipboard content):
 
 ```sh
-pbpaste | tr -d ' \r\n' | ssh root@179.198.114.91 'cat > /opt/fiscal-api/secrets/cloudflare-pages-token && chmod 600 /opt/fiscal-api/secrets/cloudflare-pages-token && wc -c < /opt/fiscal-api/secrets/cloudflare-pages-token'
+pbpaste | tr -d ' \r\n' | ssh root@<vps-ipv4> 'cat > /opt/fiscal-api/secrets/cloudflare-pages-token && chmod 600 /opt/fiscal-api/secrets/cloudflare-pages-token && wc -c < /opt/fiscal-api/secrets/cloudflare-pages-token'
 ```
 
 Alternative inside the VPS (`read -rs` may not receive a paste in some terminals):
 
 ```sh
-ssh root@179.198.114.91
+ssh root@<vps-ipv4>
 cd /opt/fiscal-api
 install -m 600 -o 1000 -g 1000 /dev/null secrets/cloudflare-pages-token
 read -rs TOKEN && printf '%s' "$TOKEN" > secrets/cloudflare-pages-token && unset TOKEN
@@ -60,14 +62,14 @@ mkdir -p pages-data && chown 1000:1000 pages-data && chmod 700 pages-data
 CPF pseudonym key (`secrets/pseudonym-key`). `fiscal-ingest` stores the CPF only as an HMAC-SHA256 with this key and **does not start without it** (`-config-check` fails with `PSEUDONYM_KEY_FILE: ... (create it once with openssl rand -hex 32 ...)` and `compose run` refuses the mount). Create it before the first deploy of the new image, once only:
 
 ```sh
-ssh root@179.198.114.91
+ssh root@<vps-ipv4>
 cd /opt/fiscal-api
 install -m 600 -o 1000 -g 1000 /dev/null secrets/pseudonym-key
 openssl rand -hex 32 > secrets/pseudonym-key
 wc -c < secrets/pseudonym-key   # 65 (64 caracteres hexadecimais e a quebra de linha)
 ```
 
-- **Keep a copy** in the password manager (`ssh root@179.198.114.91 cat /opt/fiscal-api/secrets/pseudonym-key | pbcopy`). Do not paste it in the chat or in the repository.
+- **Keep a copy** in the password manager (`ssh root@<vps-ipv4> cat /opt/fiscal-api/secrets/pseudonym-key | pbcopy`). Do not paste it in the chat or in the repository.
 - **Do not change or lose the key.** It is internal only: the public slugs stay in `ingest-data/slugs.json`, which links each slug to the person's internal keys. With another key, the CPF from the sources stops matching what is in the database and in the slugs file, and people who only have a CPF (governors, state deputies) would get a new slug.
 - **Automatic migration.** On the first load with the key, each CPF read in clear text (Câmara, Senado, TSE) also computes the old pseudonym, which has no secret, and `slugs.json` swaps the old one for the new one with the same slug. People not yet read in clear text keep the old one until the next `tse` phase (Sunday). The database and the old backups still hold the old pseudonym in the historical rows.
 - **Live update.** The load snapshot moved to version 2: after the deploy, `fiscal-live` skips ("no full load yet") until the first phase finishes.
@@ -187,7 +189,7 @@ Rules:
   - a divergence warns at once, once per run, and tries again on the next run if ntfy does not answer. Code 3 does not count as a failure; 4 does;
   - the notice about unchanged data may come from a period with no news in the sources, so check `-plan` before treating it as a failure;
   - the notice carries nobody's data, and no failure of the script changes the service result. A missing topic or ntfy being down only stay in the log, and it tries again on the next run;
-  - **Create or change the topic:** in the Mac's Terminal app, outside Claude Code, so the name does not go through the chat: `ssh root@179.198.114.91 'umask 077; openssl rand -hex 16 > /opt/fiscal-api/secrets/ntfy-topic; cat /opt/fiscal-api/secrets/ntfy-topic'`. Subscribe to the name in the ntfy app;
+  - **Create or change the topic:** in the Mac's Terminal app, outside Claude Code, so the name does not go through the chat: `ssh root@<vps-ipv4> 'umask 077; openssl rand -hex 16 > /opt/fiscal-api/secrets/ntfy-topic; cat /opt/fiscal-api/secrets/ntfy-topic'`. Subscribe to the name in the ntfy app;
   - **Test:** `/opt/fiscal-api/fiscal-load-alert.sh --test`. The script uses the host's `curl` and `python3`, without which the notice does not go out and the load carries on as normal;
   - **Check:** `journalctl -u fiscal-sync --since today | grep fiscal-load-alert`.
 - **Images disappearing:** on 2026-11-03, the daily Docker cleanup had deleted the `fiscal-ingest` and `fiscal-pages` images, which have no running container, and the data stood still since 10-28. `/etc/cron.d/docker-image-prune` now uses `--filter "label!=fiscal.sha"`. If `fiscal-sync` fails with a missing image, check that filter and redo the deploy.

@@ -136,7 +136,7 @@ Base `https://fiscal.byescaleira.com/api`. JSON em camelCase. Erros no formato `
 
 ## O que fica com você
 
-- DNS: registro A `fiscal.byescaleira.com` → `179.198.114.91`, na Vercel.
+- DNS: registro A `fiscal.byescaleira.com` → `<vps-ipv4>`, na Vercel.
 - Chave APNs (`.p8`) e o Key ID, criados no developer.apple.com, em Keys.
 - iPhone conectado e desbloqueado para a instalação.
 - O ok para cada passo na VPS (subir o serviço e mexer no Caddy).
