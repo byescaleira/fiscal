@@ -77,6 +77,7 @@ First version, 1.0.0.
 - The card does not show missing data: it also disappears from the caption and the options, a zero is never the main number, and without data or without a source there is no card.
 - The card shows the colleagues' median instead of "Melhor" or "Pior que a média" (Better or Worse than average), which stays only on the profile.
 - byescaleira-kit 0.7.2; the full verification runs the server with `-race` and `govulncheck`.
+- Each change is shown in its pull request before the deep validation, and every merge waits for an ok ([ADR 0031](docs/adr/0031-result-first-and-every-merge-with-an-ok.md)).
 
 ### Removed
 

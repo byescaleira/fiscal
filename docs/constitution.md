@@ -5,9 +5,10 @@ The non-negotiable rules of the repository. They apply to every change, by any p
 ## Rules
 
 1. **Language.** Reply in pt-BR, including progress notes. Documents, code, text keys and commits in English.
-2. **Process.** Every behavior change goes through SPDD ([ADR 0019](adr/0019-spdd-process.md)):
+2. **Process.** Every behavior change goes through SPDD ([ADR 0019](adr/0019-spdd-process.md), [ADR 0031](adr/0031-result-first-and-every-merge-with-an-ok.md)):
    - analysis and REASONS Canvas in `spdd/`;
-   - the user's ok on the canvas before the code;
+   - no stop at the canvas: the agent goes on up to a result the user can see, the pull request with the report of the work;
+   - the deep validation after the user's ok on that result, in the same pull request;
    - the canvas corrected before the code when reality diverges;
    - `spdd-sync` after refactoring.
 
@@ -18,9 +19,9 @@ The non-negotiable rules of the repository. They apply to every change, by any p
 6. **Texts.** Fiscal exception ([ADR 0003](adr/0003-portuguese-only.md)): the app is only in Brazilian Portuguese, with code and keys in English and only the `pt-BR` translation in the catalog; the rest of this rule applies to apps with more than one language. English is the primary language (text that can only have one language stays in English), English in the code, a single catalog with **10 languages** (en, pt-BR, es, de, fr, it, ja, ko, zh-Hans, ru), all `translated`; `Text("Key")` in the screens, `String(appLocalized:)` in the models; plurals by variation. In Fiscal, the site is also only in pt-BR.
 7. **Verification.** During the work and before each commit `scripts/verify.sh --quick` (platform build and `scripts/test.sh --affected`); once before the phase merge `scripts/verify.sh --full` (build of the 3 platforms, `scripts/lint.sh` and the whole suite); always through the scripts, in the same build folder and one heavy build at a time; simulator only through the sim-monitor (`acquire`/`release`, global limit of 2); visual verification **on the physical iPhone** when available; never say you verified what you did not verify.
 8. **Git flow.** `main` (store), `development` (integration), `feature/<assunto>` branching from `development` and returning with `--no-ff`; never commit directly to `main` or `development`.
-9. **Human approval.** Push to `main` or `development`, merge into `main`, submission to the App Store or TestFlight, site publication, deploy to the VPS and CloudKit schema Deploy to Production only with the user's explicit ok, asked for each time. A previous approval does not hold for the next one.
+9. **Human approval.** Every merge into `development` or `main` waits for the user's explicit ok, asked for each time, the phase pull request included. Each of these needs its own ok too: a push to either branch, submission to the App Store or TestFlight, site publication, deploy to the VPS and CloudKit schema Deploy to Production. A previous approval does not hold for the next one.
 10. **Parallelism.** Independent fronts = one subagent per front in a worktree, with its own `FISCAL_BUILD_ROOT`, without a simulator; the coordinator integrates one at a time and runs the heavy verification.
-11. **Enforcement.** The plugin hook runs the audit (`.byescaleira-sdd.json`) at the end and blocks on violations; an interface commit or merge requires the design reviewer's approval. Legitimate exceptions only in `.byescaleira-sdd.json › allow`, with the reason in an ADR.
+11. **Enforcement.** The plugin hook runs the audit (`.byescaleira-sdd.json`) at the end and blocks on violations; an interface merge into `development`, or an interface commit outside `feature/*`, requires the design reviewer's approval. Legitimate exceptions only in `.byescaleira-sdd.json › allow`, with the reason in an ADR.
 12. **CI.** Xcode Cloud with the scripts in `ci_scripts/`; the repository does not use GitHub Actions.
 13. **Version.** User's decision of 2026-10-28 for the whole workspace ([ADR 0012](adr/0012-constitution-version-and-facts.md)): minimum system 26 on all platforms, compiling with the newest SDK; everything from 27 behind `#available` with a fallback on 26. `MARKETING_VERSION` in SemVer (`1.0.0`), the same on all targets; `CHANGELOG.md` with `Unreleased` updated in every PR; tag `vX.Y.Z` on each store version, with an ok. Full rule: `sdd` skill, `versioning.md`.
 14. **Fact, not opinion; uncertainty explained.** Fiscal exception ([ADR 0012](adr/0012-constitution-version-and-facts.md), [brief](brief.md)): the app shows official numbers and texts as they came, with source and date, with no value adjective, attributed cause, grade or ranking of people; missing data is "—", never 0; everything that is estimated (weight, repercussion, themes, generated explanation) says next to it, in one line, why it is estimated and what was left unmeasured; the same rule applies to all politicians, parties and sides.
