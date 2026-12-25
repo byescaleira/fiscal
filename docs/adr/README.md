@@ -51,3 +51,4 @@ Each decision that shapes Fiscal beyond a single change gets a short record here
 | [0028](0028-app-reads-only-from-cdn-and-local-alerts.md) | The app only reads the CDN, and the highlight alerts are local | Accepted |
 | [0029](0029-current-party-and-load-alert.md) | The office in exercise uses the most recent party, and the load warns when it fails | Accepted |
 | [0030](0030-site-on-cloudflare-pages.md) | The site and the universal links on Cloudflare Pages | Accepted |
+| [0031](0031-result-first-and-every-merge-with-an-ok.md) | The user sees the result before the deep validation, and decides every merge | Accepted |

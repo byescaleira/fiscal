@@ -17,11 +17,11 @@ App SwiftUI para iOS, iPadOS, macOS e visionOS a partir do 26, com os recursos d
 
 ## Fluxo de trabalho (SPDD)
 
-O repositório segue o SPDD (Structured-Prompt-Driven Development, do [open-spdd](https://github.com/gszhangwei/open-spdd); [ADR 0019](docs/adr/0019-spdd-process.md)). O prompt estruturado de cada mudança, o **REASONS Canvas**, é versionado junto do código, aprovado antes da geração e mantido em sincronia depois dela. **Quando a realidade diverge, corrija o canvas primeiro e depois o código.**
+O repositório segue o SPDD (Structured-Prompt-Driven Development, do [open-spdd](https://github.com/gszhangwei/open-spdd); [ADR 0019](docs/adr/0019-spdd-process.md)). O prompt estruturado de cada mudança, o **REASONS Canvas**, é versionado junto do código e mantido em sincronia depois da geração. **Quando a realidade diverge, corrija o canvas primeiro e depois o código.**
 
 1. **Índice:** fica em [spdd/README.md](spdd/README.md). Traz o código do projeto (`FSC`), a próxima sequência e uma linha por mudança ou capacidade (ID `FSC-<NNN>`, canvas, estado, branch e PR).
-2. **Análise:** fica em `spdd/analysis/<ID>-<AAAAMMDDHHmm>-[Analysis]-<descricao>.md` e diz o quê e o porquê, sem código. Tem as seções Original Requirement, Domain Concept Identification, Strategic Approach e Risk & Gap Analysis. Em tela existente, começa pela crítica honesta antes de redesenhar. Termina com as decisões genuínas e a pergunta "sigo para o canvas?".
-3. **REASONS Canvas:** fica em `spdd/prompt/<ID>-<AAAAMMDDHHmm>-[<Tipo>]-<escopo>-<descricao>.md`. Tem as seções Requirements (definição de pronto em Given/When/Then), Entities, Approach, Structure, Operations, Norms e Safeguards. **Nenhum código antes do ok do usuário no canvas.** As capacidades de antes do SPDD têm um canvas `[Codify]` (`FSC-001` a `FSC-007`), que registra o código como ele é e lista as "Known divergences" no fim de Approach.
+2. **Análise:** fica em `spdd/analysis/<ID>-<AAAAMMDDHHmm>-[Analysis]-<descricao>.md` e diz o quê e o porquê, sem código. Tem as seções Original Requirement, Domain Concept Identification, Strategic Approach e Risk & Gap Analysis. Em tela existente, começa pela crítica honesta antes de redesenhar. As decisões genuínas ficam escritas e aparecem no resultado.
+3. **REASONS Canvas:** fica em `spdd/prompt/<ID>-<AAAAMMDDHHmm>-[<Tipo>]-<escopo>-<descricao>.md`. Tem as seções Requirements (definição de pronto em Given/When/Then), Entities, Approach, Structure, Operations, Norms e Safeguards. O código segue sem parar, até o resultado que o usuário vê. As capacidades de antes do SPDD têm um canvas `[Codify]` (`FSC-001` a `FSC-007`), que registra o código como ele é e lista as "Known divergences" no fim de Approach.
 4. **Geração:**
    - segue o canvas operação por operação, na ordem, respeitando as Norms e os Safeguards;
    - a análise e o canvas entram no primeiro commit de código;
@@ -30,9 +30,11 @@ O repositório segue o SPDD (Structured-Prompt-Driven Development, do [open-spdd
 5. **Correção e sincronia:**
    - se o requisito ou o comportamento mudou, o canvas muda antes do código (`spdd-prompt-update`);
    - numa refatoração, muda o código e depois o canvas (`spdd-sync`);
-   - o canvas nunca é editado à mão depois do ok.
-6. **Revisão e fechamento:**
-   - o diff da fase é revisado contra o canvas (`spec-reviewer`) e pelos revisores que ele toca, uma vez;
+   - o canvas nunca é editado à mão.
+6. **Resultado, revisão e fechamento:**
+   - primeiro o PR da fase, com o relatório completo do trabalho, corrigido até o usuário aprovar;
+   - depois a validação pesada, no mesmo PR: o diff da fase é revisado contra o canvas (`spec-reviewer`) e pelos revisores que ele toca, uma vez;
+   - o merge espera o ok do usuário;
    - depois do merge, a linha em `spdd/README.md` fica **entregue**, e o canvas continua em `spdd/prompt/` como contexto da próxima mudança, sem arquivar.
 7. **Decisões:** as de arquitetura, dados, dependências, plataforma ou exceções do lint e da auditoria viram um ADR em [docs/adr/](docs/adr/README.md), citado em Approach.
 8. **Histórico:** `docs/specs/`, `docs/changes/` e `docs/decisions.md` são histórico congelado de antes do SPDD e não recebem entrada nova.
@@ -43,17 +45,17 @@ O repositório segue o SPDD (Structured-Prompt-Driven Development, do [open-spdd
    - **S** (ajuste, bug, polimento, texto) vai direto ao código, num commit. Se muda um comportamento descrito num canvas, rode antes o `spdd-prompt-update`. Se só refatora uma área com canvas, rode o `spdd-sync` depois.
    - **M** (uma feature, uma tela nova ou refeita) passa por análise e canvas.
    - **L** (área nova, dado novo com migração, serviço externo ou plataforma) ganha fases no [roadmap](docs/roadmap.md), com a 1.0 em até ~8 fases, e cada fase segue como uma M.
-2. **Padrão em vez de pergunta:** quando a constituição, a skill `byescaleira-sdd` ou o template já respondem, siga e registre a escolha em Approach do canvas. Pergunte só o que muda produto, dinheiro, dados da pessoa ou o que é publicado, com a opção recomendada primeiro, num único lote no fim da análise.
+2. **Padrão em vez de pergunta:** quando a constituição, a skill `byescaleira-sdd` ou o template já respondem, siga e registre a escolha em Approach do canvas. Pergunte só o que muda produto, dinheiro, dados da pessoa ou o que é publicado, com a opção recomendada primeiro, junto com o resultado.
 3. **Uma rodada de revisão por fase:**
-   - no fim da fase, rodam juntos, uma vez, a revisão contra o canvas (`spec-reviewer`) e os revisores de design, de acessibilidade e de código;
+   - depois do ok no resultado, rodam juntos, uma vez, a revisão contra o canvas (`spec-reviewer`) e os revisores de design, de acessibilidade e de código;
    - as correções entram na mesma fase, sem reabrir etapas já aprovadas;
    - o revisor de segurança entra quando o diff mexe em rede, cripto, servidor, ponte, admin, entitlements ou dependências.
-4. **Checkpoint no fim da fase:**
+4. **Checkpoint no fim da fase, depois do ok no resultado:**
    - `scripts/verify.sh --full`;
    - o commit da fase;
    - `spdd/README.md`, roadmap e backlog em dia;
    - o canvas em sincronia com o código;
-   - um relatório curto: o que mudou, o que não foi verificado e as decisões pendentes.
+   - o relatório do PR atualizado: o que mudou, o que não foi verificado e as decisões pendentes.
 
    Em trabalho "em etapas", pare ali e espere o ok.
 
@@ -119,5 +121,5 @@ Mínimo de sistema 26, tudo do 27 por `#available`; `MARKETING_VERSION` SemVer i
 
 `main` (loja), `development` (integração) e `feature/<assunto>` saindo da `development` e voltando com `git merge --no-ff`. Nunca commite direto na `main` ou na `development`; `main` só por merge pedido pelo usuário. Frentes independentes em paralelo usam um worktree por frente, com `FISCAL_BUILD_ROOT` próprio e sem simulador.
 
-- **PR da fase:** no fim da fase, push da `feature/<assunto>` e um PR para a `development` com o `CHANGELOG` em dia; o merge na `development` espera o ok do usuário (constituição, regra 9).
-- **Correção urgente da loja:** `hotfix/<assunto>` sai da `main`, volta para a `main` com o ok do usuário e é mergeada também na `development`.
+- **PR da fase:** quando o resultado está pronto para o usuário ver, push da `feature/<assunto>` e um PR para a `development`, com o relatório do trabalho e o `CHANGELOG` em dia. A validação pesada vem depois do ok no resultado, no mesmo PR, e o merge na `development` espera o ok do usuário (constituição, regra 9).
+- **Correção urgente da loja:** `hotfix/<assunto>` sai da `main` e volta para a `main` e para a `development`, com o ok do usuário em cada merge.

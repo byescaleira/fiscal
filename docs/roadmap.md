@@ -5,7 +5,7 @@ What Fiscal will gain, by phase, up to 1.0. The vision, the publics, "Meu apoio"
 ## How to size
 
 - **S:** one session; a small change, with no new data or new screen. Goes straight to code, with no analysis or canvas; if it changes a behavior described in a canvas, `spdd-prompt-update` first.
-- **M:** two or three steps; a new screen or entity with tests, with no delicate migration. Analysis and canvas, with the user's ok on the canvas before the code.
+- **M:** two or three steps; a new screen or entity with tests, with no delicate migration. Analysis and canvas, with the user's ok on the result before the deep validation.
 - **L:** four or more steps; new data with migration, external service, new platform or a whole flow. An L phase that can be split becomes two Ms. An L phase that cannot be split becomes stories (`spdd-story`), with one canvas per story.
 - **Keep 1.0 to about 8 phases.** Beyond that, cut scope to after 1.0 before starting; groundwork or alignment work enters as a step of the phase in which it happens, not as a new phase.
 
