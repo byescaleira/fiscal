@@ -267,6 +267,7 @@ func (in *Ingest) full(ctx context.Context) (Report, error) {
 		in.skipped(ctx, "ibge")
 	}
 	var people []*publicdata.Person
+	var deputyQuota, senatorQuota houseQuota
 	if in.cfg.Enabled("camara") {
 		var cam camaraResult
 		fresh, err := in.withSource(ctx, &rep, srcs, in.camaraIO(ctx, &rep, &cam))
@@ -274,14 +275,13 @@ func (in *Ingest) full(ctx context.Context) (Report, error) {
 			return rep, fmt.Errorf("camara: %w", err)
 		}
 		if fresh {
-			srcs.add("camara", "Câmara dos Deputados", "https://dadosabertos.camara.leg.br", []any{cam.people, cam.votes, cam.laws, cam.quotaTotal, cam.quotaByCategory})
+			srcs.add("camara", "Câmara dos Deputados", "https://dadosabertos.camara.leg.br", []any{cam.people, cam.votes, cam.laws, cam.quota})
 		}
 		pseudonymizePeople(pseud, cam.people)
 		people = append(people, cam.people...)
 		ds.Votes = append(ds.Votes, cam.votes...)
 		ds.Laws = append(ds.Laws, cam.laws...)
-		ds.Quota.FederalDeputies = cam.quotaTotal
-		mergeCategories(&ds.Quota, cam.quotaByCategory)
+		deputyQuota = cam.quota
 	} else {
 		in.skipped(ctx, "camara")
 	}
@@ -292,17 +292,16 @@ func (in *Ingest) full(ctx context.Context) (Report, error) {
 			return rep, fmt.Errorf("senado: %w", err)
 		}
 		if fresh {
-			srcs.add("senado", "Senado Federal", "https://legis.senado.leg.br/dadosabertos", []any{sen.people, sen.votes, sen.quotaTotal, sen.quotaByCategory})
+			srcs.add("senado", "Senado Federal", "https://legis.senado.leg.br/dadosabertos", []any{sen.people, sen.votes, sen.quota})
 		}
 		pseudonymizePeople(pseud, sen.people)
 		people = append(people, sen.people...)
 		ds.Votes = append(ds.Votes, sen.votes...)
-		ds.Quota.Senators = sen.quotaTotal
-		mergeCategories(&ds.Quota, sen.quotaByCategory)
+		senatorQuota = sen.quota
 	} else {
 		in.skipped(ctx, "senado")
 	}
-	ds.Quota.Year = in.currentYear()
+	ds.Quota = quotaTotals(in.currentYear(), deputyQuota, senatorQuota)
 	states := map[string]string{"br": "Brasil"}
 	for _, s := range ds.States {
 		states[s.Code] = s.Name

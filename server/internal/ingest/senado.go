@@ -13,10 +13,9 @@ import (
 )
 
 type senadoResult struct {
-	people          []*publicdata.Person
-	votes           []*publicdata.HouseVote
-	quotaTotal      *int64
-	quotaByCategory map[string]int64
+	people []*publicdata.Person
+	votes  []*publicdata.HouseVote
+	quota  houseQuota
 }
 
 func (in *Ingest) senadoAPI() senado.API {
@@ -111,7 +110,7 @@ func (in *Ingest) loadSenado(ctx context.Context, rep *Report) (senadoResult, er
 		codes[s.Code] = p
 		mu.Unlock()
 	})
-	res.quotaByCategory = map[string]int64{}
+	res.quota = houseQuota{}
 	for _, y := range years {
 		from, to := yearRange(y, in.today())
 		vs, err := api.Votes(ctx, from, to)
@@ -128,9 +127,7 @@ func (in *Ingest) loadSenado(ctx context.Context, rep *Report) (senadoResult, er
 		var total int64
 		for _, e := range ex {
 			total += e.Cents
-			if y == in.currentYear() {
-				res.quotaByCategory[categoryName(e.Category)] += e.Cents
-			}
+			res.quota.add(y, e.Category, e.Cents)
 			p, ok := codes[e.SenatorCode]
 			if !ok {
 				continue
@@ -140,9 +137,6 @@ func (in *Ingest) loadSenado(ctx context.Context, rep *Report) (senadoResult, er
 		}
 		if err := checkSpending(len(ex), total); err != nil {
 			return res, fmt.Errorf("ceaps %d: %w", y, err)
-		}
-		if y == in.currentYear() {
-			res.quotaTotal = &total
 		}
 	}
 	sort.SliceStable(people, func(i, j int) bool { return people[i].HouseID < people[j].HouseID })
