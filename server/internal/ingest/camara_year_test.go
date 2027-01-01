@@ -243,6 +243,7 @@ func TestTheAllowanceYearIsTheLastOneBothHousesHave(t *testing.T) {
 		"chamber without 2027":   {houseQuota{2026: year(1)}, houseQuota{2026: year(3), 2027: year(4)}, 2026, 4},
 		"only one house":         {houseQuota{2026: year(1)}, nil, 2026, 1},
 		"stored before the year": {quotaSnapshot{Year: 2026, Total: &legacy, ByCategory: map[string]int64{"Telefonia": 7}}.quota(), houseQuota{2026: year(3), 2027: year(4)}, 2026, 10},
+		"stored with two years":  {quotaSnapshot{Year: 2027, Total: &legacy, Years: houseQuota{2026: year(5), 2027: year(7)}}.quota(), houseQuota{2026: year(3)}, 2026, 8},
 		"nothing":                {nil, nil, 2027, 0},
 	} {
 		got := quotaTotals(2027, c.deputies, c.senators)
