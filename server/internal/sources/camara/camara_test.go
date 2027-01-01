@@ -263,3 +263,35 @@ func TestDeputiesPaginates(t *testing.T) {
 		t.Fatalf("deps=%d calls=%v", len(deps), g.calls)
 	}
 }
+
+func TestTheDocumentDecidesTheSignOfAnExpense(t *testing.T) {
+	const header = "ideCadastro;cpf;numMes;numAno;txtDescricao;txtFornecedor;txtCNPJCPF;txtNumero;vlrDocumento;vlrLiquido;ideDocumento;urlDocumento\n"
+	for _, c := range []struct {
+		name, document, net string
+		want                int64
+	}{
+		{"purchase, old convention", "10000", "10000", 1000000},
+		{"purchase, new convention", "10000", "-10000", 1000000},
+		{"purchase with a disallowed part", "300", "-250.5", 25050},
+		{"refund, as the source brings it", "-32.87", "-32.87", -3287},
+		{"refund, if the net were turned too", "-32.87", "32.87", -3287},
+		{"nothing paid", "7000", "0", 0},
+		{"without the document value", "", "-5", -500},
+	} {
+		var got []Expense
+		row := "1;;1;2025;TELEFONIA;Operadora;11222333000181;A1;" + c.document + ";" + c.net + ";100;\n"
+		if err := ReadExpenses(strings.NewReader(header+row), func(e Expense) { got = append(got, e) }); err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 1 || got[0].Cents != c.want {
+			t.Errorf("%s: %+v, want %d cents", c.name, got, c.want)
+		}
+	}
+}
+
+func TestExpensesWithoutTheDocumentColumnAreRefused(t *testing.T) {
+	const csv = "ideCadastro;cpf;numMes;numAno;txtDescricao;txtFornecedor;txtCNPJCPF;vlrLiquido\n1;;1;2025;TELEFONIA;Operadora;11222333000181;-5\n"
+	if err := ReadExpenses(strings.NewReader(csv), func(Expense) {}); err == nil {
+		t.Fatal("a file without vlrDocumento must be refused")
+	}
+}

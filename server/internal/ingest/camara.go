@@ -377,8 +377,9 @@ func (in *Ingest) loadCamaraYear(ctx context.Context, y int, deps map[int64]*cam
 	if err != nil {
 		return nil, fmt.Errorf("ceap: %w", err)
 	}
-	ids := expenseIDs{}
+	ids, rows := expenseIDs{}, 0
 	err = camara.ReadExpensesZip(c.Path, func(e camara.Expense) {
+		rows++
 		cy.quotaLoaded = true
 		cy.quotaTotal += e.Cents
 		cy.quotaByCategory[categoryName(e.Category)] += e.Cents
@@ -389,6 +390,9 @@ func (in *Ingest) loadCamaraYear(ctx context.Context, y int, deps map[int64]*cam
 	})
 	if err != nil {
 		return nil, fmt.Errorf("ceap: %w", err)
+	}
+	if err := checkSpending(rows, cy.quotaTotal); err != nil {
+		return nil, fmt.Errorf("ceap %d: %w", y, err)
 	}
 	return cy, nil
 }

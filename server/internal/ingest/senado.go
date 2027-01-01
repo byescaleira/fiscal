@@ -138,6 +138,9 @@ func (in *Ingest) loadSenado(ctx context.Context, rep *Report) (senadoResult, er
 			act := p.Activity[y]
 			act.Expenses = append(act.Expenses, publicdata.Expense{ID: "senado-" + strconv.FormatInt(e.ID, 10), Year: e.Year, Month: e.Month, Category: categoryName(e.Category), Supplier: strings.TrimSpace(e.Supplier), Document: cnpj(e.SupplierID), Cents: e.Cents})
 		}
+		if err := checkSpending(len(ex), total); err != nil {
+			return res, fmt.Errorf("ceaps %d: %w", y, err)
+		}
 		if y == in.currentYear() {
 			res.quotaTotal = &total
 		}

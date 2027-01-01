@@ -2,6 +2,7 @@ package ingest
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -13,17 +14,17 @@ import (
 	"liveresults/internal/sources/camara"
 )
 
-const ceapHeader = "ideCadastro;cpf;numMes;numAno;txtDescricao;txtFornecedor;txtCNPJCPF;txtNumero;vlrLiquido;ideDocumento;urlDocumento\n"
+const ceapHeader = "ideCadastro;cpf;numMes;numAno;txtDescricao;txtFornecedor;txtCNPJCPF;txtNumero;vlrDocumento;vlrLiquido;ideDocumento;urlDocumento\n"
 
 const ceapRows = ceapHeader +
-	"1;;1;2025;PASSAGEM;Companhia A;11222333000181;A1;98,77;100;\n" +
-	"1;;2;2025;PASSAGEM;Companhia A;11222333000181;A1;-2113,91;100;\n" +
-	"1;;2;2025;PASSAGEM;Companhia A;11222333000181;A2;1992,63;100;\n" +
-	"1;;3;2025;TELEFONIA;Operadora;11222333000181;;104,67;0;\n" +
-	"1;;4;2025;TELEFONIA;Operadora;11222333000181;;104,67;0;\n" +
-	"1;;5;2025;ESCRITORIO;Loja;11222333000181;B1;50,00;200;\n" +
-	"2;;1;2025;PASSAGEM;Companhia A;11222333000181;C1;10,00;100;\n" +
-	"2;;2;2025;TELEFONIA;Operadora;11222333000181;;20,00;;\n"
+	"1;;1;2025;PASSAGEM;Companhia A;11222333000181;A1;98,77;98,77;100;\n" +
+	"1;;2;2025;PASSAGEM;Companhia A;11222333000181;A1;-2113,91;-2113,91;100;\n" +
+	"1;;2;2025;PASSAGEM;Companhia A;11222333000181;A2;1992,63;1992,63;100;\n" +
+	"1;;3;2025;TELEFONIA;Operadora;11222333000181;;104,67;104,67;0;\n" +
+	"1;;4;2025;TELEFONIA;Operadora;11222333000181;;104,67;104,67;0;\n" +
+	"1;;5;2025;ESCRITORIO;Loja;11222333000181;B1;50,00;50,00;200;\n" +
+	"2;;1;2025;PASSAGEM;Companhia A;11222333000181;C1;10,00;10,00;100;\n" +
+	"2;;2;2025;TELEFONIA;Operadora;11222333000181;;20,00;20,00;;\n"
 
 func deputiesFromCEAP(t *testing.T, csv string) ([]*publicdata.Person, map[string][2]int64) {
 	t.Helper()
@@ -157,5 +158,36 @@ func TestTheStoreCountsARepeatedKeyWithOtherContentOnly(t *testing.T) {
 	counts, got = storeRead(t, db, person(expense(100), expense(-50)))
 	if counts.Repeated != 1 || got["camara:1"] != [2]int64{1, -50} {
 		t.Fatalf("other content: %+v %v", counts, got)
+	}
+}
+
+func TestTheChamberTotalIsTheSameInBothSignConventions(t *testing.T) {
+	const turned = ceapHeader +
+		"1;;1;2025;PASSAGEM;Companhia A;11222333000181;A1;98,77;98,77;100;\n" +
+		"1;;2;2025;PASSAGEM;Companhia A;11222333000181;A1;-2113,91;-2113,91;100;\n" +
+		"1;;2;2025;PASSAGEM;Companhia A;11222333000181;A2;1992,63;1992,63;100;\n" +
+		"1;;3;2025;TELEFONIA;Operadora;11222333000181;;104,67;-104,67;0;\n" +
+		"1;;4;2025;TELEFONIA;Operadora;11222333000181;;104,67;-104,67;0;\n" +
+		"1;;5;2025;ESCRITORIO;Loja;11222333000181;B1;50,00;-50,00;200;\n" +
+		"2;;1;2025;PASSAGEM;Companhia A;11222333000181;C1;10,00;10,00;100;\n" +
+		"2;;2;2025;TELEFONIA;Operadora;11222333000181;;20,00;-20,00;;\n"
+	_, before := deputiesFromCEAP(t, ceapRows)
+	_, now := deputiesFromCEAP(t, turned)
+	for key, sum := range before {
+		if now[key] != sum {
+			t.Errorf("%s: %v, want %v", key, now[key], sum)
+		}
+	}
+}
+
+func TestAHouseWithNegativeSpendingIsNotLoaded(t *testing.T) {
+	for _, c := range []struct {
+		rows  int
+		cents int64
+		fails bool
+	}{{3000, -1, true}, {100, -1, true}, {99, -1, false}, {3000, 0, false}, {3000, 1, false}} {
+		if err := checkSpending(c.rows, c.cents); errors.Is(err, errNegativeSpending) != c.fails {
+			t.Errorf("%d rows and %d cents: %v", c.rows, c.cents, err)
+		}
 	}
 }

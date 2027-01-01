@@ -217,7 +217,7 @@ func ReadCommittees(r io.Reader, fn func(Committee)) error {
 }
 
 func ReadExpenses(r io.Reader, fn func(Expense)) error {
-	t, err := open(r, "ideCadastro", "cpf", "numMes", "numAno", "txtDescricao", "txtFornecedor", "txtCNPJCPF", "vlrLiquido")
+	t, err := open(r, "ideCadastro", "cpf", "numMes", "numAno", "txtDescricao", "txtFornecedor", "txtCNPJCPF", "vlrDocumento", "vlrLiquido")
 	if err != nil {
 		return err
 	}
@@ -226,10 +226,11 @@ func ReadExpenses(r io.Reader, fn func(Expense)) error {
 		if dep == 0 {
 			return nil
 		}
-		cents, ok := row.Cents("vlrLiquido")
+		net, ok := row.Cents("vlrLiquido")
 		if !ok {
 			return nil
 		}
+		document, _ := row.Cents("vlrDocumento")
 		fn(Expense{
 			DeputyID:   dep,
 			CPF:        row.Raw("cpf"),
@@ -239,12 +240,19 @@ func ReadExpenses(r io.Reader, fn func(Expense)) error {
 			Supplier:   row.Raw("txtFornecedor"),
 			SupplierID: row.Raw("txtCNPJCPF"),
 			Number:     row.Raw("txtNumero"),
-			Cents:      cents,
+			Cents:      signedByDocument(net, document),
 			DocumentID: row.Raw("ideDocumento"),
 			URL:        row.Raw("urlDocumento"),
 		})
 		return nil
 	})
+}
+
+func signedByDocument(net, document int64) int64 {
+	if (document > 0 && net < 0) || (document < 0 && net > 0) {
+		return -net
+	}
+	return net
 }
 
 func ReadExpensesZip(path string, fn func(Expense)) error {
