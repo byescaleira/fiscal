@@ -200,6 +200,7 @@ type quotaSnapshot struct {
 	Year       int
 	Total      *int64
 	ByCategory map[string]int64
+	Years      houseQuota
 }
 
 func quotaPoints(house string, year int, total *int64) []datastore.Point {
@@ -254,7 +255,7 @@ func (in *Ingest) camaraIO(ctx context.Context, rep *Report, cam *camaraResult) 
 			return err
 		},
 		save: func() (datastore.Counts, error) {
-			return in.saveHouse(ctx, publicdata.HouseCamara, cam.people, cam.votes, quotaSnapshot{Year: in.currentYear(), Total: cam.quotaTotal, ByCategory: cam.quotaByCategory}, []datastore.Snapshot{{Key: "laws", Value: cam.laws}})
+			return in.saveHouse(ctx, publicdata.HouseCamara, cam.people, cam.votes, cam.quota.snapshot(), []datastore.Snapshot{{Key: "laws", Value: cam.laws}})
 		},
 		restore: func() (bool, error) {
 			var q quotaSnapshot
@@ -266,7 +267,7 @@ func (in *Ingest) camaraIO(ctx context.Context, rep *Report, cam *camaraResult) 
 			if _, err := in.db.Snapshot(ctx, publicdata.HouseCamara, "laws", &laws); err != nil {
 				return false, err
 			}
-			*cam = camaraResult{people: people, votes: votes, laws: laws, quotaTotal: q.Total, quotaByCategory: q.ByCategory}
+			*cam = camaraResult{people: people, votes: votes, laws: laws, quota: q.quota()}
 			return true, nil
 		},
 	}
@@ -281,7 +282,7 @@ func (in *Ingest) senadoIO(ctx context.Context, rep *Report, sen *senadoResult) 
 			return err
 		},
 		save: func() (datastore.Counts, error) {
-			return in.saveHouse(ctx, publicdata.HouseSenado, sen.people, sen.votes, quotaSnapshot{Year: in.currentYear(), Total: sen.quotaTotal, ByCategory: sen.quotaByCategory}, nil)
+			return in.saveHouse(ctx, publicdata.HouseSenado, sen.people, sen.votes, sen.quota.snapshot(), nil)
 		},
 		restore: func() (bool, error) {
 			var q quotaSnapshot
@@ -289,7 +290,7 @@ func (in *Ingest) senadoIO(ctx context.Context, rep *Report, sen *senadoResult) 
 			if !ok {
 				return false, err
 			}
-			*sen = senadoResult{people: people, votes: votes, quotaTotal: q.Total, quotaByCategory: q.ByCategory}
+			*sen = senadoResult{people: people, votes: votes, quota: q.quota()}
 			return true, nil
 		},
 	}

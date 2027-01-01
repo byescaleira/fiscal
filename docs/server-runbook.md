@@ -171,6 +171,7 @@ Rules:
 - **Force a source now** (ignores cadence and probe):
   - `systemctl start fiscal-phase@camara`, which runs the job and then `fiscal-pages`;
   - or `docker compose --profile jobs run --rm --no-deps -T fiscal-ingest -job camara`;
+  - in the first run after the allowance fix (January 2027), run `senado` before `camara`, and publish only after both: the old load may have stored the Senate's 2027 as zero.
   - to publish without waiting for the budget, run `fiscal-pages -force` right after.
 - **See what changed:**
   - the `job …` line in the log carries how many files changed and the release;

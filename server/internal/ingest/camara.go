@@ -13,6 +13,7 @@ import (
 
 	"liveresults/internal/publicdata"
 	"liveresults/internal/sources/camara"
+	"liveresults/internal/sources/fetch"
 )
 
 const (
@@ -24,11 +25,10 @@ const (
 var errSpeechesDown = errors.New("camara speeches: source failing, skipped")
 
 type camaraResult struct {
-	people          []*publicdata.Person
-	votes           []*publicdata.HouseVote
-	laws            []publicdata.LawEvent
-	quotaTotal      *int64
-	quotaByCategory map[string]int64
+	people []*publicdata.Person
+	votes  []*publicdata.HouseVote
+	laws   []publicdata.LawEvent
+	quota  houseQuota
 }
 
 type camaraDeputy struct {
@@ -88,17 +88,30 @@ func (in *Ingest) loadCamara(ctx context.Context, rep *Report) (camaraResult, er
 			in.warn(rep, "camara deputy %d history: %v", id, err)
 		}
 	})
-	years := in.cfg.Years
+	var years []int
 	byYear := map[int]*camaraYear{}
-	quota := map[string]int64{}
-	var quotaTotal int64
-	quotaLoaded := false
+	var kept []*publicdata.HouseVote
+	res.quota = houseQuota{}
 	extra := map[int64]bool{}
-	for _, y := range years {
+	for _, y := range in.cfg.Years {
 		cy, err := in.loadCamaraYear(ctx, y, deps)
 		if err != nil {
-			return res, fmt.Errorf("%d: %w", y, err)
+			closed, serr := in.camaraYearNotOpen(ctx, y, err)
+			if serr != nil {
+				return res, fmt.Errorf("%d: %w", y, errors.Join(err, serr))
+			}
+			if !closed {
+				return res, fmt.Errorf("%d: %w", y, err)
+			}
+			in.warn(rep, "camara %d: the year is not open at the source yet, left out: %v", y, err)
+			left, serr := in.storedVotes(ctx, publicdata.HouseCamara, y)
+			if serr != nil {
+				return res, fmt.Errorf("%d: %w", y, serr)
+			}
+			kept = append(kept, left...)
+			continue
 		}
+		years = append(years, y)
 		byYear[y] = cy
 		for id, uf := range cy.voters {
 			if _, ok := deps[id]; !ok && in.cfg.wantUF(uf) {
@@ -106,13 +119,12 @@ func (in *Ingest) loadCamara(ctx context.Context, rep *Report) (camaraResult, er
 			}
 		}
 		res.laws = append(res.laws, cy.laws...)
-		if y == in.currentYear() {
-			quotaLoaded = cy.quotaLoaded
-			quotaTotal = cy.quotaTotal
-			for k, v := range cy.quotaByCategory {
-				quota[k] += v
-			}
+		if t, ok := cy.quota[y]; ok {
+			res.quota[y] = t
 		}
+	}
+	if len(years) == 0 {
+		return res, errors.New("no year is open at the source")
 	}
 	var extraIDs []int64
 	for id := range extra {
@@ -220,10 +232,7 @@ func (in *Ingest) loadCamara(ctx context.Context, rep *Report) (camaraResult, er
 	for _, y := range years {
 		res.votes = append(res.votes, byYear[y].votes...)
 	}
-	if quotaLoaded {
-		res.quotaTotal = &quotaTotal
-	}
-	res.quotaByCategory = quota
+	res.votes = append(res.votes, kept...)
 	return res, nil
 }
 
@@ -285,22 +294,56 @@ func deputyPerson(cd *camaraDeputy) *publicdata.Person {
 	return p
 }
 
+func (in *Ingest) camaraYearNotOpen(ctx context.Context, y int, cause error) (bool, error) {
+	if y != in.currentYear() || !fetch.IsNotFound(cause) {
+		return false, nil
+	}
+	if in.db == nil {
+		return true, nil
+	}
+	people, err := in.db.SourcePeople(ctx, publicdata.HouseCamara)
+	if err != nil {
+		return false, err
+	}
+	for _, p := range people {
+		if p.Activity[y] != nil {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
+func (in *Ingest) storedVotes(ctx context.Context, house string, y int) ([]*publicdata.HouseVote, error) {
+	if in.db == nil {
+		return nil, nil
+	}
+	votes, err := in.db.Votes(ctx, house)
+	if err != nil {
+		return nil, err
+	}
+	var out []*publicdata.HouseVote
+	for _, v := range votes {
+		if strings.HasPrefix(v.Date, strconv.Itoa(y)+"-") {
+			out = append(out, v)
+		}
+	}
+	return out, nil
+}
+
 type camaraYear struct {
-	year            int
-	proposals       map[int64][]publicdata.RawProposal
-	expenses        map[int64][]publicdata.Expense
-	sessions        map[int64]string
-	presence        map[int64]map[int64]bool
-	votes           []*publicdata.HouseVote
-	voters          map[int64]string
-	laws            []publicdata.LawEvent
-	quotaLoaded     bool
-	quotaTotal      int64
-	quotaByCategory map[string]int64
+	year      int
+	proposals map[int64][]publicdata.RawProposal
+	expenses  map[int64][]publicdata.Expense
+	sessions  map[int64]string
+	presence  map[int64]map[int64]bool
+	votes     []*publicdata.HouseVote
+	voters    map[int64]string
+	laws      []publicdata.LawEvent
+	quota     houseQuota
 }
 
 func (in *Ingest) loadCamaraYear(ctx context.Context, y int, deps map[int64]*camaraDeputy) (*camaraYear, error) {
-	cy := &camaraYear{year: y, proposals: map[int64][]publicdata.RawProposal{}, expenses: map[int64][]publicdata.Expense{}, sessions: map[int64]string{}, presence: map[int64]map[int64]bool{}, voters: map[int64]string{}, quotaByCategory: map[string]int64{}}
+	cy := &camaraYear{year: y, proposals: map[int64][]publicdata.RawProposal{}, expenses: map[int64][]publicdata.Expense{}, sessions: map[int64]string{}, presence: map[int64]map[int64]bool{}, voters: map[int64]string{}, quota: houseQuota{}}
 	authors := map[int64][]int64{}
 	err := in.openCSV(ctx, camara.AnnualURL("proposicoesAutores", y), func(f *os.File) error {
 		return camara.ReadAuthors(f, func(a camara.Authorship) {
@@ -377,11 +420,10 @@ func (in *Ingest) loadCamaraYear(ctx context.Context, y int, deps map[int64]*cam
 	if err != nil {
 		return nil, fmt.Errorf("ceap: %w", err)
 	}
-	ids := expenseIDs{}
+	ids, rows := expenseIDs{}, 0
 	err = camara.ReadExpensesZip(c.Path, func(e camara.Expense) {
-		cy.quotaLoaded = true
-		cy.quotaTotal += e.Cents
-		cy.quotaByCategory[categoryName(e.Category)] += e.Cents
+		rows++
+		cy.quota.add(y, e.Category, e.Cents)
 		if _, ok := deps[e.DeputyID]; !ok {
 			return
 		}
@@ -389,6 +431,9 @@ func (in *Ingest) loadCamaraYear(ctx context.Context, y int, deps map[int64]*cam
 	})
 	if err != nil {
 		return nil, fmt.Errorf("ceap: %w", err)
+	}
+	if err := checkSpending(rows, cy.quota[y].Total); err != nil {
+		return nil, fmt.Errorf("ceap %d: %w", y, err)
 	}
 	return cy, nil
 }
