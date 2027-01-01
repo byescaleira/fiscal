@@ -13,6 +13,7 @@ import (
 
 	"liveresults/internal/publicdata"
 	"liveresults/internal/sources/camara"
+	"liveresults/internal/sources/fetch"
 )
 
 const (
@@ -88,17 +89,26 @@ func (in *Ingest) loadCamara(ctx context.Context, rep *Report) (camaraResult, er
 			in.warn(rep, "camara deputy %d history: %v", id, err)
 		}
 	})
-	years := in.cfg.Years
+	var years []int
 	byYear := map[int]*camaraYear{}
 	quota := map[string]int64{}
 	var quotaTotal int64
 	quotaLoaded := false
 	extra := map[int64]bool{}
-	for _, y := range years {
+	for _, y := range in.cfg.Years {
 		cy, err := in.loadCamaraYear(ctx, y, deps)
 		if err != nil {
-			return res, fmt.Errorf("%d: %w", y, err)
+			closed, serr := in.camaraYearNotOpen(ctx, y, err)
+			if serr != nil {
+				return res, fmt.Errorf("%d: %w", y, errors.Join(err, serr))
+			}
+			if !closed {
+				return res, fmt.Errorf("%d: %w", y, err)
+			}
+			in.warn(rep, "camara %d: the year is not open at the source yet, left out: %v", y, err)
+			continue
 		}
+		years = append(years, y)
 		byYear[y] = cy
 		for id, uf := range cy.voters {
 			if _, ok := deps[id]; !ok && in.cfg.wantUF(uf) {
@@ -113,6 +123,9 @@ func (in *Ingest) loadCamara(ctx context.Context, rep *Report) (camaraResult, er
 				quota[k] += v
 			}
 		}
+	}
+	if len(years) == 0 {
+		return res, errors.New("no year is open at the source")
 	}
 	var extraIDs []int64
 	for id := range extra {
@@ -283,6 +296,25 @@ func deputyPerson(cd *camaraDeputy) *publicdata.Person {
 		p.Contact = &publicdata.Contact{Email: nilIfEmpty(email), Phone: nilIfEmpty(phone), Office: nilIfEmpty(office)}
 	}
 	return p
+}
+
+func (in *Ingest) camaraYearNotOpen(ctx context.Context, y int, cause error) (bool, error) {
+	if y != in.currentYear() || !fetch.IsNotFound(cause) {
+		return false, nil
+	}
+	if in.db == nil {
+		return true, nil
+	}
+	people, err := in.db.SourcePeople(ctx, publicdata.HouseCamara)
+	if err != nil {
+		return false, err
+	}
+	for _, p := range people {
+		if p.Activity[y] != nil {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 type camaraYear struct {

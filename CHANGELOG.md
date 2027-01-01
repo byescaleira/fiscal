@@ -85,6 +85,7 @@ First version, 1.0.0.
 ### Fixed
 
 - Deputies' office allowance no longer shows as negative. The Chamber now writes the net value of most expenses with a minus sign, so the sign comes from the value of the document, and a refund still lowers the total. A house whose year adds up to less than zero is not loaded, and the last good data stays.
+- The data of the Chamber no longer stops on January 1. Until the Chamber publishes the files of the new year, that year stays out and the previous years keep updating.
 - Deputies' expenses no longer lose rows when the Chamber repeats the document number, as with a ticket and its refund.
 - The weekly data check runs on a copy, alerts on the phone when it diverges, and only publishes what diverged with an explicit command.
 - The same person as mayor and councillor in the same city no longer loses one of the offices.
